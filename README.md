@@ -6,17 +6,7 @@ Open tools for contract and compliance work: checklists, playbooks, review rules
 
 I draft commercial agreements, build contract workflows and translate legal review standards into rules engineers can use. The Lab is where that work is written down so that other people can use it. It also holds a few anonymized matters from my practice; those stay reserved, and the [License](#license) section says which files are open.
 
-[Supplier compliance series](09_supplier_compliance/README.md) · [Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Portfolio](https://ingridkao.netlify.app/) · [Practitioner articles](08_practitioner_notes/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
-
-## Supplier compliance series
-
-From January 2027 the Lab carries a [bilingual series for Taiwanese suppliers setting up in the United States](09_supplier_compliance/README.md). Each issue adds one checklist or template in English and Traditional Chinese, under CC BY 4.0, built from public law, published contract forms and fictional examples.
-
-| Issue | Released | Question | Tool | Article |
-|---|---|---|---|---|
-| 1 | Planned for January 15, 2027 | Selling into a U.S. fab: which of the customer's terms must a supplier pass on to its own subcontractors? | Flow-down checklist, English and Chinese | Linked here after publication |
-
-Further issues follow on April 15, June 15, August 15 and October 15, 2027. If you use a tool, [tell me what you changed](https://github.com/ingridkuo/legal-workflow-lab/issues/new/choose): that is how the next version gets better.
+[Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Portfolio](https://ingridkao.netlify.app/) · [Practitioner articles](08_practitioner_notes/README.md) · [Supplier compliance series](09_supplier_compliance/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
 
 ## Start here
 
@@ -63,6 +53,16 @@ The Lab's landing page also runs the intake routing example, with no account or 
 | [From counsel guidance to executable review rules](08_practitioner_notes/articles/Ingrid_Kao_Executable_Review_Rules.pdf) | 18 scenarios under two policy versions; 36 evaluations; change-impact and review-freshness reports |
 
 These are separate datasets. The eight-document exploratory review does not replace the original 20-document NDA Lab, and the 12 workflow scenarios are separate from the 29 knowledge-gate tests. The [dataset map and run commands](08_practitioner_notes/README.md#dataset-map) identify each unit and result.
+
+## Supplier compliance series
+
+From January 2027 the Lab carries a [bilingual series for Taiwanese suppliers setting up in the United States](09_supplier_compliance/README.md). Each issue adds one checklist or template in English and Traditional Chinese, under CC BY 4.0, built from public law, published contract forms and fictional examples.
+
+| Issue | Released | Question | Tool | Article |
+|---|---|---|---|---|
+| 1 | Planned for January 15, 2027 | Selling into a U.S. fab: which of the customer's terms must a supplier pass on to its own subcontractors? | Flow-down checklist, English and Chinese | Linked here after publication |
+
+Further issues follow on April 15, June 15, August 15 and October 15, 2027. If you use a tool, [tell me what you changed](https://github.com/ingridkuo/legal-workflow-lab/issues/new/choose): that is how the next version gets better.
 
 ## Evidence and scope
 
