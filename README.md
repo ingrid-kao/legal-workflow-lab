@@ -14,7 +14,7 @@ From January 2027 the Lab carries a [bilingual series for Taiwanese suppliers se
 
 | Issue | Released | Question | Tool | Article |
 |---|---|---|---|---|
-| 1 | Planned for January 15, 2027 | Selling equipment into a U.S. fab: which of the customer's terms must reach the company that installs it? | Fab equipment flow-down checklist, English and Chinese | Linked here after publication |
+| 1 | Planned for January 15, 2027 | Selling into a U.S. fab: which of the customer's terms must a supplier pass on to its own subcontractors? | Flow-down checklist, English and Chinese | Linked here after publication |
 
 Further issues follow on April 15, June 15, August 15 and October 15, 2027. If you use a tool, [tell me what you changed](https://github.com/ingridkuo/legal-workflow-lab/issues/new/choose): that is how the next version gets better.
 

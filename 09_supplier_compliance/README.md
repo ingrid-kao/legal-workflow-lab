@@ -9,7 +9,7 @@ A company that follows its customer to a U.S. fab site meets a familiar set of l
 
 | Issue | Released | Question | Tool | Article |
 |---|---|---|---|---|
-| 1 | Planned for January 15, 2027 | Selling equipment into a U.S. fab: which of the customer's terms must reach the company that installs it? | Fab equipment flow-down checklist, English and Chinese | Linked here after publication |
+| 1 | Planned for January 15, 2027 | Selling into a U.S. fab: which of the customer's terms must a supplier pass on to its own subcontractors? | Flow-down checklist, English and Chinese | Linked here after publication |
 
 Further issues follow on April 15, June 15, August 15 and October 15, 2027.
 
@@ -49,7 +49,7 @@ If you use one, I would like to know what you changed and what was missing or wr
 
 台灣供應商跟著客戶到美國設點，往往還沒有法務，就先遇到一連串法律問題。這個系列每一期處理一個問題，附一份公司可以直接改來用的 checklist 或範本，中英對照。
 
-- 第 1 期預計 2027 年 1 月 15 日：設備賣進美國晶圓廠、找當地安裝商施工時，客戶合約裡哪些條款要一路帶到安裝商（flow-down）。之後是 2027 年 4 月 15 日、6 月 15 日、8 月 15 日和 10 月 15 日。牽涉州法的地方，先從亞利桑那州寫起。
+- 第 1 期預計 2027 年 1 月 15 日：賣進美國晶圓廠、把一部分工作交給分包商時，客戶合約裡哪些條款要再往下帶給分包商（flow-down）。之後是 2027 年 4 月 15 日、6 月 15 日、8 月 15 日和 10 月 15 日。牽涉州法的地方，先從亞利桑那州寫起。
 - 第 1 期之前，Lab 裡已經有幾份供應商現在就能用的工具：雙語供應條款要點、硬體供應合約的買方立場、MSA 和 SOW 檢查表、營建分包檢查表和追蹤表。這些是系列開始前寫的，以英文為主，連結在上面的 Already in the Lab。
 - 每一期有 checklist 或範本（中、英文，Markdown 和 PDF）、一段使用說明，和所依據的公開法規來源。
 - 授權是 CC BY 4.0：公司、公協會和駐外單位都可以轉載、翻譯、修改，註明出處即可。
