@@ -2,9 +2,21 @@
 
 **Ingrid Kao · Taiwan-qualified attorney · UC Berkeley Master of Laws**
 
-I draft commercial agreements, build contract workflows and translate legal review standards into rules engineers can use. This repository brings together anonymized matters from my practice and demonstrations built on fictional contracts and records. Each demonstration shows a decision and the evidence behind it.
+Open tools for contract and compliance work: checklists, playbooks, review rules and runnable demonstrations that a legal team can copy and adapt. They are built on public law and on fictional contracts and records, and each demonstration shows a decision and the evidence behind it.
 
-[Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Portfolio](https://ingridkao.netlify.app/) · [Practitioner articles](08_practitioner_notes/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
+I draft commercial agreements, build contract workflows and translate legal review standards into rules engineers can use. The Lab is where that work is written down so that other people can use it. It also holds a few anonymized matters from my practice; those stay reserved, and the [License](#license) section says which files are open.
+
+[Supplier compliance series](09_supplier_compliance/README.md) · [Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Portfolio](https://ingridkao.netlify.app/) · [Practitioner articles](08_practitioner_notes/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
+
+## Supplier compliance series
+
+From January 2027 the Lab carries a [bilingual series for Taiwanese suppliers setting up in the United States](09_supplier_compliance/README.md). Each issue adds one checklist or template in English and Traditional Chinese, under CC BY 4.0, built from public law, published contract forms and fictional examples.
+
+| Issue | Released | Question | Tool | Article |
+|---|---|---|---|---|
+| 1 | Planned for January 15, 2027 | Selling into a U.S. fab: which of the customer's terms must a supplier pass on to its own subcontractors? | Flow-down checklist, English and Chinese | Linked here after publication |
+
+Further issues follow on April 15, June 15, August 15 and October 15, 2027. If you use a tool, [tell me what you changed](https://github.com/ingridkuo/legal-workflow-lab/issues/new/choose): that is how the next version gets better.
 
 ## Start here
 
@@ -20,7 +32,7 @@ I draft commercial agreements, build contract workflows and translate legal revi
 
 [Follow the preservation and export request](https://ingridkao.netlify.app/lab/06_knowledge_operations/) · [Inspect the handoff and approval rules](06_knowledge_operations/README.md)
 
-## Choose the work relevant to the role
+## Browse by topic
 
 - **Legal AI evaluation.** The [review method (PDF)](01_ai_review/AI_Contract_Review_Method.pdf) explains how I checked source quotes and counted overlapping findings. The [repeatability report (PDF)](01_ai_review/repeatability/Repeatability_Results.pdf) records three more reviews of the same held-out documents.
 - **Commercial contracts.** [Five anonymized cases from my practice (PDF)](04_case_studies/Selected_Case_Studies.pdf) cover a technology license, a confidentiality remedy, equipment acceptance, transaction execution and permission to use legal data.
@@ -69,6 +81,7 @@ The legal analysis and review decisions are my own, and I use an AI coding assis
 - **Implementation and adoption.** [Legal intake implementation case](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) · [Training and customer success](03_training/Training_and_Customer_Success.pdf)
 - **Practice and evaluation.** [Five selected case studies](04_case_studies/Selected_Case_Studies.pdf) · [NDA evaluation method](01_ai_review/AI_Contract_Review_Method.pdf)
 - **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 30 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 29 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 38 tests
+- **Releases.** The [changelog](CHANGELOG.md) says what each release adds.
 
 ## Run the reproducible examples
 
@@ -139,6 +152,7 @@ python3 scripts/test_api_study.py
 | `06_knowledge_operations` | Synthetic handoff records, source-backed articles and tested knowledge gates |
 | `07_construction_workflow` | Subcontract engine, approval policy, 38 tests, Excel tracker and owner-side construction analysis |
 | `08_practitioner_notes` | Three articles, output gates, an adjudicated exploratory review, escalation workflow and versioned policy rules |
+| `09_supplier_compliance` | Bilingual checklists for Taiwanese suppliers setting up in the United States; the first issue is planned for January 2027 |
 | `assets` | Bundled fonts and watercolor portrait |
 | `tools` | Portable current PDF builders and case-copy synchronization |
 
@@ -146,8 +160,17 @@ python3 scripts/test_api_study.py
 
 The [current authoring tools](tools/README.md) rebuild the PDFs and case cards from their current sources. The case narratives and featured summaries share one JSON source. Authoring needs ReportLab, Pillow and pypdf; running the demonstrations above needs no extra packages.
 
-Copyright © 2026 Ingrid Kao. Provided for portfolio review. All rights reserved. Inter font license and source notices are in `assets`.
+## License
+
+Copyright © 2026 Ingrid Kao.
+
+- **Code and demo data** (`.py`, `.js`, `.cjs`, `.html`, `.sql`, `.json`, `.csv` and other files that run or feed the demonstrations): [MIT License](LICENSE).
+- **Written material** (practitioner notes, playbooks, checklists, templates, review rules and their PDF, Word and Excel versions): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may reuse and adapt it with attribution. To cite it, use **Cite this repository** on GitHub or [`CITATION.cff`](CITATION.cff).
+- **Not covered by either license (all rights reserved):** the case studies and any summaries of them, the work samples, the articles, and the portrait and illustrations (`04_case_studies/`, `02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf`, `Ingrid_Kao_Work_Samples*`, `08_practitioner_notes/articles/`, `assets/avatar.webp`, `assets/illustrations/`).
+- **Third-party material keeps its own terms:** the Inter font (SIL Open Font License; notices in `assets/`), the SALI records (notice in `01_ai_review/taxonomy/sources/SALI_LICENSE.txt`) and quoted standard-form contract language.
+
+Release archives, meaning the source ZIP from GitHub and any archived copy of a release, leave out the reserved files and folders named above and this repository's landing page. Links to them work in the repository itself.
 
 Contact: [kuoingrid0118@gmail.com](mailto:kuoingrid0118@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
 
-Selected professional work and synthetic demonstrations. For portfolio purposes only; not legal advice.
+Selected professional work and synthetic demonstrations. Not legal advice. Views are my own and do not represent my employer.
