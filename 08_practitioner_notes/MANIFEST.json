@@ -10,8 +10,8 @@
     },
     {
       "path": "articles/From_Counsel_Guidance_to_Executable_Review_Rules.md",
-      "bytes": 14104,
-      "sha256": "e9b676ac7d2f0e5aad61b7bb5cad8a10361a71226b1da80eb8978764b4826538"
+      "bytes": 14106,
+      "sha256": "e6aea432ca7914703bbef3e67ae5aa6d8bdefe9aed63a92436f89513066d2a71"
     },
     {
       "path": "articles/Ingrid_Kao_Executable_Review_Rules.docx",
@@ -45,13 +45,13 @@
     },
     {
       "path": "articles/Testing_a_Legal_AI_Review_Workflow.md",
-      "bytes": 13897,
-      "sha256": "74f955ae78362155e14b9eb9a8aff0ccf36a89fce152a19763d4cf151eca1b39"
+      "bytes": 13901,
+      "sha256": "5b9ef2ec1a8baa1b4609c938a599b045662402f6cd834cee29321e8e03a4ee21"
     },
     {
       "path": "articles/When_a_Legal_Escalation_Is_Ready_to_Close.md",
-      "bytes": 14548,
-      "sha256": "b3870140eb90c1360fde8f2fe5e8924d7293e8ddf70d2ea8e1afceee8c046ae6"
+      "bytes": 14552,
+      "sha256": "32e64e0ccf8f66d7af4c5ec3cbbff636640170b4386dff56fa33a21c2d9639fa"
     },
     {
       "path": "experimental_llm/README.md",
