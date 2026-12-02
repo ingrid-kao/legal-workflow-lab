@@ -101,7 +101,7 @@ The maintained rulebook gives legal judgment a form that a product team can impl
 
 ## Method and references
 
-This independent practitioner study uses original fictional NDA clauses, authored annotations, and illustrative sponsor policies. It contains no employer or client records. The results distinguish executable policy comparisons from proposed operational controls and substantive legal review. The prototype and its results are at [github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes), separate from the AI review materials in the repository's 01_ai_review folder.
+This independent practitioner study uses original fictional NDA clauses, authored annotations, and illustrative sponsor policies. It contains no employer or client records. The results distinguish executable policy comparisons from proposed operational controls and substantive legal review. The prototype and its results are at [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes), separate from the AI review materials in the repository's 01_ai_review folder.
 
 [1] NIST. Guide for Security-Focused Configuration Management of Information Systems. SP 800-128, August 2011, updated October 2019. Sections on configuration change control and impact analysis. https://doi.org/10.6028/NIST.SP.800-128
 

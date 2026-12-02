@@ -4,7 +4,7 @@ Ingrid Kao
 Independent practitioner note  
 November 10, 2026  
 Revised November 11, 2026  
-Companion files: [github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes)
+Companion files: [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes)
 
 **At a glance**
 
@@ -117,7 +117,7 @@ A reliable closure record gives the next person a concrete account of the decisi
 
 ## Method and references
 
-This independent practitioner exercise uses fictional scenarios and synthetic records. The reference workflow and prototype do not represent an employer’s policy or confidential work. The companion results identify the checks actually executed. The prototype and its results are at [github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes), separate from the repository’s 06_knowledge_operations folder.
+This independent practitioner exercise uses fictional scenarios and synthetic records. The reference workflow and prototype do not represent an employer’s policy or confidential work. The companion results identify the checks actually executed. The prototype and its results are at [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes), separate from the repository’s 06_knowledge_operations folder.
 
 [1] NIST. Artificial Intelligence Risk Management Framework. NIST AI 100-1, January 2023. GOVERN 2.1 through 2.3. https://doi.org/10.6028/NIST.AI.100-1
 
