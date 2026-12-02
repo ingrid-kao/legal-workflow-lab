@@ -10,7 +10,7 @@ I use a policy-based first pass to turn NDA issues into checkable findings: the 
 
 - [Six-page method brief](AI_Contract_Review_Method.pdf)
 - [Editable method brief](AI_Contract_Review_Method.md)
-- [Interactive model demonstration](https://ingridkao.netlify.app/lab/01_ai_review/replay.html): inspect three saved scenarios, source quotes, policy rules and a local evidence challenge.
+- [Interactive model demonstration](https://ingridkao.com/lab/01_ai_review/replay.html): inspect three saved scenarios, source quotes, policy rules and a local evidence challenge.
 - [Review policy](policy/nda_demo_policy.md) and [v2 prompt](prompts/review_v2.md)
 - [Implementation control design](Controls_Design.md) and [primary references](AI_Method_Primary_Sources.csv)
 
