@@ -4,7 +4,7 @@ Ingrid Kao
 Independent practitioner note  
 November 10, 2026  
 Revised November 11, 2026  
-Companion files: [github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes)
+Companion files: [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes)
 
 **At a glance**
 
@@ -92,7 +92,7 @@ The useful deliverable from this pilot is an evidence record that supports the n
 
 ## Method and references
 
-This independent portfolio study uses synthetic documents, candidate-output fixtures, and operational records. It does not reproduce an employer's policy or confidential work. The eight-document AI exercise is separate from the deterministic software fixtures and from the AI review materials in the repository's 01_ai_review folder. I adjudicated the two additional labels on November 11, 2026; the companion files at [github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingridkuo/legal-workflow-lab/tree/main/08_practitioner_notes) keep the original key, the adjudicated key, and the reasons.
+This independent portfolio study uses synthetic documents, candidate-output fixtures, and operational records. It does not reproduce an employer's policy or confidential work. The eight-document AI exercise is separate from the deterministic software fixtures and from the AI review materials in the repository's 01_ai_review folder. I adjudicated the two additional labels on November 11, 2026; the companion files at [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes) keep the original key, the adjudicated key, and the reasons.
 
 [1] OpenAI. Evaluation best practices. Sections on task-specific evaluation, dataset design, and human-calibrated evaluation. Accessed November 10, 2026. https://developers.openai.com/api/docs/guides/evaluation-best-practices
 

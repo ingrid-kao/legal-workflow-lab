@@ -390,7 +390,7 @@
         },
         {
           "type": "links",
-          "text": "Beside this brief: [per_run_metrics.csv](https://github.com/ingridkuo/legal-workflow-lab/blob/main/01_ai_review/repeatability/per_run_metrics.csv), [per_issue_consistency.csv](https://github.com/ingridkuo/legal-workflow-lab/blob/main/01_ai_review/repeatability/per_issue_consistency.csv), and the preserved responses and input hashes in [github.com/ingridkuo/legal-workflow-lab/tree/main/01_ai_review/repeatability](https://github.com/ingridkuo/legal-workflow-lab/tree/main/01_ai_review/repeatability)."
+          "text": "Beside this brief: [per_run_metrics.csv](https://github.com/ingrid-kao/legal-workflow-lab/blob/main/01_ai_review/repeatability/per_run_metrics.csv), [per_issue_consistency.csv](https://github.com/ingrid-kao/legal-workflow-lab/blob/main/01_ai_review/repeatability/per_issue_consistency.csv), and the preserved responses and input hashes in [github.com/ingrid-kao/legal-workflow-lab/tree/main/01_ai_review/repeatability](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/01_ai_review/repeatability)."
         }
       ]
     }

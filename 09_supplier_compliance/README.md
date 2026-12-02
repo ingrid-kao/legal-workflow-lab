@@ -37,7 +37,7 @@ Related articles are written for outside publications and are not stored here. W
 
 The checklists and templates are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A company, a trade office or an association may copy, translate and adapt them, with attribution. To cite the series, use **Cite this repository** on GitHub or [`CITATION.cff`](../CITATION.cff).
 
-If you use one, I would like to know what you changed and what was missing or wrong. [Fill in the short form](https://github.com/ingridkuo/legal-workflow-lab/issues/new/choose) (it asks for nothing confidential), or write to the address at the end of the [main README](../README.md).
+If you use one, I would like to know what you changed and what was missing or wrong. [Fill in the short form](https://github.com/ingrid-kao/legal-workflow-lab/issues/new/choose) (it asks for nothing confidential), or write to the address at the end of the [main README](../README.md).
 
 ## Scope
 

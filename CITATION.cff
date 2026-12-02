@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: "Kao"
     given-names: "Ingrid"
-repository-code: "https://github.com/ingridkuo/legal-workflow-lab"
+repository-code: "https://github.com/ingrid-kao/legal-workflow-lab"
 # One identifier on purpose: this format reads a list of licenses as alternatives.
 # The README's License section says which files fall under which terms.
 license: MIT
