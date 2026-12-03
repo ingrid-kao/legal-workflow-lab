@@ -2,11 +2,13 @@
 
 **Ingrid Kao · Taiwan-qualified attorney · UC Berkeley Master of Laws**
 
+[Open the NDA review and inspect the flagged clause →](https://ingridkao.com/lab/01_ai_review/replay.html) · [Explore the live Legal Workflow Lab](https://ingridkao.com/lab/)
+
 Open tools for contract and compliance work: checklists, playbooks, review rules and runnable demonstrations that a legal team can copy and adapt. They are built on public law and on fictional contracts and records, and each demonstration shows a decision and the evidence behind it.
 
 I draft commercial agreements, build contract workflows and translate legal review standards into rules engineers can use. The Lab is where that work is written down so that other people can use it. It also holds a few anonymized matters from my practice; those stay reserved, and the [License](#license) section says which files are open.
 
-[Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Portfolio](https://ingridkao.com/) · [Practitioner articles](08_practitioner_notes/README.md) · [Supplier compliance series](09_supplier_compliance/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
+[Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Ingrid Kao’s contracts and legal technology portfolio](https://ingridkao.com/) · [Practitioner articles](08_practitioner_notes/README.md) · [Supplier compliance series](09_supplier_compliance/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
 
 ## Start here
 
