@@ -6,7 +6,7 @@ As in-house counsel, I evaluated Ironclad, working on launch forms, templates an
 
 ## Legal intake evaluation case
 
-Read [Legal Intake Evaluation](Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) for my evaluation of Jira Service Management as an intake tool when I was in-house counsel. The second page provides illustrative configuration and acceptance checks.
+Read [Legal Intake Evaluation](Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) for my evaluation of Jira Service Management as an intake tool, including the Confluence guidance I maintained, when I was in-house counsel. The second page provides illustrative configuration and acceptance checks.
 
 ## Explore the tracker
 
