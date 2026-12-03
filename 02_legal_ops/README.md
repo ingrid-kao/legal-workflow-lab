@@ -2,11 +2,11 @@
 
 I built this sample to connect contract intake with risk routing, delivery, acceptance, invoicing and renewal work. The workbook, database and local intake script use fictional records and proposed thresholds.
 
-For an Ironclad client implementation, I worked on launch forms, templates and conditional approvals. My contract platform experience also includes DocuSign CLM. This collection makes the underlying process decisions inspectable through local examples.
+As in-house counsel, I evaluated Ironclad, working on launch forms, templates and conditional approvals. My contract platform experience also includes DocuSign CLM. This collection makes the underlying process decisions inspectable through local examples.
 
-## Legal intake implementation case
+## Legal intake evaluation case
 
-Read [Legal Intake Implementation](Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) for my work administering Jira Service Management intake and maintaining Confluence guidance. The second page provides illustrative configuration and acceptance checks.
+Read [Legal Intake Evaluation](Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) for my evaluation of Jira Service Management as an intake tool, including the Confluence guidance I maintained, when I was in-house counsel. The second page provides illustrative configuration and acceptance checks.
 
 ## Explore the tracker
 

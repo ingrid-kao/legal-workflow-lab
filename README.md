@@ -26,7 +26,7 @@ I draft commercial agreements, build contract workflows and translate legal revi
 
 - **Legal AI evaluation.** The [review method (PDF)](01_ai_review/AI_Contract_Review_Method.pdf) explains how I checked source quotes and counted overlapping findings. The [repeatability report (PDF)](01_ai_review/repeatability/Repeatability_Results.pdf) records three more reviews of the same held-out documents.
 - **Commercial contracts.** [Five anonymized cases from my practice (PDF)](04_case_studies/Selected_Case_Studies.pdf) cover a technology license, a confidentiality remedy, equipment acceptance, transaction execution and permission to use legal data.
-- **Legal operations and intake.** Read the [Jira Service Management and Confluence implementation case (PDF)](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf), then explore the [operations tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx) and the [workflow guide (PDF)](02_legal_ops/Legal_Operations_Workflow.pdf).
+- **Legal operations and intake.** Read the [Jira Service Management and Confluence evaluation case (PDF)](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf), then explore the [operations tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx) and the [workflow guide (PDF)](02_legal_ops/Legal_Operations_Workflow.pdf).
 - **Customer training and adoption.** The [training case (PDF)](03_training/Training_and_Customer_Success.pdf) covers adoption and product feedback. The [knowledge handoff demonstration](https://ingridkao.com/lab/06_knowledge_operations/) shows which guidance a reviewer may use.
 - **Construction contracts.** The [subcontract workflow](07_construction_workflow/README.md) shows how exceptions reach the right reviewer. Its [tracker (Excel)](07_construction_workflow/Ingrid_Kao_Subcontract_Workflow_Tracker.xlsx) follows guarantees after signature, and the [owner-side issues list (PDF)](07_construction_workflow/Ingrid_Kao_Owner_Side_Construction_Issues.pdf) compares AIA A201-2017 with Taiwan PCC model terms.
 
@@ -78,7 +78,7 @@ The legal analysis and review decisions are my own, and I use an AI coding assis
 
 - [Work samples for sharing (PDF)](Ingrid_Kao_Work_Samples.pdf): six pages to download and send; the links open the hosted exhibits. The [repository edition (PDF)](Ingrid_Kao_Work_Samples_Web.pdf) links to the same exhibits on GitHub.
 - **Contracting and operations.** [Commercial contracting handbook](02_legal_ops/Commercial_Contracting_Handbook.pdf) · [Workflow guide](02_legal_ops/Legal_Operations_Workflow.pdf) · [Contract tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx)
-- **Implementation and adoption.** [Legal intake implementation case](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) · [Training and customer success](03_training/Training_and_Customer_Success.pdf)
+- **Tools and adoption.** [Legal intake evaluation case](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) · [Training and customer success](03_training/Training_and_Customer_Success.pdf)
 - **Practice and evaluation.** [Five selected case studies](04_case_studies/Selected_Case_Studies.pdf) · [NDA evaluation method](01_ai_review/AI_Contract_Review_Method.pdf)
 - **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 30 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 29 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 38 tests
 - **Releases.** The [changelog](CHANGELOG.md) says what each release adds.
@@ -145,7 +145,7 @@ python3 scripts/test_api_study.py
 | Folder | Contents |
 |---|---|
 | `01_ai_review` | Method, policy, prompts, synthetic inputs, saved findings and scoring script |
-| `02_legal_ops` | Legal intake implementation case, tracker, playbook, handbook, workflow, intake code and SQLite example |
+| `02_legal_ops` | Legal intake evaluation case, tracker, playbook, handbook, workflow, intake code and SQLite example |
 | `03_training` | Training sample, feedback form and fictional feedback queue |
 | `04_case_studies` | Five anonymized cases in PDF, text and structured form |
 | `05_solution_delivery` | XML/JSON mapping, migration exceptions, correction checks and a pilot decision |
