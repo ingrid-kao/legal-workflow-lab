@@ -9,5 +9,6 @@ What each release of the Lab adds. Dates are release dates.
 - The supplier compliance series opens: its page, the schedule for 2027, and the tools already in the Lab that a supplier can use.
 - Two public forms under Issues: one for saying how a tool was used, one for corrections.
 - Release archives leave out the reserved files.
+- A commercial work sample, Transit Terms: three clauses reviewed for a fictional vehicle transport pilot. It is reserved, like the other work samples.
 
 Everything before this release is in the commit history.
