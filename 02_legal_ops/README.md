@@ -8,6 +8,10 @@ As in-house counsel, I evaluated Ironclad, working on launch forms, templates an
 
 Read [Legal Intake Evaluation](Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) for my evaluation of Jira Service Management as an intake tool, including the Confluence guidance I maintained, when I was in-house counsel. The second page provides illustrative configuration and acceptance checks.
 
+## Transit Terms work sample
+
+Read [Transit Terms](Ingrid_Kao_Transit_Terms.pdf) for three clauses reviewed for a fictional vehicle transport platform piloting its service with a credit union: a delivery guarantee, a ban on processing shipment data with AI, and a confidentiality period. The first page gives my position on each clause; the second shows how each answer changes when the facts do.
+
 ## Explore the tracker
 
 Open **Contract_Operations_Tracker.xlsx** and start with the Dashboard. Blue text marks editable inputs. Dark text marks calculated results. In Controls, change the As-of date, the review thresholds or the near-term window; the status words and Dashboard labels follow the window. A milestone or task completed after the As-of date shows as still open on it, as in the SQL reports. Each contract has a Budget check that compares its allocated obligation budget with its value, so an obligation filed under the wrong contract shows on both contracts even when the totals still agree. Each obligation line is checked on its own: a line paid above its invoice reads "Overpaid by $N: review", and the Dashboard check counts such lines. Notice days must be zero or more. Maintain the Contracts, Obligations and Compliance tables as work progresses.
