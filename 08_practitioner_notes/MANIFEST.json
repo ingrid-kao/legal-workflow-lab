@@ -15,33 +15,33 @@
     },
     {
       "path": "articles/Ingrid_Kao_Executable_Review_Rules.docx",
-      "bytes": 44628,
-      "sha256": "891291fbe0d48ffa67cdbef8aba87c7b94d4d73a46543454caab089a368b068f"
+      "bytes": 44630,
+      "sha256": "3320c4168c21677c40801ed605abf3a778146ccbd6d9886a847484db5380dc1b"
     },
     {
       "path": "articles/Ingrid_Kao_Executable_Review_Rules.pdf",
-      "bytes": 60612,
-      "sha256": "5844e67c21df3a386bc05e210434e1340c5c7282cc4a666e4ab2669d7182d902"
+      "bytes": 63689,
+      "sha256": "ad8936605f3f198150bdc779f5c02246b2b88b46b885bca116288960a470128b"
     },
     {
       "path": "articles/Ingrid_Kao_Legal_Escalation_Closure.docx",
-      "bytes": 44960,
-      "sha256": "c30244db6363176f791ed946eabd58b9585cbd2ad792829a63d385232c36402c"
+      "bytes": 44963,
+      "sha256": "af913f998c33be1cf7287144130361434f9161296c30b813570805004d2e4486"
     },
     {
       "path": "articles/Ingrid_Kao_Legal_Escalation_Closure.pdf",
-      "bytes": 67737,
-      "sha256": "b0bd5f108469bcbea08068126dc378cbb7cd85db16ceceb86ab918f8260e34f8"
+      "bytes": 74633,
+      "sha256": "158ca6e3e9bd5eb3e3602092e3339ccdcb9aaea5bc270b915dbd34473ae5d0ed"
     },
     {
       "path": "articles/Ingrid_Kao_Testing_Legal_AI.docx",
-      "bytes": 44809,
-      "sha256": "f893a75fa78c51d27b623917f4fc4c77da381eb7b82ced24c0765bc0c00b7676"
+      "bytes": 44811,
+      "sha256": "c9b83ecc8c2ead460ed86532c181e0fdb417b39937b7c73b56ee09adec8f5734"
     },
     {
       "path": "articles/Ingrid_Kao_Testing_Legal_AI.pdf",
-      "bytes": 62682,
-      "sha256": "55056b02c735708e0d68dccd753455677f403c1cbc32852a105fb60bc1c436d1"
+      "bytes": 68555,
+      "sha256": "a5c77e52dd22eb4ee12bd8103c97b5c2bf07037a704de57a645e4ecbeb3a1d33"
     },
     {
       "path": "articles/Testing_a_Legal_AI_Review_Workflow.md",
