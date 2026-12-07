@@ -3,7 +3,7 @@
 Ingrid Kao  
 Independent practitioner note  
 November 10, 2026  
-Revised November 11, 2026  
+Revised December 7, 2026  
 Companion files: [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes)
 
 **At a glance**
@@ -38,6 +38,8 @@ The gate rejects malformed records, missing or extra fields, unsupported values,
 | Source version and digest | The record points to the pinned representation | Whether extraction captured the full agreement |
 | Quote within cited clause | The quoted words occur at that locator | Whether they support the proposed interpretation |
 | Recorded human decision | A named decision step exists in the workflow | Whether a production identity system authenticates that person |
+
+A review can quote the right clause and still reach the wrong conclusion. In a fictional test, the tool quotes the master agreement's 30-day notice period but misses a service schedule that takes precedence. The reviewer has to say which document controls and which notice period applies.
 
 Structured output is useful for integration, but OpenAI's documentation expressly recognizes that structured responses can still contain mistakes.[3] Consequently, source checks and schema checks are supporting controls rather than substitutes for legal judgment.
 
