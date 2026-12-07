@@ -3,7 +3,7 @@
 Ingrid Kao  
 Independent practitioner note  
 November 10, 2026  
-Revised November 11, 2026  
+Revised December 7, 2026  
 Companion files: [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes)
 
 **At a glance**
@@ -55,6 +55,8 @@ These proposed stages separate receipt, decision, execution, and confirmation.
 | Assigned to ready for execution | The applicable decision or approval and a defined authorized action |
 | Ready for execution to pending confirmation | Receipts for the required actions |
 | Pending confirmation to closed | Completion checked, required communications recorded, and continuing obligations assigned |
+
+For a contract an AI tool can send, I would tie the approval to the exact document version, recipient, and action. If any of those changes, the request goes back for approval before the tool acts.
 
 Incomplete information should not suppress urgent routing. A reported urgent signal can enter the established specialist path while the coordinator continues gathering facts. The routing event should identify the basis for urgency and preserve uncertainty about unverified details.
 
