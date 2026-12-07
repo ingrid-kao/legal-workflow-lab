@@ -15,33 +15,33 @@
     },
     {
       "path": "articles/Ingrid_Kao_Executable_Review_Rules.docx",
-      "bytes": 44628,
-      "sha256": "891291fbe0d48ffa67cdbef8aba87c7b94d4d73a46543454caab089a368b068f"
+      "bytes": 44630,
+      "sha256": "3320c4168c21677c40801ed605abf3a778146ccbd6d9886a847484db5380dc1b"
     },
     {
       "path": "articles/Ingrid_Kao_Executable_Review_Rules.pdf",
-      "bytes": 60612,
-      "sha256": "5844e67c21df3a386bc05e210434e1340c5c7282cc4a666e4ab2669d7182d902"
+      "bytes": 63689,
+      "sha256": "ad8936605f3f198150bdc779f5c02246b2b88b46b885bca116288960a470128b"
     },
     {
       "path": "articles/Ingrid_Kao_Legal_Escalation_Closure.docx",
-      "bytes": 44960,
-      "sha256": "c30244db6363176f791ed946eabd58b9585cbd2ad792829a63d385232c36402c"
+      "bytes": 44968,
+      "sha256": "69a6791ad42b7da6f636d428e24bf777475651202bc3b52e94b799fcdeccffda"
     },
     {
       "path": "articles/Ingrid_Kao_Legal_Escalation_Closure.pdf",
-      "bytes": 67737,
-      "sha256": "b0bd5f108469bcbea08068126dc378cbb7cd85db16ceceb86ab918f8260e34f8"
+      "bytes": 77948,
+      "sha256": "ca9f117bc30720fa11ff7de8c34eff791a2d44f0532c74a72952bc92fdfe4dd1"
     },
     {
       "path": "articles/Ingrid_Kao_Testing_Legal_AI.docx",
-      "bytes": 44809,
-      "sha256": "f893a75fa78c51d27b623917f4fc4c77da381eb7b82ced24c0765bc0c00b7676"
+      "bytes": 44811,
+      "sha256": "c9b83ecc8c2ead460ed86532c181e0fdb417b39937b7c73b56ee09adec8f5734"
     },
     {
       "path": "articles/Ingrid_Kao_Testing_Legal_AI.pdf",
-      "bytes": 62682,
-      "sha256": "55056b02c735708e0d68dccd753455677f403c1cbc32852a105fb60bc1c436d1"
+      "bytes": 68555,
+      "sha256": "a5c77e52dd22eb4ee12bd8103c97b5c2bf07037a704de57a645e4ecbeb3a1d33"
     },
     {
       "path": "articles/Testing_a_Legal_AI_Review_Workflow.md",
@@ -50,8 +50,8 @@
     },
     {
       "path": "articles/When_a_Legal_Escalation_Is_Ready_to_Close.md",
-      "bytes": 14552,
-      "sha256": "32e64e0ccf8f66d7af4c5ec3cbbff636640170b4386dff56fa33a21c2d9639fa"
+      "bytes": 14557,
+      "sha256": "7c7862d99c29ab7598d647bcc870baa6c5d10e36951bea92edab7bc7a47606d8"
     },
     {
       "path": "experimental_llm/README.md",

@@ -123,4 +123,4 @@ This independent practitioner exercise uses fictional scenarios and synthetic re
 
 [2] NIST. Artificial Intelligence Risk Management Framework Generative Artificial Intelligence Profile. NIST AI 600-1, July 2024. GV-2.1-002. https://doi.org/10.6028/NIST.AI.600-1
 
-[3] OWASP. LLM06 Excessive Agency. Secure Agent Playbook official repository. Accessed November 10, 2026. https://github.com/OWASP/secure-agent-playbook/blob/main/data/llm-top10/LLM06.md
+[3] OWASP. LLM06:2025 Excessive Agency. Secure Agent Playbook official repository. Accessed November 10, 2026. https://github.com/OWASP/secure-agent-playbook/blob/main/data/llm-top10/LLM06.md
