@@ -150,7 +150,7 @@ python3 scripts/test_api_study.py
 | `02_legal_ops` | Legal intake evaluation case, Transit Terms work sample, tracker, playbook, handbook, workflow, intake code and SQLite example |
 | `03_training` | Training sample, feedback form and fictional feedback queue |
 | `04_case_studies` | Five anonymized cases in PDF, text and structured form |
-| `05_solution_delivery` | XML/JSON mapping, migration exceptions, correction checks and a pilot decision |
+| `05_solution_delivery` | XML/JSON mapping, migration exceptions, correction checks, a pilot decision and a matter access acceptance test |
 | `06_knowledge_operations` | Synthetic handoff records, source-backed articles and tested knowledge gates |
 | `07_construction_workflow` | Subcontract engine, approval policy, 38 tests, Excel tracker and owner-side construction analysis |
 | `08_practitioner_notes` | Three articles, output gates, an adjudicated exploratory review, escalation workflow and versioned policy rules |

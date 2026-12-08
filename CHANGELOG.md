@@ -10,5 +10,6 @@ What each release of the Lab adds. Dates are release dates.
 - Two public forms under Issues: one for saying how a tool was used, one for corrections.
 - Release archives leave out the reserved files.
 - A commercial work sample, Transit Terms: three clauses reviewed for a fictional vehicle transport pilot. It is reserved, like the other work samples.
+- A one-page matter access acceptance test in `05_solution_delivery`, for the permissions gate that the migration sample leaves open.
 
 Everything before this release is in the commit history.
