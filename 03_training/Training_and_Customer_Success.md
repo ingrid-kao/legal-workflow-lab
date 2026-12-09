@@ -1,6 +1,6 @@
 # Training and Customer Success
 
-Ingrid Kao | 10 November 2026
+Ingrid Kao | November 10, 2026
 
 
 ## Training and customer success

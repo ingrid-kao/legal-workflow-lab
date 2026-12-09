@@ -1,6 +1,6 @@
 # Repeated NDA Review | Observed Results
 
-Ingrid Kao | 11 November 2026
+Ingrid Kao | November 11, 2026
 
 ## Same request. Three observed batches.
 

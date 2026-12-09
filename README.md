@@ -8,6 +8,8 @@ Open tools for contract and compliance work: checklists, playbooks, review rules
 
 I draft commercial agreements, build contract workflows and translate legal review standards into rules engineers can use. The Lab is where that work is written down so that other people can use it. It also holds a few anonymized matters from my practice; those stay reserved, and the [License](#license) section says which files are open.
 
+On the side, I edit [Ruletor](https://ingridkao.com/ruletor/), short briefs on legal AI and the rules shaping the tech industry, each checked against the primary source.
+
 [Six-page work samples (PDF)](Ingrid_Kao_Work_Samples.pdf) · [Ingrid Kao’s contracts and legal technology portfolio](https://ingridkao.com/) · [Practitioner articles](08_practitioner_notes/README.md) · [Supplier compliance series](09_supplier_compliance/README.md) · [LinkedIn](https://www.linkedin.com/in/ingrid-kao-1702aa26b/)
 
 ## Start here

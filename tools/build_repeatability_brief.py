@@ -34,7 +34,7 @@ def make_page(summary):
 def main():
     summary=json.loads((LAB/'repeatability/results_summary.json').read_text())
     page=make_page(summary)
-    data={'title':'Repeated NDA Review | Observed Results','author':'Ingrid Kao','edition':'11 November 2026','subject':'Three isolated agent batches; fixed synthetic sources and descriptive scoring','pages':[page]}
+    data={'title':'Repeated NDA Review | Observed Results','author':'Ingrid Kao','edition':'November 11, 2026','subject':'Three isolated agent batches; fixed synthetic sources and descriptive scoring','pages':[page]}
     register_fonts()
     pdf=MethodPDF(LAB/'repeatability/Repeatability_Results.pdf',data)
     pdf.start(page)
