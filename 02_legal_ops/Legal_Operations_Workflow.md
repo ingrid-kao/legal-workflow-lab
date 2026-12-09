@@ -1,10 +1,10 @@
 # Legal Operations Workflow
 
-Ingrid Kao | 10 November 2026 (Pacific)
+Ingrid Kao | November 10, 2026 (Pacific)
 
 ## Page 1: A contract process people can use.
 
-Legal Operations Workflow | Sample operating model | 10 November 2026
+Legal Operations Workflow | Sample operating model | November 10, 2026
 
 **THE OPERATING PRINCIPLE.** I connect the request, the decision and the performance record. Each stage has a named owner, a clear next action and evidence of completion.
 
@@ -120,6 +120,6 @@ A named owner maintains templates, thresholds, delegations and instructions. Rev
 
 **[OPS-01] Texas Department of Insurance, Certificates of Insurance FAQs**  
 https://www.tdi.texas.gov/certificates/faq.html  
-Source checked 10 November 2026 (Pacific).  
+Source checked November 10, 2026 (Pacific).  
 Texas-specific reference on certificate limitations; verify the relevant jurisdiction and actual policy/endorsements.  
 Source checked: 2026-11-10 America/Los_Angeles (2026-11-11 UTC).

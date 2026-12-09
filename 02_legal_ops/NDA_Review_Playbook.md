@@ -1,6 +1,6 @@
 # NDA Review Playbook
 
-Ingrid Kao | 10 November 2026
+Ingrid Kao | November 10, 2026
 
 NDA-DEMO-1.0 | Mutual evaluation NDA | Disclosing-party perspective. Sample clauses use fictional parties.
 

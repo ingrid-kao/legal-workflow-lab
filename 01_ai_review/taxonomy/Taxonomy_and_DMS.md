@@ -1,6 +1,6 @@
 # Legal taxonomy and document metadata
 
-**Ingrid Kao · 11 November 2026**
+**Ingrid Kao · November 11, 2026**
 
 This crosswalk connects the NDA Lab's review vocabulary with SALI topics so a finding can be retrieved across systems without losing the policy decision that produced it. It covers **15 local rule types** and **16 reference issue instances across 15 held-out NDAs**. An instance is a document plus a rule; it is not a new issue type.
 
@@ -50,7 +50,7 @@ In an implementation, the application would enforce access before retrieval, bin
 
 ## Source and verification
 
-The source is the official [SALI LMSS repository](https://github.com/sali-legal/LMSS), pinned to commit [`3f9ac0c9357b2a971582ae79ede243511d47811d`](https://github.com/sali-legal/LMSS/tree/3f9ac0c9357b2a971582ae79ede243511d47811d), committed 10 March 2026. This is a pinned `main` snapshot, not a claimed formal release.
+The source is the official [SALI LMSS repository](https://github.com/sali-legal/LMSS), pinned to commit [`3f9ac0c9357b2a971582ae79ede243511d47811d`](https://github.com/sali-legal/LMSS/tree/3f9ac0c9357b2a971582ae79ede243511d47811d), committed March 10, 2026. This is a pinned `main` snapshot, not a claimed formal release.
 
 The full OWL file's SHA-256 is `51acefd5051aa8f52e60d6dd142b0925c7cec3a5d789bfbe4fcbe69021c9bba1`. The package includes 20 selected source concepts, preserving their labels, definitions and direct parent IRIs. The mapping is my analytical layer; it does not modify the SALI ontology and is not a SALI-endorsed mapping.
 

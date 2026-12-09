@@ -1,6 +1,6 @@
 # Knowledge operations: a handoff someone can act on
 
-**Ingrid Kao | Synthetic demonstration | 10 November 2026**
+**Ingrid Kao | Synthetic demonstration | November 10, 2026**
 
 This example turns an intake message into a short decision record: source facts, interpretation, unknowns, immediate next action and a named decision owner. A separate gate checks whether guidance is current and approved before it can be displayed to a permitted role.
 
@@ -21,7 +21,7 @@ ESC-102 compares a requester's proposed termination/refund conclusion with the s
 
 ## Guidance checked before use
 
-| Article | Fixed result as of 10 November 2026 |
+| Article | Fixed result as of November 10, 2026 |
 |---|---|
 | KA-01: Records retention or export request | Eligible for its permitted roles |
 | KA-02: Self-service NDA checklist | Blocked: draft, without approval or review dates |

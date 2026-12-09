@@ -12,5 +12,6 @@ What each release of the Lab adds. Dates are release dates.
 - A commercial work sample, Transit Terms: three clauses reviewed for a fictional vehicle transport pilot. It is reserved, like the other work samples.
 - A one-page matter access acceptance test in `05_solution_delivery`, for the permissions gate that the migration sample leaves open.
 - The README and the homepage now point to Ruletor, short legal AI briefs on ingridkao.com, each checked against the primary source.
+- Dates in the Lab documents are written month first (November 10, 2026), as on the website.
 
 Everything before this release is in the commit history.
