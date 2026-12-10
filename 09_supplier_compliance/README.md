@@ -11,6 +11,8 @@ A company that follows its customer to a U.S. fab site meets a familiar set of l
 |---|---|---|---|---|
 | 1 | Planned for January 15, 2027 | Selling into a U.S. fab: which of the customer's terms must a supplier pass on to its own subcontractors? | Flow-down checklist, English and Chinese | Linked here after publication |
 
+The first issue follows one fictional case. At a fab project in Phoenix, the air permit is still pending and the owner releases only part of the work in writing. The checklist carries that release into a subcontractor's field instructions, down to the drawing revision and the work still on hold.
+
 Further issues follow on April 15, June 15, August 15 and October 15, 2027.
 
 ## Already in the Lab
@@ -49,7 +51,7 @@ If you use one, I would like to know what you changed and what was missing or wr
 
 台灣供應商隨客戶赴美設點，往往尚未設置法務人員，即須面對一連串法律問題。本系列每期處理一項問題，並附公司得直接修改使用之檢核清單（checklist）或範本，中英對照。
 
-- 第 1 期預計於 2027 年 1 月 15 日發布，探討供應商向美國晶圓廠供貨並將部分工作分包時，客戶合約中應一併課予分包商之條款（flow-down）。其後四期預計於 2027 年 4 月 15 日、6 月 15 日、8 月 15 日及 10 月 15 日發布。涉及州法者，以鳳凰城所在之 Arizona 州為先。
+- 第 1 期預計於 2027 年 1 月 15 日發布，探討供應商向美國晶圓廠供貨並將部分工作分包時，客戶合約中應一併課予分包商之條款（flow-down）。該期以一則虛構案例貫穿：鳳凰城某晶圓廠工程之空污許可尚未核發，業主僅以書面放行部分工程，清單示範如何將放行範圍載入分包商之施工指示，包括所依據之圖面版次及尚待放行之工項。其後四期預計於 2027 年 4 月 15 日、6 月 15 日、8 月 15 日及 10 月 15 日發布。涉及州法者，以鳳凰城所在之 Arizona 州為先。
 - 第 1 期發布前，Lab 已收錄數份供應商即可使用之工具：雙語供應條款要點、硬體供應合約之買方立場、MSA 及 SOW 檢核表、營建分包檢核表及追蹤表。上開工具係於本系列開始前撰寫，以英文為主，連結列於上方之 Already in the Lab。
 - 每期包含檢核清單（checklist）或範本（中、英文，Markdown 及 PDF 格式）、使用說明及所依據之公開法規來源。
 - 本系列採 CC BY 4.0 授權：企業、公協會及駐外單位均得轉載、翻譯及修改，惟應註明出處。
