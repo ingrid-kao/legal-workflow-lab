@@ -93,6 +93,8 @@ Calculate a calendar-day notice date only when the relevant date and notice peri
 
 Check the contract's acceptance trigger before treating delivery as acceptance. Match each invoice to the milestone and supporting evidence. The named reviewer records the approval or exception, then updates the next action.
 
+A payment amount is recorded, but the contract's signature date is missing. Check the executed agreement or other documented payment authority. In the synthetic data, C001, C007, C013 and C016 show this: eight obligation records list paid amounts totaling USD 143,400, and none of the four contracts has a signature date.
+
 A COI does not expand the underlying policy or substitute for a required endorsement. The Texas Department of Insurance FAQ is a jurisdiction-specific reference; the applicable contract and insurance requirements govern. [OPS-01]
 
 ## Page 5: Keep exceptions visible and owned.
