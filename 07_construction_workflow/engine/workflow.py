@@ -388,7 +388,8 @@ def report(events, as_of):
     owners = Counter(current_owner(r) for r in active)
     guarantees = []
     for record in records.values():
-        if not record['guarantee_required'] or record['status'] == 'Rejected' or day(record['contract_expiry_date']) < as_of:
+        # An open request keeps its alert; an Executed contract drops out once its contract end has passed (as in the workbook).
+        if not record['guarantee_required'] or record['status'] == 'Rejected' or (record['status'] == 'Executed' and day(record['contract_expiry_date']) < as_of):
             continue
         expiry = record.get('guarantee_expiry_date')
         status = 'Missing' if not record.get('guarantee_reference') or not expiry else 'Expired' if day(expiry) < as_of else 'Due within 30 days' if day(expiry) <= as_of+timedelta(days=30) else 'Current'
