@@ -129,6 +129,8 @@ CROSS JOIN dataset_settings s;
 
 -- Calculate calendar-day notice dates only when the source and method are
 -- supplied and verified. Business-day calendars and unknown bases are gated.
+-- A date calculated for a contract not yet signed on the report date is a draft
+-- estimate: its gate asks for the signature before anyone relies on the date.
 CREATE VIEW v_notice_review AS
 SELECT c.contract_id, c.counterparty, c.business_owner,
        c.renewal_date, c.notice_days, c.notice_basis, c.notice_method,
@@ -148,6 +150,9 @@ SELECT c.contract_id, c.counterparty, c.business_owner,
            WHEN c.notice_days IS NULL THEN 'MANUAL REVIEW - MISSING NOTICE DAYS'
            WHEN ifnull(c.notice_source_verified, '') <> 'Yes' THEN 'MANUAL REVIEW - SOURCE UNVERIFIED'
            WHEN length(trim(ifnull(c.notice_method, ''))) = 0 THEN 'MANUAL REVIEW - MISSING NOTICE METHOD'
+           WHEN c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date)
+           THEN 'DRAFT ESTIMATE - CONFIRM SIGNATURE BEFORE RELYING ON THIS DATE'
            ELSE 'CALCULATED - VERIFY NOTICE DELIVERY'
        END AS notice_gate
-FROM contracts c;
+FROM contracts c
+CROSS JOIN dataset_settings s;
