@@ -39,7 +39,7 @@ The 38 existing tests pass. Regenerated JSON, CSV and Slack-ready exports match 
 | Guarantees expiring within 30 days | 2 |
 | Missing required guarantee | 1 |
 
-Finance joins only above $50,000; Executive joins only above $250,000. Nonstandard terms require Senior Legal at every value. Approval does not establish authority to sign.
+Finance joins only above $50,000; Executive joins only above $250,000. Nonstandard terms require Senior Legal at every value. In the workbook, if either amount in Approval Rules B5:B6 is blank, text or below zero, B8 says so; Finance and Executive routing then waits and the record holds for approvals, while the Legal, Senior Legal and Project Manager steps continue. Approval does not establish authority to sign.
 
 ![Weekly scorecard](validation/weekly_report_preview.png)
 
