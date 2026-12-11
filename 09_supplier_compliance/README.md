@@ -39,7 +39,7 @@ Related articles are written for outside publications and are not stored here. W
 
 The checklists and templates are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A company, a trade office or an association may copy, translate and adapt them, with attribution. To cite the series, use **Cite this repository** on GitHub or [`CITATION.cff`](../CITATION.cff).
 
-If you use one, I would like to know what you changed and what was missing or wrong. [Fill in the short form](https://github.com/ingrid-kao/legal-workflow-lab/issues/new/choose) (it asks for nothing confidential), or write to the address at the end of the [main README](../README.md).
+If you use one, I would like to know what you changed and what was missing or wrong. [Fill in the short form](https://github.com/ingrid-kao/legal-workflow-lab/issues/new/choose) (GitHub sign-in required; it asks for nothing confidential), or write to the address at the end of the [main README](../README.md).
 
 ## Scope
 
@@ -56,5 +56,5 @@ If you use one, I would like to know what you changed and what was missing or wr
 - **每期內容。** 每期提供中英文清單或範本（Markdown 及 PDF 格式），另附使用說明及公開法規來源。
 - **授權。** 本系列採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權。企業、公協會及駐外單位均可依授權條款轉載、翻譯或改作，並應註明出處。
 - **資料來源及使用說明。** 內容取自公開法規、主管機關說明、企業公開的合約條款及虛構案例，僅供一般參考，不構成法律意見。如有具體個案，請洽當地執業律師。
-- **意見與勘誤。** 如有建議或發現錯誤，可在本專案的 Issues [填寫簡短表單](https://github.com/ingrid-kao/legal-workflow-lab/issues/new/choose)；來信方式列於[專案首頁 README](../README.md) 末尾。請勿提供機密資訊。
+- **意見與勘誤。** 如有建議或發現錯誤，可在本專案的 Issues [填寫簡短表單](https://github.com/ingrid-kao/legal-workflow-lab/issues/new/choose)（須登入 GitHub）；來信方式列於[專案首頁 README](../README.md) 末尾。請勿提供機密資訊。
 - 本系列為作者個人見解，不代表雇主立場。
