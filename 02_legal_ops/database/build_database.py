@@ -247,7 +247,7 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
         "SELECT contract_id FROM contracts WHERE actual_signature IS NOT NULL AND date(actual_signature) > date(?)", (as_of,))}
     check("signatures_read_as_of_report_date", all(
         (row["actual_signature"] is None or row["actual_signature"] <= as_of)
-        and (row["notice_basis_status"] == "IN FORCE - SIGNED CONTRACT") == (row["actual_signature"] is not None)
+        and (row["notice_basis_status"] == "SIGNED BY REPORT DATE") == (row["actual_signature"] is not None)
         and (row["contract_id"] not in signed_later or row["contract_stage"] == "Not yet signed on the report date")
         for row in notices), sorted(signed_later & {r["contract_id"] for r in notices if r["actual_signature"]}),
         "no signature after the report date counts")

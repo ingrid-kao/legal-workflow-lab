@@ -45,7 +45,7 @@ This rebuilds `database/contracts_demo.sqlite` from `synthetic_data.json` and ex
 | q05 | Which notice dates need action or manual review? |
 | q06 | Which budgets, invoices, payments or acceptance records show exceptions? |
 
-Use `--as-of 2026-12-01` to change the reporting date. Milestone status and contract stage are read as they stood on that date: a milestone completed after it is still listed as open (q04), and each renewal and notice row shows the contract's stage (q01, q05). A draft's estimated notice date carries a prompt to confirm the signature first; the delivery prompts stay with signed contracts. Invoiced and paid amounts come from the saved register, which has no dated payment entries, so q04 does not show how much had been paid by the report date. CSV exports use `\N` for SQL NULL; an empty field preserves an original empty string. Missing money remains unknown rather than becoming zero.
+Use `--as-of 2026-12-01` to change the reporting date. A milestone completed after that date is still listed as open (q04), and a contract signed after it counts as not yet signed (q01, q05). Only these two are dated: other stages, such as Negotiation or Approval, come from the saved register, which keeps no history of them. A draft's estimated notice date carries a prompt to confirm the signature first; the delivery prompts stay with signed contracts. Invoiced and paid amounts come from the saved register, which has no dated payment entries, so q04 does not show how much had been paid by the report date. CSV exports use `\N` for SQL NULL; an empty field preserves an original empty string. Missing money remains unknown rather than becoming zero.
 
 ## Run the local intake example
 
