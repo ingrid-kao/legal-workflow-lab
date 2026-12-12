@@ -20,7 +20,7 @@ Open **Contract_Operations_Tracker.xlsx** and start with the Dashboard. Blue tex
 
 The sample contains 24 contracts, 48 obligations and 12 illustrative calendar tasks. Known contract value totals **$2,141,498**; one contract value remains unknown. Two obligation rows allocate each contract budget 60% / 40%, so budget totals reconcile without double counting.
 
-Four contracts with no recorded signature date (C001, C007, C013 and C016) carry recorded payments, $143,400 in total. Check each against the agreement file and the payment records. Either the signature date is missing from the register or a payment went out before signature, and the register alone cannot show which: it has no dated payment entries.
+Four contracts (C001, C007, C013 and C016) show payments totaling $143,400 but no recorded signature date. Reconcile each against the executed agreement and the payment records. The register dates each milestone’s completion, not each payment, so it cannot show whether a payment went out before signature.
 
 The proposed risk bands use inclusive thresholds: **$100,000 starts YELLOW** and **$250,000 starts RED**. Known critical risk takes priority over missing facts. Missing or invalid required inputs return NEEDS INPUT. The tracker’s GREEN risk band is separate from the stricter NDA workflow eligibility test in the intake script.
 
