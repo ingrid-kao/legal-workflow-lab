@@ -114,13 +114,13 @@ node tools/test_review_view.cjs
 
 The scorer checks saved outputs; it does not start a new model review. The SQLite script rebuilds the fictional database and six CSV reports. The intake script returns a review route, missing facts and reviewer groups. Routing and approval to sign remain separate decisions.
 
-To view the complete collection locally, serve this folder with any static server, for example:
+To view the collection locally, serve this folder with any static server, for example:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8000/` on that computer. Stop the server when finished.
+Then open `http://127.0.0.1:8000/01_ai_review/replay.html` on that computer to start with the NDA review replay. In a clone, `http://127.0.0.1:8000/` opens the landing page; the source ZIP from GitHub leaves that page out, and the complete collection is online at [ingridkao.com/lab](https://ingridkao.com/lab/). Stop the server when finished.
 
 ## Executable review Lab and legal taxonomy
 
