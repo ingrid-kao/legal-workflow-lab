@@ -3,7 +3,12 @@
 -- dataset_settings. Dates below are calendar dates, not time-of-day findings.
 
 -- name: q01_expiring_within_90_days
-SELECT c.contract_id, c.contract_type, c.counterparty, c.business_owner,
+SELECT -- Only the signature is dated: a contract signed after the report date counts as not yet signed, and
+       -- other stages come from the saved register. A renewal date on a contract not yet signed is a draft
+       -- term: the notice gate beside it asks for the signature first.
+       c.contract_id, c.contract_type, c.counterparty, c.business_owner,
+       CASE WHEN c.stage = 'Signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
+            THEN 'Not yet signed on the report date' ELSE c.stage END AS contract_stage,
        c.renewal_date,
        CAST(julianday(c.renewal_date) - julianday(s.as_of_date) AS INTEGER) AS days_until_renewal,
        c.value_usd, c.computed_rag, n.calculated_notice_date, n.notice_gate,
@@ -53,8 +58,8 @@ ORDER BY c.coi_expiry IS NOT NULL, c.coi_expiry, c.contract_id;
 
 -- name: q04_overdue_acceptance_payment_milestones
 SELECT -- Read as of the report date: a milestone completed after that date was still open on it, so it is
-       -- listed and its later completion date is not shown. The contract's stage says whether it is in force;
-       -- a contract signed after the report date was not yet signed on it.
+       -- listed and its later completion date is not shown. A contract signed after the report date counts as
+       -- not yet signed; other stages come from the saved register.
        o.obligation_id, o.contract_id, c.counterparty,
        CASE WHEN c.stage = 'Signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
             THEN 'Not yet signed on the report date' ELSE c.stage END AS contract_stage,
@@ -75,20 +80,26 @@ WHERE o.milestone IN ('Acceptance','Payment')
 ORDER BY o.planned_date, o.obligation_id;
 
 -- name: q05_nonrenewal_notice_review
-SELECT -- A notice date on a contract not yet signed is a draft estimate, not an obligation in force: the
-       -- stage and the signature date are shown, and signed contracts are listed first. All of it is read as
-       -- of the report date: a contract signed after that date counts as not yet signed.
+SELECT -- A notice date on a contract with no signature recorded by the report date is a draft estimate: the
+       -- stage and the signature date are shown, and signed contracts are listed first. A draft's gate and
+       -- date status ask for the signature first; delivery prompts are kept for signed contracts. Only the
+       -- signature is dated: a contract signed after the report date counts as not yet signed, and other
+       -- stages come from the saved register. The data hold no effective dates, so signed is not read as in force.
        n.contract_id, n.counterparty, n.business_owner,
        CASE WHEN c.stage = 'Signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
             THEN 'Not yet signed on the report date' ELSE c.stage END AS contract_stage,
        CASE WHEN date(c.actual_signature) <= date(s.as_of_date) THEN c.actual_signature END AS actual_signature,
-       CASE WHEN c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date) THEN 'DRAFT ESTIMATE - CONTRACT NOT SIGNED'
-            ELSE 'IN FORCE - SIGNED CONTRACT' END AS notice_basis_status,
+       CASE WHEN c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date) THEN 'DRAFT ESTIMATE - NO SIGNATURE RECORDED BY REPORT DATE'
+            ELSE 'SIGNED BY REPORT DATE' END AS notice_basis_status,
        n.renewal_date,
        n.notice_days, n.notice_basis, n.notice_method, n.notice_source_verified,
        n.calculated_notice_date, n.notice_gate,
        CASE
            WHEN n.calculated_notice_date IS NULL THEN 'MANUAL / SOURCE REVIEW'
+           WHEN c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date) THEN
+               CASE WHEN date(n.calculated_notice_date) < date(s.as_of_date) THEN 'ESTIMATED DATE PASSED - CONFIRM SIGNATURE FIRST'
+                    WHEN date(n.calculated_notice_date) = date(s.as_of_date) THEN 'ESTIMATED DATE IS TODAY - CONFIRM SIGNATURE FIRST'
+                    ELSE 'ESTIMATED FUTURE DATE - CONFIRM SIGNATURE FIRST' END
            WHEN date(n.calculated_notice_date) < date(s.as_of_date) THEN 'DATE PASSED - REVIEW RIGHTS AND DELIVERY'
            WHEN date(n.calculated_notice_date) = date(s.as_of_date) THEN 'DUE TODAY - VERIFY DELIVERY REQUIREMENTS'
            ELSE 'FUTURE DATE - VERIFY SOURCE AND DELIVERY'

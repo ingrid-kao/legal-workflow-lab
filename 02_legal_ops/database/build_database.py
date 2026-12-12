@@ -206,6 +206,16 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
             check("coi_missing_and_unverified_are_flagged", {"C007","C014"}.issubset(coi), sorted(coi), "includes C007 missing and C014 unverified")
             check("coi_expired_dates_are_flagged", {"C009","C023"}.issubset(coi), sorted(coi), "includes C009 and C023")
             check("coi_expiry_today_not_mislabeled_expired", "C003" not in coi, "C003" in coi, False)
+            notice = {row["contract_id"]: row for row in results["q05_nonrenewal_notice_review"]["rows"]}
+            draft = {k: notice["C002"][k] for k in ("contract_stage","calculated_notice_date","notice_gate","date_status")}
+            check("unsigned_C002_keeps_estimate_and_asks_for_signature", draft == {
+                "contract_stage":"Approval","calculated_notice_date":"2026-11-10",
+                "notice_gate":"DRAFT ESTIMATE - CONFIRM SIGNATURE BEFORE RELYING ON THIS DATE",
+                "date_status":"ESTIMATED DATE IS TODAY - CONFIRM SIGNATURE FIRST"}, draft, "estimate kept; signature asked for first")
+            signed = {k: notice["C010"][k] for k in ("contract_stage","notice_gate","date_status")}
+            check("signed_C010_keeps_delivery_prompts", signed == {
+                "contract_stage":"Signed","notice_gate":"CALCULATED - VERIFY NOTICE DELIVERY",
+                "date_status":"FUTURE DATE - VERIFY SOURCE AND DELIVERY"}, signed, "delivery prompts unchanged")
 
         # Actual transaction-scoped edge checks; roll back so delivered rows stay exact.
         connection.execute("SAVEPOINT null_gate_check")
@@ -237,10 +247,26 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
         "SELECT contract_id FROM contracts WHERE actual_signature IS NOT NULL AND date(actual_signature) > date(?)", (as_of,))}
     check("signatures_read_as_of_report_date", all(
         (row["actual_signature"] is None or row["actual_signature"] <= as_of)
-        and (row["notice_basis_status"] == "IN FORCE - SIGNED CONTRACT") == (row["actual_signature"] is not None)
+        and (row["notice_basis_status"] == "SIGNED BY REPORT DATE") == (row["actual_signature"] is not None)
         and (row["contract_id"] not in signed_later or row["contract_stage"] == "Not yet signed on the report date")
         for row in notices), sorted(signed_later & {r["contract_id"] for r in notices if r["actual_signature"]}),
         "no signature after the report date counts")
+    # a notice date on a contract not yet signed is an estimate: both reports ask for the signature first,
+    # and only a signed contract carries the delivery prompts
+    unsigned = {row[0] for row in connection.execute(
+        "SELECT contract_id FROM contracts WHERE actual_signature IS NULL OR date(actual_signature) > date(?)", (as_of,))}
+    draft_gate = "DRAFT ESTIMATE - CONFIRM SIGNATURE BEFORE RELYING ON THIS DATE"
+    delivery = {"DATE PASSED - REVIEW RIGHTS AND DELIVERY","DUE TODAY - VERIFY DELIVERY REQUIREMENTS","FUTURE DATE - VERIFY SOURCE AND DELIVERY"}
+    mixed = [row["contract_id"] for row in notices if row["calculated_notice_date"] is not None and (
+        (row["notice_gate"] == draft_gate) != (row["contract_id"] in unsigned)
+        or row["date_status"].endswith("CONFIRM SIGNATURE FIRST") != (row["contract_id"] in unsigned)
+        or (row["contract_id"] not in unsigned
+            and (row["notice_gate"] != "CALCULATED - VERIFY NOTICE DELIVERY" or row["date_status"] not in delivery)))]
+    check("draft_notice_dates_ask_for_signature_first", not mixed, mixed, [])
+    expiring_rows = results["q01_expiring_within_90_days"]["rows"]
+    mixed = [row["contract_id"] for row in expiring_rows if not row.get("contract_stage") or (
+        row["calculated_notice_date"] is not None and (row["notice_gate"] == draft_gate) != (row["contract_id"] in unsigned))]
+    check("expiry_list_shows_stage_and_draft_gate", not mixed, mixed, [])
     manual_rows = [row for row in results["q05_nonrenewal_notice_review"]["rows"] if row["notice_basis"] != "Calendar"]
     check("noncalendar_dates_not_automatically_subtracted", all(row["calculated_notice_date"] is None for row in manual_rows),
           [{"contract_id":row["contract_id"],"date":row["calculated_notice_date"]} for row in manual_rows], "all NULL")
