@@ -13,5 +13,6 @@ What each release of the Lab adds. Dates are release dates.
 - A one-page matter access acceptance test in `05_solution_delivery`, for the permissions gate that the migration sample leaves open.
 - The README and the homepage now point to Ruletor, short legal AI briefs on ingridkao.com, each checked against the primary source.
 - Dates in the Lab documents are written month first (November 10, 2026), as on the website.
+- A suspension and resumption register in `07_construction_workflow`: a worked example of a partial stop order, a blank register and a one-page case.
 
 Everything before this release is in the commit history.
