@@ -8,6 +8,7 @@ A local Python workflow, an editable Excel register and two legal work samples s
 
 - [Workflow specification](Ingrid_Kao_Subcontract_Workflow_Specification.pdf): fields, approval rules, signature order, reporting and integration requirements.
 - [Excel tracker](Ingrid_Kao_Subcontract_Workflow_Tracker.xlsx): ten requests, formula-based routing, date alerts and a weekly scorecard.
+- [Suspension and resumption register](Ingrid_Kao_Suspension_Resumption_Register_Example.xlsx): a worked example of a partial stop order, with a [blank register](Ingrid_Kao_Suspension_Resumption_Register.xlsx) and a [one-page case](Ingrid_Kao_Suspension_Resumption_Case.pdf).
 - [Owner-side construction issues](Ingrid_Kao_Owner_Side_Construction_Issues.pdf): AIA A201-2017 and Taiwan PCC model terms, with proposed owner-side actions.
 - [Workflow source and operating guide](engine/README.md), [policy](engine/approval_rules.json) and [tests](engine/test_workflow.py).
 - [Primary source register](SOURCE_REGISTER.md).
@@ -42,6 +43,14 @@ The 38 existing tests pass. Regenerated JSON, CSV and Slack-ready exports match 
 At the default thresholds, Finance joins above $50,000 and Executive joins above $250,000. Nonstandard terms require Senior Legal at every value. If either threshold in Approval Rules B5:B6 is blank, nonnumeric or negative, B8 says so, and the workbook cannot determine whether Finance or Executive approval is required. On open requests, Legal and the Project Manager can still review the contract, as can Senior Legal when required. Signature stays on hold until B8 shows OK and all required approvals are complete. A request amount that is not a positive number with at most two decimal places reads Invalid amount. Until the amount, the received and needed-by dates, and the three Yes/No intake answers are filled in and valid, the signature gate reads Hold for intake completion, as the engine refuses an incomplete intake. A required guarantee or insurance document without a reference or a real expiry date reads Missing and holds signature. Approval does not establish authority to sign.
 
 ![Weekly scorecard](validation/weekly_report_preview.png)
+
+## After signature: a partial stop order
+
+The register follows a contract after signature. In the worked example the customer stops three work packages and releases them one at a time: steel fabrication has resumed, decking delivery is released from December 14, 2026, and field erection is on hold. Each release is recorded against the package it covers. The restart is a separate field record, and a restart entered before its release was in effect and received reads Restart before release.
+
+Each notice deadline runs from its own trigger. A notice from a subcontractor is paired with the customer notice it supports, and the register shows the margin between the two deadlines in days. In the example the company has five calendar days to notify the customer and the steel shop has four days to notify the company, so both notices fall due on December 12. Incurred cost, remaining forecast and unpriced exposure stay on separate lines; delay estimates can overlap and are never added.
+
+The register is a separate workbook with five sheets: Review, Scope, Notices, Impacts and Guide. It does not read the tracker or the engine. Its dates are calendar days with no weekend or holiday adjustment, and its entries do not authorize work.
 
 ## Data and operating scope
 

@@ -8,6 +8,7 @@ Ingrid Kao | Independent project | November 11, 2026
 2. Make a practice copy. Change SC-001's amount from 50,000 to 50,000.01 to add Finance to the approval route. Change **Nonstandard terms** to Yes to require Senior Legal review.
 3. Review due dates, guarantee expiry alerts and weekly counts. Yellow cells are editable; calculated fields use formulas.
 4. Read the four-page workflow specification and the one-page owner-side construction issues comparison. The comparison cites AIA A201-2017 and the Taiwan PCC construction contract template dated December 30, 2025.
+5. Open `Ingrid_Kao_Suspension_Resumption_Register_Example.xlsx` for a contract after signature. Start with **Review**, then read **Scope**, **Notices** and **Impacts**. Change the review date in Review B5 to December 14, 2026: the decking release takes effect with no readiness record, and the package reads Check readiness.
 
 Excel contains editable demonstration records and live formulas. It does not authenticate approvers or create electronic signatures.
 
@@ -16,6 +17,7 @@ Excel contains editable demonstration records and live formulas. It does not aut
 - `Ingrid_Kao_Subcontract_Workflow_Specification.pdf`: fields, amount thresholds, nonstandard terms routing, signature order, date controls, reporting and connector mapping.
 - `Ingrid_Kao_Subcontract_Workflow_Tracker.xlsx`: ten synthetic cases, editable policy controls, approval inputs, calculated next actions and a weekly scorecard.
 - `Ingrid_Kao_Owner_Side_Construction_Issues.pdf`: one-page comparison of changes, delay, payment and termination, with proposed owner-side actions and official source links.
+- `Ingrid_Kao_Suspension_Resumption_Register_Example.xlsx`, `Ingrid_Kao_Suspension_Resumption_Register.xlsx` and `Ingrid_Kao_Suspension_Resumption_Case.pdf`: a worked example of a partial stop order, a blank register and a one-page case. They are separate from the tracker and the engine.
 - `engine/`: working Python workflow engine, policy configuration, synthetic cases, event history, reports and tests.
 
 ## Run the workflow locally
