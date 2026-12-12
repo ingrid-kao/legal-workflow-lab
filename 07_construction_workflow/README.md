@@ -39,7 +39,7 @@ The 38 existing tests pass. Regenerated JSON, CSV and Slack-ready exports match 
 | Guarantees expiring within 30 days | 2 |
 | Missing required guarantee | 1 |
 
-At the default thresholds, Finance joins above $50,000 and Executive joins above $250,000. Nonstandard terms require Senior Legal at every value. If either threshold in Approval Rules B5:B6 is blank, nonnumeric or negative, B8 says so, and the workbook cannot determine whether Finance or Executive approval is required. On open requests, Legal and the Project Manager can still review the contract, as can Senior Legal when required. Signature stays on hold until B8 shows OK and all required approvals are complete. Approval does not establish authority to sign.
+At the default thresholds, Finance joins above $50,000 and Executive joins above $250,000. Nonstandard terms require Senior Legal at every value. If either threshold in Approval Rules B5:B6 is blank, nonnumeric or negative, B8 says so, and the workbook cannot determine whether Finance or Executive approval is required. On open requests, Legal and the Project Manager can still review the contract, as can Senior Legal when required. Signature stays on hold until B8 shows OK and all required approvals are complete. A request amount that is not a positive number with at most two decimal places reads Invalid amount, and the request is held until it is corrected, matching the rule the engine applies at intake. Approval does not establish authority to sign.
 
 ![Weekly scorecard](validation/weekly_report_preview.png)
 
