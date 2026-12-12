@@ -277,8 +277,14 @@ class StoreAndReportTests(unittest.TestCase):
             r=w.make_record({**base,'id':str(n),'guarantee_required':True,'guarantee_reference':'G','guarantee_expiry_date':expiry},self.rules)
             r['status']=status
             events.append({'at':base['submitted_at'],'record_id':str(n),'record':r})
+        ended={'planned_start_date':'2026-10-01','contract_expiry_date':'2026-11-10'}
+        for n,expiry,status,extra in [(6,'2026-11-11','Intake',ended),(7,'2026-11-11','Executed',ended),(8,'2026-11-10','Executed',{})]:
+            r=w.make_record({**base,**extra,'id':str(n),'guarantee_required':True,'guarantee_reference':'G','guarantee_expiry_date':expiry},self.rules)
+            r['status']=status
+            events.append({'at':base['submitted_at'],'record_id':str(n),'record':r})
         r=w.report(events,date(2026,11,11)); alerts={g['id']:g['status'] for g in r['guarantee_status']}
-        self.assertEqual(alerts,{'1':'Due within 30 days','2':'Due within 30 days','3':'Current','4':'Expired'})
+        # an open request past its contract end keeps its alert; an executed contract past its end drops out
+        self.assertEqual(alerts,{'1':'Due within 30 days','2':'Due within 30 days','3':'Current','4':'Expired','6':'Due within 30 days','8':'Expired'})
 
     def test_empty_report_has_no_fabricated_turnaround(self):
         r=w.report([],date(2026,11,11)); self.assertEqual(r['total_records'],0)
