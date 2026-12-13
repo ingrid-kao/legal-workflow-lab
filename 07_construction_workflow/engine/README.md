@@ -67,7 +67,7 @@ The route is **Legal → Senior Legal if nonstandard terms → Project Manager �
 
 The finite states are **Intake, Legal Review, Business Approval, Ready for Signature, Counterparty Signed, Executed, Rejected and Hold**. Reviews must follow the stored order. The actor must match the next assigned reviewer, and the requester cannot approve or reject their own request. Decisions require a note.
 
-Missing or expired required guarantees/insurance do not prevent intake or review; they place the record on Hold at review completion. Document checks also run before each signature. An attempted signature by the correct signatory with invalid coverage records a `signature_blocked` event, sets Hold and records no signature. A required document expires after the date stated; it is considered current on that date. Dates are illustrative checks, not a determination of actual coverage.
+A missing or expired guarantee or proof of insurance does not prevent intake or review. If the required document is still missing or expired when review ends, the record goes on Hold. Document checks also run before each signature. An attempted signature by the correct signatory with a required document missing or expired records a `signature_blocked` event, sets Hold and records no signature. A required document expires after the date stated; it is considered current on that date. Dates are illustrative checks, not a determination of actual coverage.
 
 Both signature steps occur only after all required approvals. The subcontractor signs first, followed by the configured authorized company signatory. Each is a local **demonstration record only**, with actor and UTC timestamp; no binding electronic signature is created. Executed records have an execution date. Executed and Rejected are terminal: create a new intake for new work.
 
@@ -82,7 +82,7 @@ python workflow.py --db practice_events.jsonl sign SC-006 --actor company_signat
 python workflow.py --db practice_events.jsonl history SC-006
 ```
 
-A rejected transition exits with code 2 and a specific reason. `check-docs` can explicitly re-evaluate coverage and place a ready/counterparty-signed record on Hold. Updating valid coverage releases Hold to the correct signature stage while preserving a previously recorded subcontractor signature.
+A rejected transition exits with code 2 and a specific reason. `check-docs` can recheck document references and expiry dates and place a ready/counterparty-signed record on Hold. Supplying current documents releases Hold to the correct signature stage while preserving a previously recorded subcontractor signature.
 
 To review SC-001 and demonstrate business routing:
 
@@ -117,6 +117,7 @@ For the included fixture as of November 11, 2026:
 | Active overdue cases | 3 |
 | Guarantee expiry within 30 days | 2 |
 | Missing required guarantee | 1 |
+| Insurance proof alerts (missing, expired or due within 30 days) | 0 |
 
 Definitions:
 
@@ -124,7 +125,11 @@ Definitions:
 - Volume counts submitted/executed dates within that interval. Queue counts show all active records as of the date, grouped by stage and current owner.
 - Aging is calendar days since intake for active cases. Overdue means the needed-by date is before as-of; due today is not overdue. Executed and Rejected are excluded.
 - Execution turnaround is elapsed UTC days from intake to company signature. Review turnaround is elapsed UTC days from intake to the final required approval, only where all required reviews are complete. Means include all available completed cases as of the date, not only this week's cases, and display their sample sizes. The fixture has one completed execution (12.125 elapsed days) and four completed review sequences (2.625 elapsed days mean); rounded display is 12.12 and 2.62 respectively. The workbook counts calendar days from receipt to execution instead, so it shows 12 days for the same case.
-- Guarantee alerts include required guarantees on open requests, and on Executed contracts until their contract end has passed, as the workbook counts them. Missing reference/date takes priority; expired is before as-of; due within 30 days includes today through `as_of + 30` days. For November 11, SC-003 and SC-008 are due; SC-006 is missing.
+- For each required document, the weekly report includes open requests and executed contracts through the contract end date. It excludes rejected requests. After the end date, only open requests remain in the alert list. Check the signed terms separately for obligations that continue after expiry.
+- A missing reference or expiry date takes priority. An expiry before the report date reads `Expired`. The 30-day window includes the report date and day 30. The engine uses a fixed 30-day window, which matches the workbook’s default. On November 11, guarantees for SC-003 and SC-008 fall within that window. SC-006 lacks a required guarantee.
+- The report checks proof of insurance. A date or reference cannot establish coverage. The JSON field `insurance_status` lists all monitored records, including those marked `Current`. The counts in `insurance_alert_counts` separate missing, expired and upcoming records. To compare with workbook cell H10, add only missing and expired records.
+- The CSV and JSON rows keep `current_owner` for the workflow. For an insurance alert, `insurance_owner` identifies the requester before execution and suggests the contract manager’s role after execution. `insurance_next_step` describes the follow-up. The local text draft lists the same alerts. These suggestions do not change assignments or reopen signed records. Record any renewal evidence for an executed contract separately.
+- For example, run `python workflow.py report --as-of 2027-05-01 --out-dir may_review`. SC-008 has an expired guarantee and proof of insurance dated to expire on May 31. Both appear in the report. The insurance alert reads `Track insurance renewal` through May 31 and `Obtain current proof of insurance` from June 1 through June 30. The contract drops out of both alert lists on July 1.
 - No saved-time or productivity outcome has been measured.
 
 ## Audit and operating limits
@@ -135,7 +140,7 @@ This is not a production authorization system. Actor IDs are typed by the operat
 
 ## Validation
 
-`python -m unittest -v test_workflow.py` passed **38 tests**, including portable-locking and UTF-8 checks. Coverage includes threshold boundaries, exception escalation, required fields and UTC dates, self-approval, order/actor checks, premature signatures, document Hold/release, expiry between the two signatures, immutable terminal states, audit integrity, portable lock contention/release, UTF-8 audit round trips, atomic duplicate import, historical snapshots, guarantee date boundaries, and reconciled weekly counts. No external network or service is used by tests.
+`python -m unittest -v test_workflow.py` passed **45 tests**, including portable-locking and UTF-8 checks. Coverage includes threshold boundaries, exception escalation, required fields and UTC dates, self-approval, order/actor checks, premature signatures, document Hold/release, expiry between the two signatures, immutable terminal states, audit integrity, portable lock contention/release, UTF-8 audit round trips, atomic duplicate import, historical snapshots, guarantee and insurance date boundaries, and reconciliation of all three weekly exports against a copy of the event history. No external network or service is used by tests.
 
 `make_sample.py` regenerates the fictional input/final-register JSON fixtures; it does not build the audited event store. `demo` builds the event store through workflow transitions. Keep fixtures unchanged when comparing the included workbook and report.
 

@@ -24,6 +24,18 @@ INTAKE_FIELDS = ('id', 'project_name', 'subcontractor_name', 'scope', 'requestor
 DOC_FIELDS = ('guarantee_reference', 'guarantee_expiry_date',
               'insurance_reference', 'insurance_expiry_date')
 
+DUE_SOON = 'Due within 30 days'
+INSURANCE_STEPS = {
+    'Missing': 'Obtain proof of insurance',
+    'Expired': 'Obtain current proof of insurance',
+    DUE_SOON: 'Track insurance renewal',
+}
+WEEKLY_COLUMNS = ('id', 'project_name', 'amount_usd', 'status', 'current_owner',
+                  'submitted_at', 'needed_by_date', 'age_days', 'overdue', 'execution_date',
+                  'turnaround_days', 'guarantee_expiry_date', 'document_issues',
+                  'guarantee_status', 'insurance_expiry_date', 'insurance_status',
+                  'insurance_owner', 'insurance_next_step')
+
 class WorkflowError(ValueError):
     pass
 
@@ -146,15 +158,35 @@ def make_record(data, rules):
 def pending(record):
     return next((x for x in record['approvals'] if x['status'] == 'Pending'), None)
 
+def missing_proof(record, kind):
+    return [label for field, label in (('_reference', 'reference'), ('_expiry_date', 'expiry date'))
+            if not record.get(kind+field, '').strip()]
+
 def document_issues(record, as_of):
     result = []
     for kind in ('guarantee', 'insurance'):
         if record[kind+'_required']:
-            if not record.get(kind+'_reference') or not record.get(kind+'_expiry_date'):
-                result.append('Missing required '+kind+' reference and expiry date')
+            missing = missing_proof(record, kind)
+            if missing:
+                result.append('Missing required '+kind+' '+' and '.join(missing))
             elif day(record[kind+'_expiry_date']) < as_of:
-                result.append('Required '+kind+' has expired')
+                result.append('Recorded expiry date for proof of insurance has passed'
+                              if kind == 'insurance' else 'Required guarantee has expired')
     return result
+
+def proof_status(record, kind, as_of):
+    """Weekly scope differs from the signature gate. Executed files remain monitored through the end date."""
+    if record['status'] == 'Rejected' or (
+            record['status'] == 'Executed' and day(record['contract_expiry_date']) < as_of):
+        return 'n.a.'
+    if not record[kind+'_required']:
+        return 'Not required'
+    if missing_proof(record, kind):
+        return 'Missing'
+    days_left = (day(record[kind+'_expiry_date']) - as_of).days
+    if days_left < 0:
+        return 'Expired'
+    return DUE_SOON if days_left <= 30 else 'Current'
 
 def current_owner(record):
     status = record['status']
@@ -386,18 +418,27 @@ def report(events, as_of):
     overdue = [r['id'] for r in active if day(r['needed_by_date']) < as_of]
     stage = Counter(r['status'] for r in active)
     owners = Counter(current_owner(r) for r in active)
-    guarantees = []
-    for record in records.values():
-        # An open request keeps its alert; an Executed contract drops out once its contract end has passed (as in the workbook).
-        if not record['guarantee_required'] or record['status'] == 'Rejected' or (record['status'] == 'Executed' and day(record['contract_expiry_date']) < as_of):
-            continue
-        expiry = record.get('guarantee_expiry_date')
-        status = 'Missing' if not record.get('guarantee_reference') or not expiry else 'Expired' if day(expiry) < as_of else 'Due within 30 days' if day(expiry) <= as_of+timedelta(days=30) else 'Current'
-        guarantees.append({'id':record['id'],'status':status,'expiry_date':expiry})
+    guarantees, insurance = [], []
+    insurance_counts = dict.fromkeys(INSURANCE_STEPS, 0)
     durations = []
     reviews = []
     rows = []
     for record in sorted(records.values(), key=lambda r:r['id']):
+        guarantee = proof_status(record, 'guarantee', as_of)
+        proof = proof_status(record, 'insurance', as_of)
+        if guarantee not in ('n.a.', 'Not required'):
+            guarantees.append({'id':record['id'], 'status':guarantee,
+                               'expiry_date':record['guarantee_expiry_date']})
+        # A follow-up suggestion never reassigns a review or reopens an executed record.
+        step = INSURANCE_STEPS.get(proof, '')
+        follow_up = ''
+        if step:
+            insurance_counts[proof] += 1
+            follow_up = 'Contract manager (role)' if record['status'] == 'Executed' else record['requestor_id']
+        if proof not in ('n.a.', 'Not required'):
+            insurance.append({'id':record['id'], 'status':proof,
+                              'expiry_date':record['insurance_expiry_date'],
+                              'record_status':record['status'], 'owner':follow_up, 'next_step':step})
         signed = next((s for s in record['signatures'] if s['role'] == 'company'), None)
         turnaround = (iso(signed['at'])-iso(record['submitted_at'])).total_seconds()/86400 if signed else None
         if turnaround is not None:
@@ -413,7 +454,9 @@ def report(events, as_of):
                      'age_days':age if active_case else '', 'overdue':active_case and day(record['needed_by_date']) < as_of,
                      'execution_date':record['execution_date'],'turnaround_days':round(turnaround,2) if turnaround is not None else '',
                      'guarantee_expiry_date':record['guarantee_expiry_date'],
-                     'document_issues':'; '.join(document_issues(record,as_of)) if active_case else ''})
+                     'document_issues':'; '.join(document_issues(record,as_of)) if active_case else '',
+                     'guarantee_status':guarantee, 'insurance_expiry_date':record['insurance_expiry_date'],
+                     'insurance_status':proof, 'insurance_owner':follow_up, 'insurance_next_step':step})
     result = {'as_of':as_of.isoformat(),'week_start':week_start.isoformat(),'total_records':len(records),
               'submitted_this_week':sum(week_start <= iso(r['submitted_at']).date() <= as_of for r in records.values()),
               'executed_this_week':sum(bool(r['execution_date']) and week_start <= day(r['execution_date']) <= as_of for r in records.values()),
@@ -424,13 +467,24 @@ def report(events, as_of):
               'execution_turnaround_sample_size':len(durations),
               'mean_review_turnaround_days':round(sum(reviews)/len(reviews),2) if reviews else None,
               'review_turnaround_sample_size':len(reviews),
-              'guarantee_status':guarantees,'rows':rows}
+              'guarantee_status':guarantees, 'insurance_status':insurance,
+              'insurance_alert_counts':insurance_counts,
+              'insurance_note':'The report checks proof of insurance. It does not verify coverage.',
+              'rows':rows}
     return result
 
 def slack_text(result):
     stage = '; '.join(k+': '+str(v) for k,v in result['queue_by_stage'].items())
     owners = '; '.join(k+': '+str(v) for k,v in result['queue_by_owner'].items())
     alerts = [x['id']+' ('+x['status']+(', '+x['expiry_date'] if x['expiry_date'] else '')+')' for x in result['guarantee_status'] if x['status'] != 'Current']
+    proof_summary = ', '.join(f'{label}: {count}' for label, count in result['insurance_alert_counts'].items())
+    proof_details = []
+    for entry in result['insurance_status']:
+        if not entry['next_step']:
+            continue
+        expiry = ', '+entry['expiry_date'] if entry['expiry_date'] else ''
+        proof_details.append(f"  {entry['id']} ({entry['record_status']}, {entry['status']}{expiry}) "
+                             f"- {entry['owner']}: {entry['next_step']}")
     ages = '; '.join(k+': '+str(v)+'d' for k,v in sorted(result['ageing_days'].items()))
     return '\n'.join([
       'FICTIONAL DEMO: Subcontract weekly report',
@@ -442,6 +496,9 @@ def slack_text(result):
       f"Historical execution turnaround: {result['mean_execution_turnaround_days']} days mean (n={result['execution_turnaround_sample_size']}; UTC elapsed time).",
       f"Historical review turnaround: {result['mean_review_turnaround_days']} days mean (n={result['review_turnaround_sample_size']}; completed reviews only).",
       'Guarantee alerts (includes active executed contracts): '+('; '.join(alerts) or 'None'),
+      'Insurance proof alerts (open requests and active executed contracts): '+proof_summary,
+      *proof_details,
+      result['insurance_note'],
       'Local export only. No Slack message sent. Signatures are demonstration records only.',
       'No saved-time or productivity outcome has been measured.'
     ])+'\n'
@@ -572,7 +629,7 @@ def main(argv=None):
             result=report(store.read()[0],day(args.as_of)); out=Path(args.out_dir); out.mkdir(parents=True,exist_ok=True)
             (out/'weekly_report.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
             (out/'slack_ready.txt').write_text(slack_text(result),encoding='utf-8')
-            fields=list(result['rows'][0]) if result['rows'] else ['id','status','current_owner','age_days','overdue']
+            fields=WEEKLY_COLUMNS
             with (out/'weekly_register.csv').open('w',newline='',encoding='utf-8') as stream:
                 writer=csv.DictWriter(stream,fieldnames=fields); writer.writeheader(); writer.writerows(result['rows'])
             print(slack_text(result),end=''); print('Exports: '+str(out.resolve()))

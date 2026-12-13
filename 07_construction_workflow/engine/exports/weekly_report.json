@@ -64,6 +64,86 @@
       "expiry_date": "2026-12-05"
     }
   ],
+  "insurance_status": [
+    {
+      "id": "SC-001",
+      "status": "Current",
+      "expiry_date": "2027-03-31",
+      "record_status": "Legal Review",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-002",
+      "status": "Current",
+      "expiry_date": "2027-04-30",
+      "record_status": "Business Approval",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-003",
+      "status": "Current",
+      "expiry_date": "2027-05-31",
+      "record_status": "Ready for Signature",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-004",
+      "status": "Current",
+      "expiry_date": "2027-05-31",
+      "record_status": "Business Approval",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-005",
+      "status": "Current",
+      "expiry_date": "2027-06-30",
+      "record_status": "Legal Review",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-006",
+      "status": "Current",
+      "expiry_date": "2027-01-31",
+      "record_status": "Hold",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-007",
+      "status": "Current",
+      "expiry_date": "2027-03-31",
+      "record_status": "Counterparty Signed",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-008",
+      "status": "Current",
+      "expiry_date": "2027-05-31",
+      "record_status": "Executed",
+      "owner": "",
+      "next_step": ""
+    },
+    {
+      "id": "SC-010",
+      "status": "Current",
+      "expiry_date": "2027-06-30",
+      "record_status": "Intake",
+      "owner": "",
+      "next_step": ""
+    }
+  ],
+  "insurance_alert_counts": {
+    "Missing": 0,
+    "Expired": 0,
+    "Due within 30 days": 0
+  },
+  "insurance_note": "The report checks proof of insurance. It does not verify coverage.",
   "rows": [
     {
       "id": "SC-001",
@@ -78,7 +158,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Not required",
+      "insurance_expiry_date": "2027-03-31",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-002",
@@ -93,7 +178,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Not required",
+      "insurance_expiry_date": "2027-04-30",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-003",
@@ -108,7 +198,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "2026-11-25",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Due within 30 days",
+      "insurance_expiry_date": "2027-05-31",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-004",
@@ -123,7 +218,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "2027-02-28",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Current",
+      "insurance_expiry_date": "2027-05-31",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-005",
@@ -138,7 +238,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Not required",
+      "insurance_expiry_date": "2027-06-30",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-006",
@@ -153,7 +258,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": "Missing required guarantee reference and expiry date"
+      "document_issues": "Missing required guarantee reference and expiry date",
+      "guarantee_status": "Missing",
+      "insurance_expiry_date": "2027-01-31",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-007",
@@ -168,7 +278,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Not required",
+      "insurance_expiry_date": "2027-03-31",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-008",
@@ -183,7 +298,12 @@
       "execution_date": "2026-11-10",
       "turnaround_days": 12.12,
       "guarantee_expiry_date": "2026-12-05",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Due within 30 days",
+      "insurance_expiry_date": "2027-05-31",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-009",
@@ -198,7 +318,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "n.a.",
+      "insurance_expiry_date": "2027-06-30",
+      "insurance_status": "n.a.",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     },
     {
       "id": "SC-010",
@@ -213,7 +338,12 @@
       "execution_date": "",
       "turnaround_days": "",
       "guarantee_expiry_date": "",
-      "document_issues": ""
+      "document_issues": "",
+      "guarantee_status": "Not required",
+      "insurance_expiry_date": "2027-06-30",
+      "insurance_status": "Current",
+      "insurance_owner": "",
+      "insurance_next_step": ""
     }
   ]
 }

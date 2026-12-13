@@ -29,7 +29,7 @@ On Windows, use `py` in place of `python3`. [Step-by-step exercises](START_HERE.
 
 ## Verified baseline
 
-The 38 existing tests pass. Regenerated JSON, CSV and Slack-ready exports match the saved outputs. The unchanged fixture produces these figures as of November 11, 2026:
+The Python engine passes 45 tests. Regenerated JSON, CSV and Slack-ready exports match the saved outputs. The unchanged fixture produces these figures as of November 11, 2026:
 
 | Measure | Result |
 |---|---:|
@@ -42,11 +42,17 @@ The 38 existing tests pass. Regenerated JSON, CSV and Slack-ready exports match 
 
 At the default thresholds, Finance joins above $50,000 and Executive joins above $250,000. Nonstandard terms require Senior Legal at every value. If either threshold in Approval Rules B5:B6 is blank, nonnumeric or negative, B8 says so, and the workbook cannot determine whether Finance or Executive approval is required. On open requests, Legal and the Project Manager can still review the contract, as can Senior Legal when required. Signature stays on hold until B8 shows OK and all required approvals are complete. A request amount that is not a positive number with at most two decimal places reads Invalid amount. Until the amount, the received and needed-by dates, and the three Yes/No intake answers are filled in and valid, the signature gate reads Hold for intake completion, as the engine refuses an incomplete intake. A required guarantee or insurance document without a reference or a real expiry date reads Missing and holds signature. Approval does not establish authority to sign.
 
+In the Excel tracker, once both signatures are complete, Next action (AM) follows both the guarantee (AI) and insurance (AJ) alerts on active executed contracts. Check both columns if the signature record is incomplete. Weekly Report H10 counts missing or expired insurance records. An upcoming expiry prompts follow-up without increasing H10. After the contract end date, review any continuing obligations separately. The local Python report lists insurance alerts separately and suggests a follow-up. It uses a fixed 30-day window, matching the workbook’s default. The owner shown for an executed agreement is a sample role. Confirm the actual assignment in the project file.
+
+For a renewal, enter the person responsible in Current owner (R). Check the policy dates and endorsements, request missing evidence and refer any apparent lapse to the designated reviewer. Keep the earlier evidence and the reviewer’s decision in the contract file before updating the reference and expiry. The workbook does not send notices or keep a history of those edits.
+
 ![Weekly scorecard](validation/weekly_report_preview.png)
+
+[Download the decision record (CSV)](Field_decision_record.csv). Use the decision record for an exception after signature. Assign an owner, enter the deadline and link the resolution evidence. Keep the file with the project records.
 
 ## After signature: a partial stop order
 
-The register follows a contract after signature. In the worked example the customer stops three work packages and releases them one at a time: steel fabrication has resumed, decking delivery is released from December 14, 2026, and field erection is on hold. Each release is recorded against the package it covers. The restart is a separate field record, and a restart entered before its release was in effect and received reads Restart before release.
+The register follows a contract after signature. In the worked example the customer stops three work packages and releases them one at a time: steel fabrication has resumed, decking delivery is released from December 14, 2026, and field erection is on hold. Each release is recorded against the package it covers. The restart is a separate field record, and a restart entered before its release was in effect and received reads Restart before release. If two events fall on the same date, compare timestamps in the underlying records using a common time zone. Resumed (check times) counts as both a recorded restart and a record to check. Use the release, receipt and site log to establish the sequence, then file the reviewer’s conclusion. The date reminder remains visible.
 
 Each notice deadline runs from its own trigger. A notice from a subcontractor is paired with the customer notice it supports, and the register shows the margin between the two deadlines in days. In the example the company has five calendar days to notify the customer and the steel shop has four days to notify the company, so both notices fall due on December 12. Incurred cost, remaining forecast and unpriced exposure stay on separate lines; delay estimates can overlap and are never added.
 
