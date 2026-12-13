@@ -8,5 +8,7 @@ Open aging (calendar days since intake): SC-001: 2d; SC-002: 7d; SC-003: 10d; SC
 Historical execution turnaround: 12.12 days mean (n=1; UTC elapsed time).
 Historical review turnaround: 2.62 days mean (n=4; completed reviews only).
 Guarantee alerts (includes active executed contracts): SC-003 (Due within 30 days, 2026-11-25); SC-006 (Missing); SC-008 (Due within 30 days, 2026-12-05)
+Insurance proof alerts (open requests and active executed contracts): Missing: 0, Expired: 0, Due within 30 days: 0
+The report checks proof of insurance. It does not verify coverage.
 Local export only. No Slack message sent. Signatures are demonstration records only.
 No saved-time or productivity outcome has been measured.

@@ -1,5 +1,9 @@
 """Behavior tests for the fictional local workflow; no external calls."""
 import copy
+import csv
+import io
+import shutil
+from contextlib import redirect_stdout
 import json
 import tempfile
 import unittest
@@ -285,6 +289,101 @@ class StoreAndReportTests(unittest.TestCase):
         r=w.report(events,date(2026,11,11)); alerts={g['id']:g['status'] for g in r['guarantee_status']}
         # an open request past its contract end keeps its alert; an executed contract past its end drops out
         self.assertEqual(alerts,{'1':'Due within 30 days','2':'Due within 30 days','3':'Current','4':'Expired','6':'Due within 30 days','8':'Expired'})
+
+    def test_insurance_uses_the_report_date_including_days_zero_and_thirty(self):
+        events=w.EventStore(w.ROOT/'demo_events.jsonl').read()[0]
+        for as_of,status in [('2027-04-30','Current'),('2027-05-01','Due within 30 days'),
+                             ('2027-05-31','Due within 30 days'),('2027-06-01','Expired')]:
+            with self.subTest(as_of=as_of):
+                r=w.report(events,date.fromisoformat(as_of))
+                proof=next(x for x in r['insurance_status'] if x['id']=='SC-008')
+                self.assertEqual(proof['status'],status)
+                self.assertEqual(proof['next_step'],w.INSURANCE_STEPS.get(status,''))
+                self.assertEqual(proof['owner'],'Contract manager (role)' if status!='Current' else '')
+                self.assertEqual(r['open_count'],8)
+
+    def test_insurance_end_day_included_then_only_open_requests_remain(self):
+        events=w.EventStore(w.ROOT/'demo_events.jsonl').read()[0]
+        last=w.report(events,date(2027,6,30))
+        self.assertIn('SC-008',{e['id'] for e in last['insurance_status']})
+        after=w.report(events,date(2027,7,1))
+        self.assertEqual(len(after['insurance_status']),8)
+        for row in after['rows']:
+            if row['id'] in ('SC-008','SC-009'):
+                self.assertEqual((row['insurance_status'],row['insurance_owner'],row['insurance_next_step']),('n.a.','',''))
+            else:
+                self.assertEqual(row['insurance_status'],'Expired')
+                self.assertTrue(row['insurance_owner'].startswith('requester_'))
+
+    def test_missing_insurance_precedes_expiry_and_optional_proof_stays_out(self):
+        sample=json.loads((w.ROOT/'example_intakes.json').read_text(encoding='utf-8'))[0]
+        rows=[{**sample,'id':str(i),'insurance_reference':ref,'insurance_expiry_date':expiry,
+               'insurance_required':required}
+              for i,(ref,expiry,required) in enumerate([(' ','2026-10-01',True),('ref','',True),
+                                                        ('','',False),('','2026-11-11',True)])]
+        self.store.import_intakes(rows,self.rules,'loader')
+        r=w.report(self.store.read()[0],date(2026,11,11))
+        self.assertEqual(r['insurance_alert_counts'],{'Missing':3,'Expired':0,'Due within 30 days':0})
+        self.assertEqual([x['id'] for x in r['insurance_status']],['0','1','3'])
+        self.assertEqual(r['rows'][2]['insurance_status'],'Not required')
+        self.assertEqual(r['rows'][2]['insurance_next_step'],'')
+        self.assertIn('Obtain proof of insurance',w.slack_text(r))
+        self.assertIn('reference',r['rows'][0]['document_issues'])
+
+    def test_insurance_history_excludes_later_document_corrections(self):
+        w.build_demo(self.store,self.rules)
+        self.store.act('SC-001','documents','requester_001','2026-11-12T00:00:00Z',
+                       changes={'insurance_reference':''})
+        events=self.store.read()[0]
+        old=w.report(events,date(2026,11,11))
+        self.assertEqual(sum(old['insurance_alert_counts'].values()),0)
+        self.assertEqual(len(old['insurance_status']),9)
+        new=w.report(events,date(2026,11,12))
+        self.assertEqual(new['insurance_alert_counts']['Missing'],1)
+        first=new['rows'][0]
+        self.assertEqual((first['current_owner'],first['insurance_owner']),('legal_001','requester_001'))
+        self.assertEqual(first['insurance_next_step'],'Obtain proof of insurance')
+        self.assertEqual(old['queue_by_owner'],new['queue_by_owner'])
+
+    def test_parallel_alerts_do_not_reopen_execution(self):
+        events=w.EventStore(w.ROOT/'demo_events.jsonl').read()[0]
+        r=w.report(events,date(2027,6,1))
+        item=next(x for x in r['rows'] if x['id']=='SC-008')
+        self.assertEqual((item['status'],item['current_owner'],item['document_issues']),('Executed','',''))
+        self.assertEqual((item['insurance_status'],item['guarantee_status']),('Expired','Expired'))
+        self.assertEqual(item['insurance_next_step'],'Obtain current proof of insurance')
+        self.assertIn('SC-008 (Executed, Expired, 2027-05-31)',w.slack_text(r))
+        self.assertIn('does not verify coverage',w.slack_text(r))
+
+    def test_copied_demo_three_exports_reconcile_and_preserve_events(self):
+        shutil.copyfile(w.ROOT/'demo_events.jsonl',self.path)
+        before=self.path.read_bytes()
+        out=self.path.parent/'exports'
+        with redirect_stdout(io.StringIO()):
+            code=w.main(['--db',str(self.path),'report','--as-of','2027-05-01','--out-dir',str(out)])
+        self.assertEqual(code,0)
+        self.assertEqual(self.path.read_bytes(),before)
+        parsed=json.loads((out/'weekly_report.json').read_text(encoding='utf-8'))
+        self.assertEqual(parsed['insurance_alert_counts'],{'Missing':0,'Expired':4,'Due within 30 days':3})
+        with (out/'weekly_register.csv').open(encoding='utf-8',newline='') as source:
+            csv_rows={x['id']:x for x in csv.DictReader(source)}
+        text=(out/'slack_ready.txt').read_text(encoding='utf-8')
+        self.assertEqual(text,w.slack_text(parsed))
+        for entry in parsed['insurance_status']:
+            row=csv_rows[entry['id']]
+            for k in ('status','expiry_date','owner','next_step'):
+                self.assertEqual(row['insurance_'+k],entry[k])
+            if entry['next_step']:
+                self.assertIn(entry['owner']+': '+entry['next_step'],text)
+
+    def test_empty_weekly_csv_has_insurance_columns(self):
+        out=self.path.parent/'exports'
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(w.main(['--db',str(self.path),'report','--out-dir',str(out)]),0)
+        with (out/'weekly_register.csv').open(encoding='utf-8',newline='') as source:
+            csv_rows=csv.DictReader(source)
+            self.assertIn('insurance_next_step',csv_rows.fieldnames)
+            self.assertEqual(list(csv_rows),[])
 
     def test_empty_report_has_no_fabricated_turnaround(self):
         r=w.report([],date(2026,11,11)); self.assertEqual(r['total_records'],0)
