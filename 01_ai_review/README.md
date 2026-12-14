@@ -48,7 +48,9 @@ v1 returned an additional PURPOSE finding on NDA-03. The source supported that c
 python3 scripts/score_saved_results.py
 ```
 
-The standard-library script reads the supplied contracts, reference labels and saved reviews. It reproduces rule-family counts, fixed-reference-key precision/recall ratios, exact-quote and Section checks, severity/routing comparisons and the required human-review flag. It writes `evaluation/results_summary.json`, `evaluation/document_scores.csv` and `evaluation/evidence_checks.csv`. The compatible field `human_gate_errors` checks a missing or false output flag, not live approval enforcement. Legal interpretation remains with the reviewer.
+The standard-library script reads the supplied contracts, reference labels and saved reviews. It reproduces rule-family counts, fixed-reference-key precision/recall ratios, exact-quote and Section checks, severity/routing comparisons and the required human-review flag. It writes `evaluation/results_summary.json`, `evaluation/document_scores.csv` and `evaluation/evidence_checks.csv`. I check the review flag separately from the legal decision. The scorer adds zero to `human_gate_errors` for `true` and one for `false` or `null`. If the field is absent, scoring stops before any report is refreshed. Earlier reports can still be on disk. I’d fix the missing field and run the check again before using those numbers.
+
+Four checks run on temporary copies of the saved reviews. The original reviews stay intact. From the web edition of this folder, run `python3 scripts/test_saved_review_flags.py`.
 
 The script rescores saved outputs. The replay displays those same saved outputs locally. Neither operation calls a model. For a new review, use the versioned policy and prompt in an authorized tool, save a new result file, then verify the evidence and obtain the required legal decision.
 

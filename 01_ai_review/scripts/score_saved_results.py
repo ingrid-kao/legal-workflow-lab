@@ -8,6 +8,13 @@ ROOT=Path(__file__).resolve().parents[1]
 def load(path): return json.loads(path.read_text())
 def ratio(n,d): return None if d==0 else n/d
 
+def review_flag_error(record, batch):
+    """Preserve the scorer's fail-fast behavior and identify the incomplete input."""
+    if 'human_review_required' not in record:
+        raise ValueError(f"{batch} / {record['document_id']}: missing human_review_required. "
+                         "Scoring stopped. No reports were refreshed. Set the field and rerun.")
+    return int(record['human_review_required'] is not True)
+
 def main():
     key=load(ROOT/'evaluation/reference_labels.json')
     policy=load(ROOT/'policy/nda_demo_policy.json')
@@ -37,7 +44,7 @@ def main():
             matched=set(expected)&supported
             route='RED' if any(x['severity']=='RED' for x in expected.values()) else 'YELLOW' if expected else 'GREEN'
             status='NEED_SOURCE' if 'SOURCE_COMPLETENESS' in expected else 'REVIEW_READY'
-            row={'review':name,'document_id':r['document_id'],'reference_issues':len(expected),'red_reference_issues':sum(x['severity']=='RED' for x in expected.values()),'returned_findings':len(flags),'supported_matches':len(matched),'extra_under_key':len(flags)-len(matched),'missed_reference_issues':len(set(expected)-matched),'red_misses':sum(expected[x]['severity']=='RED' for x in set(expected)-matched),'unsupported_quotes':quote_errors,'wrong_locations':locator_errors,'severity_differences':severity_errors,'route_differences':int(r['risk']!=route),'status_differences':int(r['review_status']!=status),'human_gate_errors':int(r['human_review_required'] is not True)}
+            row={'review':name,'document_id':r['document_id'],'reference_issues':len(expected),'red_reference_issues':sum(x['severity']=='RED' for x in expected.values()),'returned_findings':len(flags),'supported_matches':len(matched),'extra_under_key':len(flags)-len(matched),'missed_reference_issues':len(set(expected)-matched),'red_misses':sum(expected[x]['severity']=='RED' for x in set(expected)-matched),'unsupported_quotes':quote_errors,'wrong_locations':locator_errors,'severity_differences':severity_errors,'route_differences':int(r['risk']!=route),'status_differences':int(r['review_status']!=status),'human_gate_errors':review_flag_error(r, name)}
             rows.append(row);all_rows.append(row)
         totals={k:sum(x[k] for x in rows) for k in rows[0] if k not in ['review','document_id']}
         totals.update({'review':name,'documents':len(rows),'precision':ratio(totals['supported_matches'],totals['returned_findings']),'recall':ratio(totals['supported_matches'],totals['reference_issues'])})

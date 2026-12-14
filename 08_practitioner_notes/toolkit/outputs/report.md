@@ -13,6 +13,8 @@ Fixed simulation clock: 2026-11-10T12:00:00Z
 
 Output gate counts: BLOCKED=12, MANUAL_REVIEW=1, READY_FOR_HUMAN_REVIEW=3.
 
+W13 checks a revised decision on the same source. Run python3 test_decision_revision.py separately from the toolkit folder. This report excludes those follow-up checks.
+
 The deliberately unsound interpretation in Q16 passed the mechanical gate and remains in the human-review queue. Its REJECT_BY_DESIGN label is an authored answer key, not an independent human adjudication or a measured model error.
 
 ## Synthetic case states

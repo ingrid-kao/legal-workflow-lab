@@ -106,7 +106,7 @@ The fixed simulation clock is 2026-11-10T12:00:00Z. Configured 48-hour normal an
 | Intake, assignment and closure coordination | program_coordinator | Valid mapped input; explicit owner; closure checks |
 | Accept operational handoff | Named action owner | Exact configured owner string |
 | Record legal decision | counsel | Accepted operational owner, decision reference and current source version |
-| Record execution receipt | Named action owner | Accepted handoff and a current required counsel decision |
+| Record execution receipt | Named action owner | Accepted handoff, current decision if required, and explicit revision number for a replacement instruction |
 | Request preservation review | program_coordinator | Marks a request pending; does not make a legal determination |
 | Decide preservation status | counsel | Decision reference; active or released disposition |
 | Accept ongoing preservation follow-up | Named preservation custodian | Accepted owner and a future next-review date for closure |
@@ -115,7 +115,19 @@ Recorded states are new, assigned, awaiting_counsel, ready_to_execute, pending_c
 
 Closure requires an action owner, accepted handoff, a current required legal decision, and a current execution receipt. Pending preservation review blocks closure. An active preservation commitment does not have to be released to close the operational case, but its custodian must accept ongoing responsibility, its decision must be referenced and its next review must be in the future. The active commitment remains visible in reporting after case closure. No evidence deletion follows closure.
 
-The prototype checks presence and source-version alignment of decision and receipt references. It does not dereference external evidence, authenticate signers, assess whether a decision is legally sound, or verify that an action actually occurred. Those are production integration and review requirements, not demonstrated capabilities.
+The prototype checks the source version on each decision and matches each receipt to the source version and the decision revision. It does not dereference external evidence, authenticate signers, assess whether a decision is legally sound, or verify that an action actually occurred. Those are production integration and review requirements, not demonstrated capabilities.
+
+## When the instruction changes (W13)
+
+In this fictional case, counsel first authorizes a step under decision D1. The owner records receipt R1. Counsel then replaces D1 with D2 without changing the document. Can the coordinator close the case?
+
+The earlier prototype accepted R1. The revised one keeps R1 in the audit log and blocks closure. It rejects attempts to reuse R1. Once the owner cites revision 2 and supplies a fresh receipt R2, this case closes. If counsel confirms that the original action still suffices, R2 can document that confirmation.
+
+Give every changed instruction a new reference. Repeating the current reference counts as a retry. The prototype cannot detect edits behind an unchanged reference or verify the action itself.
+
+Run the separate W13 test from the toolkit folder. Four checks cover replacement, duplicate entry, a return to an earlier instruction and a stale receipt revision. They use fresh in-memory databases and leave the twelve original scenarios and their counts intact.
+
+    python3 test_decision_revision.py
 
 ## Executed workflow scenarios
 

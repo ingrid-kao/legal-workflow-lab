@@ -112,8 +112,10 @@ class Program:
           decision_authority TEXT NOT NULL,
           decision_evidence_ref TEXT,
           approved_source_version TEXT,
+          decision_revision INTEGER NOT NULL DEFAULT 0,
           execution_receipt_ref TEXT,
           execution_source_version TEXT,
+          receipt_decision_revision INTEGER,
           state TEXT NOT NULL CHECK(state IN ('new','assigned','awaiting_counsel','ready_to_execute','pending_confirmation','blocked','closed')),
           created_at TEXT NOT NULL,
           due_at TEXT NOT NULL,
@@ -221,12 +223,22 @@ class Program:
             raise ProgramError('ACTION_OWNER_REQUIRED')
         if not row['handoff_accepted']:
             raise ProgramError('HANDOFF_NOT_ACCEPTED')
-        if not evidence_ref:
+        if not isinstance(evidence_ref, str) or not evidence_ref.strip():
             raise ProgramError('DECISION_REFERENCE_REQUIRED')
-        self.update(case_id, decision_evidence_ref=evidence_ref, approved_source_version=row['source_version'], state='ready_to_execute')
-        self.audit(case_id, actor, 'decision_recorded', {'source_version': row['source_version'], 'evidence_ref': evidence_ref})
+        evidence_ref = evidence_ref.strip()
+        if row['decision_evidence_ref'] == evidence_ref and row['approved_source_version'] == row['source_version']:
+            return  # Retry of this exact decision. Revised instructions require a new reference.
+        revision = row['decision_revision'] + 1
+        self.update(case_id, decision_evidence_ref=evidence_ref,
+                    approved_source_version=row['source_version'], decision_revision=revision,
+                    execution_receipt_ref=None, execution_source_version=None,
+                    receipt_decision_revision=None, state='ready_to_execute', last_blockers='[]')
+        self.audit(case_id, actor, 'decision_recorded', {
+            'source_version': row['source_version'], 'evidence_ref': evidence_ref,
+            'decision_revision': revision, 'previous_decision': row['decision_evidence_ref'],
+            'superseded_receipt': row['execution_receipt_ref']})
 
-    def record_execution(self, case_id, receipt, actor):
+    def record_execution(self, case_id, receipt, actor, *, decision_revision=None):
         row = self.row(case_id)
         self.require_open(row)
         self.require_role(actor, row['action_owner'])
@@ -234,10 +246,32 @@ class Program:
             raise ProgramError('HANDOFF_NOT_ACCEPTED')
         if row['decision_needed'] and (not row['decision_evidence_ref'] or row['approved_source_version'] != row['source_version']):
             raise ProgramError('CURRENT_DECISION_REQUIRED')
-        if not receipt:
+        # The original twelve scenarios submit a single instruction per case.
+        # A replacement must be explicitly acknowledged by its revision number.
+        if decision_revision is not None or row['decision_revision'] > 1:
+            if type(decision_revision) is not int or decision_revision != row['decision_revision']:
+                raise ProgramError('CURRENT_DECISION_REVISION_REQUIRED')
+        if not isinstance(receipt, str) or not receipt.strip():
             raise ProgramError('RECEIPT_REQUIRED')
-        self.update(case_id, execution_receipt_ref=receipt, execution_source_version=row['source_version'], state='pending_confirmation')
-        self.audit(case_id, actor, 'execution_recorded', {'receipt_ref': receipt, 'source_version': row['source_version']})
+        receipt = receipt.strip()
+        if (receipt == row['execution_receipt_ref']
+                and row['receipt_decision_revision'] == row['decision_revision']
+                and row['execution_source_version'] == row['source_version']):
+            return
+        # An earlier receipt cannot be attached again under a later instruction.
+        # Each new confirmation needs its own immutable evidence reference.
+        prior = self.db.execute(
+            "SELECT details_json FROM audit_events WHERE case_id = ? AND event_type = 'execution_recorded'",
+            (case_id,))
+        if any(json.loads(event['details_json'])['receipt_ref'] == receipt for event in prior):
+            raise ProgramError('FRESH_RECEIPT_REFERENCE_REQUIRED')
+        self.update(case_id, execution_receipt_ref=receipt,
+                    execution_source_version=row['source_version'],
+                    receipt_decision_revision=row['decision_revision'],
+                    state='pending_confirmation', last_blockers='[]')
+        self.audit(case_id, actor, 'execution_recorded', {
+            'receipt_ref': receipt, 'source_version': row['source_version'],
+            'decision_revision': row['decision_revision'], 'decision_ref': row['decision_evidence_ref']})
 
     def request_preservation(self, case_id, actor='program_coordinator'):
         self.require_role(actor, 'program_coordinator')
@@ -265,7 +299,7 @@ class Program:
         row = self.row(case_id)
         if version == row['source_version']:
             raise ProgramError('NEW_SOURCE_VERSION_REQUIRED')
-        self.update(case_id, source_version=version, source_ref=source_ref, decision_evidence_ref=None, approved_source_version=None, execution_receipt_ref=None, execution_source_version=None, state='awaiting_counsel', last_blockers='[]')
+        self.update(case_id, source_version=version, source_ref=source_ref, decision_evidence_ref=None, approved_source_version=None, execution_receipt_ref=None, execution_source_version=None, receipt_decision_revision=None, state='awaiting_counsel', last_blockers='[]')
         self.audit(case_id, actor, 'source_changed_reviews_invalidated', {'previous_version': row['source_version'], 'new_version': version})
 
     def close(self, case_id, actor='program_coordinator'):
@@ -277,7 +311,10 @@ class Program:
         if not row['action_owner']: reasons.append('action_owner_missing')
         if not row['handoff_accepted']: reasons.append('handoff_not_accepted')
         if row['decision_needed'] and (not row['decision_evidence_ref'] or row['approved_source_version'] != row['source_version']): reasons.append('current_counsel_decision_missing')
-        if not row['execution_receipt_ref'] or row['execution_source_version'] != row['source_version']: reasons.append('current_execution_receipt_missing')
+        if (not row['execution_receipt_ref']
+                or row['execution_source_version'] != row['source_version']
+                or row['receipt_decision_revision'] != row['decision_revision']):
+            reasons.append('current_execution_receipt_missing')
         if row['preservation_status'] == 'pending': reasons.append('preservation_decision_pending')
         if row['preservation_status'] == 'active':
             if not row['preservation_owner'] or not row['preservation_accepted']: reasons.append('preservation_custodian_not_accepted')
@@ -426,6 +463,7 @@ def make_report(metrics, report):
         '| Output gate fixtures | {validation_cases} | {validation_checks_passed} |'.format(**metrics),
         '| Workflow scenarios | {workflow_scenarios} | {workflow_checks_passed} |'.format(**metrics), '',
         'Output gate counts: ' + ', '.join(k + '=' + str(v) for k, v in sorted(metrics['validation_gate_counts'].items())) + '.', '',
+        'W13 checks a revised decision on the same source. Run python3 test_decision_revision.py separately from the toolkit folder. This report excludes those follow-up checks.', '',
         'The deliberately unsound interpretation in Q16 passed the mechanical gate and remains in the human-review queue. Its REJECT_BY_DESIGN label is an authored answer key, not an independent human adjudication or a measured model error.', '',
         '## Synthetic case states', '',
         '| State | Count |', '| --- | ---: |'
