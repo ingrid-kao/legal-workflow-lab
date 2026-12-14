@@ -36,6 +36,17 @@ The reviewer searches for Cedar Pilot. The screen lists one matter and the expor
 
 Retest with the same two fictional matters and the same account. MAT-101 must still appear, and MAT-102 must stay out of the results. Compare each header and value in a fresh export with the approved field list. A fix that also removes MAT-101 fails too. Record the approved fields, the account role, the test time, the row count, the difference and the retest result.
 
+## Extension / Read access is not write access
+
+The reviewer can find and export a document in MAT-101. Can the same reviewer save a new version? I’d run the test twice, changing only the reviewer’s write permission.
+
+| Run | Write permission on the test account | Expected result |
+|---|---|---|
+| 1 | None | The reviewer can open and export the MAT-101 document but cannot save a new version. The version number stays the same. |
+| 2 | Granted for the test, with approval | The new version appears only on the designated MAT-101 document. The document with the same name in MAT-102 stays unchanged. |
+
+Keep the matter and document IDs, the version numbers before and after, and the activity log. A test administrator with access to both matters confirms the result. This is a proposed test. No product has been tested.
+
 ## Confirm with IT before adoption
 
 Confirm the approved workspace, test account and group memberships, and the access rules that should apply to search and export. Agree on when permission changes reach the search index, which fields the export may include, and where test evidence and audit records should be stored and for how long.

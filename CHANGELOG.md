@@ -15,5 +15,6 @@ What each release of the Lab adds. Dates are release dates.
 - Dates in the Lab documents are written month first (November 10, 2026), as on the website.
 - A suspension and resumption register in `07_construction_workflow`: a worked example of a partial stop order, a blank register and a one-page case.
 - Two extension exercises: in the AI review method, an Appendix T that belongs to another NDA; in the matter access acceptance test, an exported row that discloses a second matter through its Related matter field.
+- A second extension in the matter access acceptance test: the same reviewer, tested with and without write permission, to confirm that read access does not allow saving a new version.
 
 Everything before this release is in the commit history.
