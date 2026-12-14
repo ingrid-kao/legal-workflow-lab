@@ -84,7 +84,7 @@ The legal analysis and review decisions are my own, and I use an AI coding assis
 - **Contracting and operations.** [Commercial contracting handbook](02_legal_ops/Commercial_Contracting_Handbook.pdf) · [Workflow guide](02_legal_ops/Legal_Operations_Workflow.pdf) · [Contract tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx) · [Transit Terms work sample](02_legal_ops/Ingrid_Kao_Transit_Terms.pdf)
 - **Tools and adoption.** [Legal intake evaluation case](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) · [Training and customer success](03_training/Training_and_Customer_Success.pdf)
 - **Practice and evaluation.** [Five selected case studies](04_case_studies/Selected_Case_Studies.pdf) · [NDA evaluation method](01_ai_review/AI_Contract_Review_Method.pdf)
-- **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 30 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 29 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 38 tests
+- **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 30 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 29 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 45 tests
 - **Releases.** The [changelog](CHANGELOG.md) says what each release adds.
 
 ## Run the reproducible examples
@@ -154,7 +154,7 @@ python3 scripts/test_api_study.py
 | `04_case_studies` | Five anonymized cases in PDF, text and structured form |
 | `05_solution_delivery` | XML/JSON mapping, migration exceptions, correction checks, a pilot decision and a matter access acceptance test |
 | `06_knowledge_operations` | Synthetic handoff records, source-backed articles and tested knowledge gates |
-| `07_construction_workflow` | Subcontract engine, approval policy, 38 tests, Excel tracker and owner-side construction analysis |
+| `07_construction_workflow` | Subcontract engine, approval policy, 45 tests, Excel tracker and owner-side construction analysis |
 | `08_practitioner_notes` | Three articles, output gates, an adjudicated exploratory review, escalation workflow and versioned policy rules |
 | `09_supplier_compliance` | Bilingual checklists for Taiwanese suppliers setting up in the United States; the first issue is planned for January 2027 |
 | `assets` | Bundled fonts and watercolor portrait |

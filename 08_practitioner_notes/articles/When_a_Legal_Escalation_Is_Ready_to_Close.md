@@ -101,6 +101,8 @@ Twelve workflow scenarios matched their expected behavior. The checks covered mi
 | Closed cases with an accepted active preservation follow-up | 1 |
 | Recorded audit events | 62 |
 
+**What if counsel changes the instruction but the document stays the same?** In a follow-up on December 13, 2026, I tested a separate fictional case, W13. The first prototype let me close the case with a receipt for the earlier instruction. The revised version keeps that receipt in the history and blocks closure until the owner identifies the new decision revision and supplies a fresh receipt. The original twelve-case study and its PDF exclude W13. [See the follow-up test and its limits](../toolkit/README.md#when-the-instruction-changes-w13).
+
 The runner uses Python and SQLite, an explicit external-to-canonical field mapping, and configurable routing. Its SQL reports show state, owner workload, overdue cases, and preservation commitments. These are computed from stored case and event records. The fixed simulation clock and authored dates produce a repeatable snapshot; they do not measure staff effort.
 
 The prototype implements a subset of the reference design. It checks required references, source-version alignment, handoff acceptance, and closure prerequisites, and pending preservation review blocks closure. It does not implement intake information gathering, urgent routing, multi-team handoffs, communication checks, a pre-execution preservation gate, or the latency and quality measures proposed above. Nor does it fetch external receipts, verify that an action occurred, run the full fictional case, or decide whether a preservation instruction is legally appropriate. A referenced receipt is a required record in this exercise; substantive verification remains a deployment responsibility.
@@ -119,7 +121,7 @@ A reliable closure record gives the next person a concrete account of the decisi
 
 ## Method and references
 
-This independent practitioner exercise uses fictional scenarios and synthetic records. The reference workflow and prototype do not represent an employer’s policy or confidential work. The companion results identify the checks actually executed. The prototype and its results are at [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes), separate from the repository’s 06_knowledge_operations folder.
+This independent practitioner exercise uses fictional scenarios and synthetic records. The reference workflow and prototype do not represent an employer’s policy or confidential work. The companion results identify the checks actually executed. The repository edition of the original study is at [github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes](https://github.com/ingrid-kao/legal-workflow-lab/tree/main/08_practitioner_notes), separate from the repository’s 06_knowledge_operations folder.
 
 [1] NIST. Artificial Intelligence Risk Management Framework. NIST AI 100-1, January 2023. GOVERN 2.1 through 2.3. https://doi.org/10.6028/NIST.AI.100-1
 

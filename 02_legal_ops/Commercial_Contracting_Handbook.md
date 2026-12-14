@@ -31,7 +31,7 @@ Five years is the sample standard for ordinary confidentiality after expiry or t
 | Fees and renewal | Order states term, quantities, billing, overage mechanism, notice basis and renewal uplift; discounts follow approval authority. | Approved uplift limit and notice; priced usage true-ups and documented scope reductions. | Hidden auto-renewal, conflicting Order/master terms, or unapproved discounts/free work. Sales + Finance + Legal. |
 | Suspension and exit | Suspension for material harm or overdue undisputed amounts, with notice/cure where feasible; workable export and deletion at exit. | Immediate action limited to imminent security harm, followed by notice/restoration; defined backup exceptions. | Suspension of unrelated services or an unusable data-export path. Security + Support + Legal; Privacy for personal data. |
 
-## Hardware supplier issues buyer version
+## Hardware supplier issues for the buyer
 
 | Issue | Buyer position | Evidence and action | Escalate and owner |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Five years is the sample standard for ordinary confidentiality after expiry or t
 
 ## Clause revisions
 
-Red strikeout removes text; blue underline adds text in the PDF. All clauses are newly written examples.
+In the web and PDF versions, red strikethrough marks deletions and blue underlining marks additions. All clauses are newly written examples.
 
 ### NDA purpose and model use
 
@@ -70,7 +70,7 @@ Red strikeout removes text; blue underline adds text in the PDF. All clauses are
 
 **Before:** All claims, including confidentiality claims, are subject to an aggregate cap of twelve months of fees.
 
-**Redline:** **Except for the separately defined Security Claims cap in Schedule 3,** all claims ~~, including confidentiality claims,~~ are subject to an aggregate cap of twelve months of fees.
+**Redline:** **Except for the separately defined Security Claims cap in Schedule 3,** all claims~~, including confidentiality claims,~~ are subject to an aggregate cap of twelve months of fees.
 
 **Reason and owner:** This revision separates the general cap from a defined security-claims cap. Schedule 3 must specify scope, amount and aggregation. Owner: Legal + Finance + Security.
 
@@ -79,7 +79,7 @@ Red strikeout removes text; blue underline adds text in the PDF. All clauses are
 | Topic | English position | 中文要點 | Decision record |
 | --- | --- | --- | --- |
 | Change control | Specifications may be changed only through a written change order signed by the designated Engineering and Procurement approvers. Record how the change affects price, delivery, and existing inventory. | 如需變更規格，應由工程與採購部門指定的核准人在書面變更單上簽署，並記錄變更對價格、交期及既有庫存的影響。 | Change ID; drawing/BOM revision; cost; delivery; approver; affected inventory (item and quantity) and any agreed disposition. |
-| Price notice | Illustrative buyer position: 60 days' advance written notice for future prices. Prices under accepted purchase orders remain unchanged unless both parties agree in writing to revise them. | 依本例的買方立場，供應商如擬調整日後供貨價格，應提前六十日書面通知。已接受的採購單仍適用原價，除非雙方另以書面修改。 | Effective date; affected SKUs; open POs; Finance decision. |
+| Price notice | Illustrative buyer position: 60 days’ advance written notice for future prices. Prices under accepted purchase orders remain unchanged unless both parties agree in writing to revise them. | 依本例的買方立場，供應商如擬調整日後供貨價格，應提前六十日書面通知。已接受的採購單仍適用原價，除非雙方另以書面修改。 | Effective date; affected SKUs; open POs; Finance decision. |
 | Purchase orders | POs bind only on written acceptance under the agreed procedure. Identify quantities, revision, delivery date and precedence; a conflicting PO footer does not silently amend the master. | 採購單須依約定程序經書面接受，始對雙方發生拘束力。採購單應列明數量、規格版本、交期及各文件的適用順序。採購單頁尾如有與主契約牴觸的條款，僅憑該記載尚不足以變更主契約。 | PO/version; acceptance evidence; MOQ; master precedence. |
 | Incoterms | Illustration: FCA Northbank Gate 2, 18 Example Road, Taoyuan, Taiwan, Incoterms 2020; suitable for any transport mode. Allocate title and acceptance separately. | 本例約定的交貨條件為 FCA 臺灣桃園市範例路十八號 Northbank 二號門（Incoterms 2020）。FCA 可適用於各種運輸方式。雙方應另行約定所有權移轉時點及驗收條件。 | Exact named point; version; mode; freight/insurance owner. |
 | Acceptance | Acceptance follows the attached objective tests and written sign-off. Specify the deadlines for initial testing and any retest. Mere silence, delivery or payment does not establish acceptance under this sample clause. | 依本例，驗收須完成附件所定的客觀測試並取得書面確認。條款應載明測試及複驗期限。僅憑買方未表示意見、貨物已交付或買方已付款，均不足以認定驗收完成。 | Test protocol/results; defect list; signed acceptance date. |

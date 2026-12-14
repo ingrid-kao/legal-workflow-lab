@@ -6,7 +6,7 @@ Ingrid Kao | November 10, 2026 (Pacific)
 
 Legal Operations Workflow | Sample operating model | November 10, 2026
 
-**THE OPERATING PRINCIPLE.** I connect the request, the decision and the performance record. Each stage has a named owner, a clear next action and evidence of completion.
+**The operating principle.** I connect the request, the decision and the performance record. Each stage has a named owner, a clear next action and evidence of completion.
 
 This workflow uses a fictional technology business, Aster Vale Systems Inc., to show how I would manage intake, review, signature and ongoing obligations. The USD thresholds below are sample policy choices. Every contract requires recorded human approval under the applicable delegation and execution by an authorized signer.
 
@@ -47,7 +47,7 @@ Evaluate all risk and value inputs together; preserve missing information.
 | 3 / YELLOW | USD 100,000 to below USD 250,000, non-NDA paper, modified paper, nonroutine purpose or an unmet approval-policy gate: Legal/Finance review. |
 | 4 / GREEN | Below USD 100,000 and all approved mutual-NDA gates satisfied: enter the delegated review path. The designated human approver records the decision. |
 
-**RISK BAND IS NOT THE WORKFLOW ROUTE.** A low-value non-NDA can have a GREEN portfolio risk band while still requiring Legal review. No color or calculated result replaces human approval, specialist clearance or signature authority.
+**Risk band is not the workflow route.** A low-value non-NDA can have a GREEN portfolio risk band while still requiring Legal review. No color or calculated result replaces human approval, specialist clearance or signature authority.
 
 Critical triggers include personal data (Privacy/Security), controlled technology and export alerts (trade compliance), shared-model training (Product and Privacy/Security), residuals, unlimited liability and commercial exclusivity. Ask every risk question before calculating a route.
 
@@ -67,7 +67,7 @@ I treat execution quality as a release gate. The reviewing owner reconciles the 
 | Approvals and conditions | Human Legal, specialist, financial and business decisions under the applicable delegation; conditions satisfied or expressly resolved by the authorized decision maker. |
 | Signature and archive | Confirm every required signature, actual execution date and complete signed set. A planned signature date is a separate field. |
 
-**THE RELEASE RECORD.** Record who approved what, under which authority, for which document version and on what date. If the final text changes, return it to the owner whose decision is affected.
+**The release record.** Record who approved what, under which authority, for which document version and on what date. If the final text changes, return it to the owner whose decision is affected.
 
 ### A clear exception handoff
 

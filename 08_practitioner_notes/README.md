@@ -23,7 +23,7 @@ Inspect the [sources](experimental_llm/documents.json), [policy](experimental_ll
 
 ## When a legal escalation is ready to close
 
-The [article](articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) defines completion evidence and continuing ownership. Its [Python/SQLite implementation](toolkit/README.md) exercises 12 workflow scenarios and records 62 audit events. The final register has two closed, seven blocked, and three assigned cases; one open case is overdue at the fixed snapshot. A closed case retains an accepted active preservation follow-up.
+The [article](articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) defines completion evidence and continuing ownership. Its [Python/SQLite implementation](toolkit/README.md) exercises 12 workflow scenarios and records 62 audit events. A separate [follow-up (W13)](toolkit/README.md#when-the-instruction-changes-w13) checks what happens when counsel changes the instruction without changing the source file. It leaves the original counts intact. The final register has two closed, seven blocked, and three assigned cases; one open case is overdue at the fixed snapshot. A closed case retains an accepted active preservation follow-up.
 
 The 12 scenarios are not the 29 gate tests in the separate `06_knowledge_operations` project. They exercise different code and records. Here, pending preservation review blocks closure; pre-execution preservation enforcement remains a deployment requirement.
 

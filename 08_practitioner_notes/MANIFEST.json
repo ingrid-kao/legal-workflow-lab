@@ -1,12 +1,12 @@
 {
-  "collection_version": "3.3",
-  "date": "2026-11-21",
+  "collection_version": "3.3-web.1",
+  "date": "2026-12-13",
   "author": "Ingrid Kao",
   "files": [
     {
       "path": "README.md",
-      "bytes": 5919,
-      "sha256": "94e7c31bb5c6fb6f28d3f83bd522a40217d1aac8a7356cab8ada7d42f871eae5"
+      "bytes": 6129,
+      "sha256": "1cdaec9d42c52e1bc590628599809770c05588b9639681979afe6ffa2da52a7e"
     },
     {
       "path": "articles/From_Counsel_Guidance_to_Executable_Review_Rules.md",
@@ -20,8 +20,8 @@
     },
     {
       "path": "articles/Ingrid_Kao_Executable_Review_Rules.pdf",
-      "bytes": 63689,
-      "sha256": "ad8936605f3f198150bdc779f5c02246b2b88b46b885bca116288960a470128b"
+      "bytes": 70364,
+      "sha256": "e2fd632512d97e1a20cd5dca1ddba2aff69ae0cb8f0a01c7c14d4ca183ca2882"
     },
     {
       "path": "articles/Ingrid_Kao_Legal_Escalation_Closure.docx",
@@ -30,8 +30,8 @@
     },
     {
       "path": "articles/Ingrid_Kao_Legal_Escalation_Closure.pdf",
-      "bytes": 69514,
-      "sha256": "e7303ee3945d8bb206cfc2aed4a717a73da5a58e9dbbf860508626c19b6f7b60"
+      "bytes": 69653,
+      "sha256": "c79d6c2aeaccbf5b80049174f8aaf6886461a67cee065faaed0bd8dbb24c58f6"
     },
     {
       "path": "articles/Ingrid_Kao_Testing_Legal_AI.docx",
@@ -40,8 +40,8 @@
     },
     {
       "path": "articles/Ingrid_Kao_Testing_Legal_AI.pdf",
-      "bytes": 64258,
-      "sha256": "faefde21a614ccf85a5e045ca1bb35995fff0519feb3d208bfed4fb5ad2f59bf"
+      "bytes": 72127,
+      "sha256": "d476937984ee0cc0a4035e5a037e59bca2f1e073a10fa1a0b3743772d3782776"
     },
     {
       "path": "articles/Testing_a_Legal_AI_Review_Workflow.md",
@@ -50,8 +50,8 @@
     },
     {
       "path": "articles/When_a_Legal_Escalation_Is_Ready_to_Close.md",
-      "bytes": 14754,
-      "sha256": "711fa3e6f07c15d32f55449b6f58bbdb91611bf3786d012a259e2246f0d5e4e8"
+      "bytes": 15318,
+      "sha256": "83dd30eb4d95eb4a1a629188db79da77a85289d0f2e2317bbb9bbef8e9bf5e1c"
     },
     {
       "path": "experimental_llm/README.md",
@@ -200,8 +200,8 @@
     },
     {
       "path": "toolkit/README.md",
-      "bytes": 12608,
-      "sha256": "2899fbd5c10cf3f728af02a80d11e8a1d54802dedf23c5f849e57bb51023e98b"
+      "bytes": 13746,
+      "sha256": "09b18b55242dbb248a5136da4fe51da2e4e642b59bdd848e07b61045b118db0a"
     },
     {
       "path": "toolkit/canonical_field_mapping.json",
@@ -241,7 +241,7 @@
     {
       "path": "toolkit/outputs/execution_manifest.json",
       "bytes": 265,
-      "sha256": "d0b915ed843bd59f89e09279c59c6141410f3cc2a3ecf16c91da25d7f9aabce9"
+      "sha256": "9801f5e01e7b53cdfb53bbac968609e8c29010fd9c91a55a720cb62f2ad63b30"
     },
     {
       "path": "toolkit/outputs/fixture_manifest.json",
@@ -255,8 +255,8 @@
     },
     {
       "path": "toolkit/outputs/operations.db",
-      "bytes": 40960,
-      "sha256": "c3d17e34fc7266072d2717b7b5bc061dd059bfa312f06b6b60c0a0f9678947da"
+      "bytes": 45056,
+      "sha256": "89cf2763336b5eb881ec895f5adf5339a35d14865938c0c7fe889925e4d870cb"
     },
     {
       "path": "toolkit/outputs/operations_report.json",
@@ -265,8 +265,8 @@
     },
     {
       "path": "toolkit/outputs/report.md",
-      "bytes": 2142,
-      "sha256": "f37e0312f03f3e6e0d1eedf86e666495192b918ab211a38acc65ba92724b245c"
+      "bytes": 2312,
+      "sha256": "542784cb2a0c28497e7d03ffe507b437e8e0e34922f3abd0573269addb1d325d"
     },
     {
       "path": "toolkit/outputs/validation_results.csv",
@@ -285,8 +285,13 @@
     },
     {
       "path": "toolkit/run.py",
-      "bytes": 31363,
-      "sha256": "976d5db1986262ea15f84a4984d4bedaad4484b43dbabb91bad4c8152efe4046"
+      "bytes": 33985,
+      "sha256": "c18666c381393a03d167b984b6896906809eff814f11df309c5156da55c928a1"
+    },
+    {
+      "path": "toolkit/test_decision_revision.py",
+      "bytes": 3784,
+      "sha256": "6ace175ee54c592cab6f927ecfce3cf41a2350dae8a11d676aab05417d7bee55"
     }
   ]
 }
