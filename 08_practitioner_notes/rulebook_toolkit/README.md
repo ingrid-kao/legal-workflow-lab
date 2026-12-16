@@ -13,9 +13,10 @@ From this folder:
 ```bash
 python3 run.py
 python3 run.py --regression
+python3 test_annotation_freshness.py
 ```
 
-The first command evaluates the checked-in inputs and writes seven files into outputs/. It fails with an assertion if an actual rule or aggregate outcome differs from the separately enumerated expectation in a scenario. The second command runs twice in fresh temporary directories and compares all seven output artifacts byte for byte in that runtime. It does not call an AI model or overwrite the ordinary outputs.
+The first command evaluates the checked-in inputs and writes seven files into outputs/. It fails with an assertion if an actual rule or aggregate outcome differs from the separately enumerated expectation in a scenario. The second command runs twice in fresh temporary directories and compares all seven output artifacts byte for byte in that runtime. The last command checks the annotation comparisons, including incomplete records and concurrent changes. Both checks run locally and leave the saved results intact.
 
 To choose a different output directory:
 
@@ -61,7 +62,15 @@ Eighteen separately enumerated scenarios cover ordinary-information durations at
 
 S16 deliberately combines a known broad-purpose departure with an unknown term start. The aggregate remains ESCALATE, while the TERM result preserves its unresolved question. S18 contains a string duration and unresolved purpose, producing review rather than a safe default.
 
-Four separate freshness scenarios compare stored review metadata against a proposed current review context: unchanged policy and source, a new policy version, a new source version and digest, or both changes. CURRENT and RECHECK_REQUIRED are review instructions. Neither changes nor revokes an earlier decision. A policy owner would decide the treatment of earlier reviews.
+The four original checks (F01 to F04) cover an unchanged record, a changed policy, a changed source and changes to both. In the December 15 web edition, F05 and F06 change only the information classification’s conflict flag. Both return RECHECK_REQUIRED. The earlier decisions remain on file.
+
+## When only the annotation changes
+
+The current check compares the policy version, source version, source SHA-256 and annotation SHA-256 for the same case. The runner computes the last digest from the complete facts object using UTF-8 JSON with sorted keys and compact separators. Changes to a value, quotation, locator, evidence version or conflict flag can trigger a recheck. Key order, test labels and expected outcomes do not affect the digest. Missing or malformed digests require review, even on older records. A match cannot establish that the annotations are correct.
+
+To reproduce the dispute, open outputs/review_freshness.csv and compare F05 (S02) with F06 (S05). The code marks information_class.conflicting as true on a copy of each record. Policy 1.0 still returns POLICY_MATCH because both terms last 36 months. Under policy 2.0, the reviewer has to resolve the classification before choosing the applicable minimum. S02 changes from POLICY_MATCH to NEEDS_REVIEW. S05 changes from ESCALATE to NEEDS_REVIEW. The original 36 evaluations remain separate.
+
+Keep each snapshot under the same case ID as its prior decision. Document the changed field, who settled the dispute and why, then rerun the affected rule. Preserve the old record. The fixture generator reconstructs fictional examples only. Running it against edited data can replace the comparison baseline.
 
 ## Observed results
 
@@ -76,18 +85,19 @@ The executed run matched the authored expected outcomes on all 36 policy evaluat
 
 Four scenarios changed aggregate outcomes: the 36- and 59-month source-code cases, and the mixed and unknown information-class cases. Six scenarios had changed rule reasons; the additional two are source-code cases at 35 and 60 months, where the threshold changed but the aggregate outcome did not. Unchanged outcomes therefore do not imply an unchanged rule basis.
 
-All four freshness scenarios matched the authored expectations: one CURRENT and three RECHECK_REQUIRED. The regression compared seven output files and passed. These are software-fixture checks, not independent legal adjudication or evidence of production adoption. No AI model was called. Legal accuracy, reviewer effort and ROI remain unmeasured.
+All six freshness checks matched their expected outcomes. One returned CURRENT and five returned RECHECK_REQUIRED. The regression compared seven output files and passed. These are software-fixture checks, not independent legal adjudication or evidence of production adoption. No AI model was called. Legal accuracy, reviewer effort and ROI remain unmeasured.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | run.py | Evidence checks, decision rules, version comparison, reports and assertions |
+| test_annotation_freshness.py | Regression tests for changed, missing and malformed annotations or hashes |
 | make_fixtures.py | Source script for the fictional inputs and authored expectations |
 | policies/v1.json and v2.json | Versioned fictional sponsor instructions |
 | fixtures/source_documents.json | Eighteen original source fragments with versions and digests |
 | fixtures/annotated_scenarios.json | Supplied fact annotations and expected outcomes under each version |
-| fixtures/review_freshness.json | Four separately enumerated freshness scenarios |
+| fixtures/review_freshness.json | Four original comparisons and two annotation changes |
 | outputs/case_evaluations.csv | Thirty-six aggregate evaluations and rule-status summaries |
 | outputs/rule_evaluations.csv | One hundred eight rule results with reasons |
 | outputs/change_impact.csv | Per-scenario outcome and reason differences without revocation |

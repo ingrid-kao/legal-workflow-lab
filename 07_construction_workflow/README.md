@@ -42,6 +42,14 @@ The Python engine passes 45 tests. Regenerated JSON, CSV and Slack-ready exports
 
 At the default thresholds, Finance joins above $50,000 and Executive joins above $250,000. Nonstandard terms require Senior Legal at every value. If either threshold in Approval Rules B5:B6 is blank, nonnumeric or negative, B8 says so, and the workbook cannot determine whether Finance or Executive approval is required. On open requests, Legal and the Project Manager can still review the contract, as can Senior Legal when required. Signature stays on hold until B8 shows OK and all required approvals are complete. A request amount that is not a positive number with at most two decimal places reads Invalid amount. Until the amount, the received and needed-by dates, and the three Yes/No intake answers are filled in and valid, the signature gate reads Hold for intake completion, as the engine refuses an incomplete intake. A required guarantee or insurance document without a reference or a real expiry date reads Missing and holds signature. Approval does not establish authority to sign.
 
+### One cent at the approval threshold
+
+In a copy of the tracker, reduce SC-004 to $250,000 in Intake Register F10. Executive approval drops off the route in AF10, but AK10 reads Recheck draft. Open a new request. Leave the original approval history intact and document why the price dropped to the threshold.
+
+Approval Rules rows 35 to 54 hold the drafts sent for review. For a new request, enter the reviewed ID, scope, counterparty, amount and nonstandard terms flag as values in an unused row. Use the same ID in the register. The gate compares these fields and flags duplicate IDs. Verify the full redline and approval evidence separately. These editable records cannot authenticate a document or detect every change.
+
+[Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 exercise assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
+
 ### Who could sign?
 
 I keep the signed copy even when I still need to check who could sign. On an executed request, a blank or No in Signatory authorized? (AC) prompts a review in AL. Missing signatures or an execution date also trigger a check. AM lists these tasks alongside any guarantee and insurance reminders. The stage stays Executed. A flag asks for evidence and leaves the legal assessment to the reviewer.

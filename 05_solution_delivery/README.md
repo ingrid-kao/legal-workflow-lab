@@ -53,4 +53,4 @@ The source parser accepts UTF-8 XML only and rejects DTD/entity declarations, re
 
 The fictional source contains seven stated amounts totaling USD 622,000.50 and one unknown amount. That is a source-register total, not a transaction outcome or a savings claim. Actual document completeness, permissions, retention and production change approval remain separate release gates.
 
-For the permissions gate, the [matter access acceptance test](Matter_Access_Acceptance_Test.md) is a one-page check for Legal Operations and IT: two fictional matters, one pilot reviewer, two searches and one export. The restricted matter should appear in none of the results.
+For the permissions gate, the [matter access acceptance test](Matter_Access_Acceptance_Test.md) starts with two fictional matters, one reviewer, two searches and one export. Follow the extensions to check related fields, revoke temporary write access and trace an approved draft to the version delivered.

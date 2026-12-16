@@ -1,6 +1,6 @@
 # AI Contract Review Method
 
-Ingrid Kao | November 2026
+Ingrid Kao | December 2026
 
 ## A finding should show its work.
 
@@ -70,6 +70,10 @@ Fact: the document contains this instruction and a separate express unlimited-li
 Source: Section 5
 
 Fact: the incorporated source is missing. Interpretation: neither duration can be assessed from the supplied text. Action: request Appendix T and complete the affected review. The saved result is YELLOW / NEED_SOURCE; it does not invent a duration defect.
+
+### Extension / An Appendix T that belongs to another NDA
+
+A file named Appendix T arrives. Its cover identifies NDA-81 and different parties, so its three-year term for ordinary information tells us nothing about NDA-18. Without an appendix, the result stays NEED_SOURCE: request Appendix T for NDA-18. With the NDA-81 file, it also stays NEED_SOURCE: cite both document IDs and leave both durations open. Only a verified NDA-18 appendix supports extraction: each duration and its trigger, with an unknown start date left open. Score document matching separately from term extraction.
 
 ### NDA-03 / Explain the revision
 

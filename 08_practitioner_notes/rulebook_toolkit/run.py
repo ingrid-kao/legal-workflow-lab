@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from copy import deepcopy
 import csv
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -128,14 +130,64 @@ def count_phrase(counts, total):
     return parts[0] if len(parts) == 1 else ', '.join(parts[:-1]) + ' and ' + parts[-1]
 
 
+def annotation_digest(case):
+    """Hash the review inputs, excluding scenario descriptions and expected answers."""
+    facts = case.get('facts')
+    if not isinstance(facts, dict) or not facts:
+        raise ValueError('A review snapshot needs fact annotations')
+    return digest(facts)
+
+
+def review_context(case, source, policy):
+    """Create a new snapshot from the actual source and annotations being evaluated."""
+    if (case['document_id'] != source['document_id']
+            or case['source_version'] != source['source_version']
+            or digest(source['clauses']) != source['source_sha256']):
+        raise ValueError('Review inputs must match the pinned source')
+    return {'policy_version': policy['version'], 'source_version': source['source_version'],
+            'source_sha256': source['source_sha256'], 'annotation_sha256': annotation_digest(case)}
+
+
 def review_freshness(prior, current):
-    """A comparison instruction; it never revokes or changes a prior decision."""
+    """Compare snapshots for the same case. Missing fingerprints require a recheck."""
     reasons = []
-    for field in ('policy_version', 'source_version', 'source_sha256'):
-        if prior[field] != current[field]:
+    for field in ('policy_version', 'source_version', 'source_sha256', 'annotation_sha256'):
+        values = (prior.get(field), current.get(field))
+        if any(not isinstance(v, str) or not v.strip() for v in values):
+            reasons.append(field + '_missing')
+        elif field.endswith('_sha256') and any(not re.fullmatch('[0-9a-f]{64}', v) for v in values):
+            reasons.append(field + '_invalid')
+        elif values[0] != values[1]:
             reasons.append(field + '_changed')
     return {'status': 'RECHECK_REQUIRED' if reasons else 'CURRENT',
-            'reason': ';'.join(reasons) if reasons else 'same_policy_and_pinned_source'}
+            'reason': ';'.join(reasons) if reasons else 'same_policy_source_and_annotations'}
+
+
+def check_snapshot(fixture, case, source, policies):
+    """Rebuild the current annotations without overwriting the baseline or the prior decision."""
+    current_case = deepcopy(case)
+    changed_field = ''
+    before_v1 = after_v1 = before_v2 = after_v2 = ''
+    if fixture.get('dispute'):
+        name = fixture['dispute']
+        changed_field = name + '.conflicting'
+        current_case['facts'][name]['conflicting'] = True
+        # These reruns are follow-up checks, outside the original 36 policy comparisons.
+        before_v1, before_v2 = [evaluate(case, source, p)['aggregate'] for p in policies]
+        after_v1, after_v2 = [evaluate(current_case, source, p)['aggregate'] for p in policies]
+        outcomes = [before_v1, after_v1, before_v2, after_v2]
+        assert outcomes == fixture['expected_rerun'], (fixture['scenario_id'], outcomes)
+    current = review_context(current_case, source, policies[1])
+    actual = review_freshness(fixture['prior'], current)
+    assert actual == fixture['expected'], (fixture['scenario_id'], actual)
+    assert current == fixture['current'], (fixture['scenario_id'], 'Unexpected current inputs')
+    return {'scenario_id': fixture['scenario_id'], 'scenario': fixture['scenario'], **actual,
+            'prior_decision_action': 'UNCHANGED_NO_AUTOMATIC_REVOCATION',
+            'case_id': case['case_id'], 'changed_annotation': changed_field,
+            'prior_annotation_sha256': fixture['prior'].get('annotation_sha256', ''),
+            'current_annotation_sha256': current['annotation_sha256'],
+            'before_v1': before_v1, 'after_v1': after_v1,
+            'before_v2': before_v2, 'after_v2': after_v2}
 
 
 def write_csv(path, fields, rows):
@@ -198,13 +250,15 @@ def run(out_dir):
                         'rules_with_changed_reason': ';'.join(changed_reason),
                         'review_instruction': 'COMPARE_FOR_NEW_REVIEW_CONTEXT',
                         'prior_decision_action': 'UNCHANGED_NO_AUTOMATIC_REVOCATION'})
+    case_index = {case['case_id']: case for case in cases}
+    if len(case_index) != len(cases):
+        raise ValueError('Duplicate case IDs')
     freshness_rows = []
-    for case in freshness_cases:
-        actual = review_freshness(case['prior'], case['current'])
-        assert actual == case['expected'], (case['scenario_id'], actual)
-        freshness_rows.append({'scenario_id': case['scenario_id'], 'scenario': case['scenario'], **actual,
-                               'prior_decision_action': 'UNCHANGED_NO_AUTOMATIC_REVOCATION'})
+    for fixture in freshness_cases:
+        case = case_index[fixture['case_id']]
+        freshness_rows.append(check_snapshot(fixture, case, source_index[case['document_id']], policies))
     metrics = {
+        'freshness_update_date': '2026-12-15',
         'study_date': '2026-11-11', 'data_status': 'authored_synthetic_sources_and_annotations',
         'model_calls': 0, 'automated_legal_extraction': False,
         'scenarios': len(cases), 'policy_versions': len(policies), 'policy_evaluations': len(case_rows),
@@ -239,7 +293,9 @@ The run matched authored expectations on {len(case_rows)} policy evaluations acr
     report += f'''
 {metrics['scenarios_with_changed_aggregate']} scenarios changed aggregate outcomes. {metrics['scenarios_with_changed_rule_reason']} scenarios had a changed rule reason, including threshold changes where the outcome remained the same. The change report identifies comparisons for a new review context. It does not apply a policy retroactively or revoke a prior decision.
 
-All {len(freshness_rows)} review-freshness scenarios matched authored expectations: {count_phrase(metrics['freshness_status_counts'], len(freshness_rows))}. A changed version identifies a comparison task, without changing any earlier decision.
+All {len(freshness_rows)} review-freshness scenarios matched authored expectations: {count_phrase(metrics['freshness_status_counts'], len(freshness_rows))}. The four original checks compare policy and source changes. F05 and F06 flag a disputed information class in S02 and S05. A change to the annotations calls for another review and leaves the earlier decision intact.
+
+The two follow-ups appear separately in review_freshness.csv. In both cases, policy 1.0 still returns POLICY_MATCH. Under policy 2.0, S02 moves from POLICY_MATCH to NEEDS_REVIEW and S05 moves from ESCALATE to NEEDS_REVIEW. The disputed fact affects the duration rule in policy 2.0. The original 36 evaluations stay on file.
 
 The engine evaluates supplied annotations and exact source-linkage fields. It does not extract contractual meaning, verify annotation correctness, authenticate counsel, approve agreements, or resolve substantive uncertainty. The policy's 36- and 60-month thresholds are fictional sponsor instructions. Missing, stale, conflicting or incorrectly typed material facts produce NEEDS_REVIEW for the affected rule. A confirmed policy departure remains ESCALATE even if another rule needs review.
 
@@ -250,6 +306,8 @@ No network request or model inference occurred. Legal accuracy, reviewer effort 
 
 
 def main():
+    if not __debug__:
+        raise SystemExit('Run without -O so that all fixture checks are active.')
     parser = argparse.ArgumentParser()
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'outputs')
     parser.add_argument('--regression', action='store_true')
