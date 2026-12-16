@@ -1,21 +1,24 @@
 [
   {
     "scenario_id": "F01",
-    "scenario": "Same policy and source",
+    "scenario": "Same policy, source and annotations",
     "prior": {
       "policy_version": "2.0",
       "source_version": "1",
-      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904"
+      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
       "source_version": "1",
-      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904"
+      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "expected": {
       "status": "CURRENT",
-      "reason": "same_policy_and_pinned_source"
-    }
+      "reason": "same_policy_source_and_annotations"
+    },
+    "case_id": "S01"
   },
   {
     "scenario_id": "F02",
@@ -23,17 +26,20 @@
     "prior": {
       "policy_version": "1.0",
       "source_version": "1",
-      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904"
+      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
       "source_version": "1",
-      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904"
+      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "expected": {
       "status": "RECHECK_REQUIRED",
       "reason": "policy_version_changed"
-    }
+    },
+    "case_id": "S01"
   },
   {
     "scenario_id": "F03",
@@ -41,17 +47,20 @@
     "prior": {
       "policy_version": "2.0",
       "source_version": "0",
-      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
       "source_version": "1",
-      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904"
+      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "expected": {
       "status": "RECHECK_REQUIRED",
       "reason": "source_version_changed;source_sha256_changed"
-    }
+    },
+    "case_id": "S01"
   },
   {
     "scenario_id": "F04",
@@ -59,16 +68,75 @@
     "prior": {
       "policy_version": "1.0",
       "source_version": "0",
-      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
       "source_version": "1",
-      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904"
+      "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
+      "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "expected": {
       "status": "RECHECK_REQUIRED",
       "reason": "policy_version_changed;source_version_changed;source_sha256_changed"
-    }
+    },
+    "case_id": "S01"
+  },
+  {
+    "scenario_id": "F05",
+    "case_id": "S02",
+    "scenario": "S02 information class disputed",
+    "dispute": "information_class",
+    "prior": {
+      "policy_version": "2.0",
+      "source_version": "1",
+      "source_sha256": "5400dc7b4cdd5dbd2c283bcb5e6a59c205ebdb7a4e2690e70ab43f536a6515b4",
+      "annotation_sha256": "03285e7165be0681b44d62eb1b36d6ad7da001ec64ab2b99b6e7d732680ff43e"
+    },
+    "current": {
+      "policy_version": "2.0",
+      "source_version": "1",
+      "source_sha256": "5400dc7b4cdd5dbd2c283bcb5e6a59c205ebdb7a4e2690e70ab43f536a6515b4",
+      "annotation_sha256": "641901762f27e60ec7a869607f0edee8434f8138cd45a392797854b7519c5bf7"
+    },
+    "expected": {
+      "status": "RECHECK_REQUIRED",
+      "reason": "annotation_sha256_changed"
+    },
+    "expected_rerun": [
+      "POLICY_MATCH",
+      "POLICY_MATCH",
+      "POLICY_MATCH",
+      "NEEDS_REVIEW"
+    ]
+  },
+  {
+    "scenario_id": "F06",
+    "case_id": "S05",
+    "scenario": "S05 information class disputed",
+    "dispute": "information_class",
+    "prior": {
+      "policy_version": "2.0",
+      "source_version": "1",
+      "source_sha256": "7c721804f217dbfdb7b6f027ac5a2fb6c81cd4d7d9d7c2a63dc6f6f55b66faf8",
+      "annotation_sha256": "02414537dd397fbcefe09ccea7568ed079b9b66cffe890a6b4542b2d14d0b164"
+    },
+    "current": {
+      "policy_version": "2.0",
+      "source_version": "1",
+      "source_sha256": "7c721804f217dbfdb7b6f027ac5a2fb6c81cd4d7d9d7c2a63dc6f6f55b66faf8",
+      "annotation_sha256": "4beafe158c3b6c879d577f12aa3d95e371b4a89c3775cb4547af069108c26539"
+    },
+    "expected": {
+      "status": "RECHECK_REQUIRED",
+      "reason": "annotation_sha256_changed"
+    },
+    "expected_rerun": [
+      "POLICY_MATCH",
+      "POLICY_MATCH",
+      "ESCALATE",
+      "NEEDS_REVIEW"
+    ]
   }
 ]

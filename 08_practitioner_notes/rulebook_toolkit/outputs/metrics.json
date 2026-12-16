@@ -15,12 +15,13 @@
   },
   "automated_legal_extraction": false,
   "data_status": "authored_synthetic_sources_and_annotations",
-  "freshness_checks_matching_authored_expectations": 4,
-  "freshness_scenarios": 4,
+  "freshness_checks_matching_authored_expectations": 6,
+  "freshness_scenarios": 6,
   "freshness_status_counts": {
     "CURRENT": 1,
-    "RECHECK_REQUIRED": 3
+    "RECHECK_REQUIRED": 5
   },
+  "freshness_update_date": "2026-12-15",
   "human_review_minutes": null,
   "legal_accuracy": null,
   "model_calls": 0,

@@ -29,7 +29,7 @@ The 12 scenarios are not the 29 gate tests in the separate `06_knowledge_operati
 
 ## From counsel guidance to executable review rules
 
-The [article](articles/Ingrid_Kao_Executable_Review_Rules.pdf) turns a legal instruction into an explicit policy record. Its [rulebook](rulebook_toolkit/README.md) evaluates 18 authored scenarios under two policy versions, producing 36 aggregate evaluations and 108 rule rows. Four cases change outcome; six change reasons. Four review-freshness checks produce one CURRENT and three RECHECK_REQUIRED results.
+The [article](articles/Ingrid_Kao_Executable_Review_Rules.pdf) turns a legal instruction into an explicit policy record. Its [rulebook](rulebook_toolkit/README.md) evaluates 18 authored scenarios under two policy versions, producing 36 aggregate evaluations and 108 rule rows. Four cases change outcome; six change reasons. The four original freshness checks produced one CURRENT and three RECHECK_REQUIRED results. Two additional checks in the December 15 web edition flag disputed annotations for review, bringing the totals to one CURRENT and five RECHECK_REQUIRED.
 
 This deterministic prototype evaluates source-linked annotations. It does not extract meaning from arbitrary contracts or call a model.
 
@@ -41,7 +41,7 @@ This deterministic prototype evaluates source-linked annotations. It does not ex
 | This collection’s `experimental_llm` | Eight NDA fragments; four toy policy rules | Eight revised document–rule pairs; six actionable groups; one saved batch |
 | This collection’s `toolkit` | 16 authored output fixtures and 12 workflow scenarios | Gate behavior and workflow transitions |
 | Original `06_knowledge_operations` | Separate article/escalation/policy fixtures | 29 gate tests |
-| This collection’s `rulebook_toolkit` | 18 annotated scenarios under two policies | 36 evaluations; 108 rule rows; four freshness checks |
+| This collection’s `rulebook_toolkit` | 18 annotated scenarios under two policies | 36 evaluations, 108 rule rows and six freshness checks (four original, two follow-ups) |
 
 Counts use different denominators. They should be interpreted within the named project rather than combined into a single accuracy or test-total claim.
 

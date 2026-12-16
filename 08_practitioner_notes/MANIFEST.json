@@ -1,12 +1,12 @@
 {
-  "collection_version": "3.3-web.1",
-  "date": "2026-12-13",
+  "collection_version": "3.3-web.2",
+  "date": "2026-12-15",
   "author": "Ingrid Kao",
   "files": [
     {
       "path": "README.md",
-      "bytes": 6129,
-      "sha256": "1cdaec9d42c52e1bc590628599809770c05588b9639681979afe6ffa2da52a7e"
+      "bytes": 6323,
+      "sha256": "f77491d736b800783af2c94fb77f1df898664ce1b2d805d56930ecd884dc0f8d"
     },
     {
       "path": "articles/From_Counsel_Guidance_to_Executable_Review_Rules.md",
@@ -125,8 +125,8 @@
     },
     {
       "path": "rulebook_toolkit/README.md",
-      "bytes": 7868,
-      "sha256": "78f7fa3d011e05aaa3805a6a2c7a58f493a1e911537b9ecd7ed51b3345f0776a"
+      "bytes": 9432,
+      "sha256": "5959a5dfbead0e37ecf17c454cfdf9f3b02c63be5dc0d5373d0287eddbbf4cac"
     },
     {
       "path": "rulebook_toolkit/fixtures/annotated_scenarios.json",
@@ -135,8 +135,8 @@
     },
     {
       "path": "rulebook_toolkit/fixtures/review_freshness.json",
-      "bytes": 2183,
-      "sha256": "6da1dc3f78370ec40a671d6165feb0cabcb29f2e187e86ddfd39bffbe37dc93e"
+      "bytes": 4847,
+      "sha256": "acc47601665dd3452120bce9c2faa4171b21d4697105b61082efe2931b729f1e"
     },
     {
       "path": "rulebook_toolkit/fixtures/source_documents.json",
@@ -145,8 +145,8 @@
     },
     {
       "path": "rulebook_toolkit/make_fixtures.py",
-      "bytes": 9194,
-      "sha256": "ccbc262fe4719bcb816810ccd02f2c3e432e1d9560869c24c6f3e76aba2c9523"
+      "bytes": 10431,
+      "sha256": "6af23a5106984f0d6c45a28b5e91abf2062add18c24d39e8e73ff77b3e00c1fd"
     },
     {
       "path": "rulebook_toolkit/outputs/case_evaluations.csv",
@@ -161,22 +161,22 @@
     {
       "path": "rulebook_toolkit/outputs/input_manifest.json",
       "bytes": 578,
-      "sha256": "60931e93044c88dcc776b16168d643b3daf1cdf7b89e8f2723c704a479db4459"
+      "sha256": "bb79274dc1a8fe122fb24b575bc484b62d71bd3c190923cbfab8d998e27a8f73"
     },
     {
       "path": "rulebook_toolkit/outputs/metrics.json",
-      "bytes": 959,
-      "sha256": "fc48cb7c490b80e6a7f861b824b366978d9f10c28404c6f5555085b4dd38fab5"
+      "bytes": 1000,
+      "sha256": "1b438de5efe206313b1da0ab19c3bb3513c8a909acf62ef4693f0f184d1dc7f1"
     },
     {
       "path": "rulebook_toolkit/outputs/report.md",
-      "bytes": 1524,
-      "sha256": "871cf294963a99056c7b2f68d1f5d3a558c47ef01c6cc15ee424edc921071512"
+      "bytes": 1976,
+      "sha256": "9b61b1a4a8c6a0206928ff85c2d0c5e6e041a8ff8af004945848b8ed24774d10"
     },
     {
       "path": "rulebook_toolkit/outputs/review_freshness.csv",
-      "bytes": 545,
-      "sha256": "7bbd51c2d4b0eda7071e84ef9134cf78a87bbb27711f591236c24b4971f5b831"
+      "bytes": 1888,
+      "sha256": "d4cc387da734b5ac72a519028ebf244e2d32fb58dba97f332739ab4aa3ee3df7"
     },
     {
       "path": "rulebook_toolkit/outputs/rule_evaluations.csv",
@@ -195,8 +195,13 @@
     },
     {
       "path": "rulebook_toolkit/run.py",
-      "bytes": 15450,
-      "sha256": "f290c352fc7342fae2083d17df138da73d3504237a2d88ba7f9e96889b61fccf"
+      "bytes": 18943,
+      "sha256": "0cc646fbbb86afb62654fa92a4b4acf59f6ed8fa484a24eec4c31557be611568"
+    },
+    {
+      "path": "rulebook_toolkit/test_annotation_freshness.py",
+      "bytes": 3873,
+      "sha256": "cd876c5085d3431447d072b28b961cfe0478331782e4ce461dfc447a46ab4d07"
     },
     {
       "path": "toolkit/README.md",

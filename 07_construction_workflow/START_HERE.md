@@ -11,6 +11,14 @@ Ingrid Kao | Independent project | November 11, 2026
 5. Read the four-page workflow specification and the one-page owner-side construction issues comparison. The comparison cites AIA A201-2017 and the Taiwan PCC construction contract template dated December 30, 2025.
 6. Open `Ingrid_Kao_Suspension_Resumption_Register_Example.xlsx` for a contract after signature. Start with **Review**, then read **Scope**, **Notices** and **Impacts**. Change the review date in Review B5 to December 14, 2026: the decking release takes effect with no readiness record, and the package reads Check readiness. In a fresh practice copy, enter December 10, 2026 in Scope Q9. The release, receipt and restart now share a date. Look for Resumed (check times), then check the times in the supporting records.
 
+### One cent at the approval threshold
+
+In a copy of the tracker, reduce SC-004 to $250,000 in Intake Register F10. Executive approval drops off the route in AF10, but AK10 reads Recheck draft. Open a new request. Leave the original approval history intact and document why the price dropped to the threshold.
+
+Approval Rules rows 35 to 54 hold the drafts sent for review. For a new request, enter the reviewed ID, scope, counterparty, amount and nonstandard terms flag as values in an unused row. Use the same ID in the register. The gate compares these fields and flags duplicate IDs. Verify the full redline and approval evidence separately. These editable records cannot authenticate a document or detect every change.
+
+[Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 exercise assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
+
 Excel contains editable demonstration records and live formulas. It does not authenticate approvers or create electronic signatures.
 
 ## Included files
