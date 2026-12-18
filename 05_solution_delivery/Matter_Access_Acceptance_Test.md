@@ -89,3 +89,7 @@ Copy the template for each check. Keep the failed run when you add a retest.
 | Retest | Linked original run, date, tester, result and new evidence |  |
 | Acceptance | Matter owner, agreed scope, decision and date |  |
 | Production | Separate release authority, decision, date and approval reference |  |
+
+## Beyond access
+
+A reviewer with access to MAT-101 wants to reuse one clause to evaluate a legal AI tool. Check the purpose, the signed order and the workspace settings in the [Cedar Pilot exercise](https://ingridkao.com/lab/access-and-terms/).

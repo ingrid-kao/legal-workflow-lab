@@ -46,7 +46,17 @@ At the default thresholds, Finance joins above $50,000 and Executive joins above
 
 In a copy of the tracker, reduce SC-004 to $250,000 in Intake Register F10. Executive approval drops off the route in AF10, but AK10 reads Recheck draft. Open a new request. Leave the original approval history intact and document why the price dropped to the threshold.
 
-Approval Rules rows 35 to 54 hold the drafts sent for review. For a new request, enter the reviewed ID, scope, counterparty, amount and nonstandard terms flag as values in an unused row. Use the same ID in the register. The gate compares these fields and flags duplicate IDs. Verify the full redline and approval evidence separately. These editable records cannot authenticate a document or detect every change.
+In Approval Rules rows 35 to 54, record the reviewed ID, scope, counterparty, amount, nonstandard terms flag, guarantee requirement and insurance requirement as values. Use a fresh row for each request and the same ID in Intake Register. The workbook compares those seven fields and flags duplicate IDs. Verify the full redline and approval evidence separately. These editable records cannot authenticate a document or detect every change.
+
+### SC-006 / Guarantee or evidence
+
+In a practice copy, change J12 to No. Removing a required guarantee changes the draft. Open a new request. In another copy, keep the requirement and supply the evidence. A reviewer must still document an authorized release, update Q12 and record the event. The Python prototype can clear a document-only hold after checking new evidence. Its document update cannot change the underlying requirement. [All seven steps](approval_checks_v240.md).
+
+### SN-03 / A corrected receipt
+
+Keep the review date at December 11, 2026. Correct the verified receipt in Scope J11 from December 8 to 9. N-04 moves to December 11 and reads Due today. The customer deadline remains December 12, leaving one day. Review H8 flags the late receipt. Confirm what the crew did before it received the stop order. Record the correction and retain both versions. [Date checks](notice_checks_v240.md).
+
+[Test the standby and invoice clauses in the wet scrubber subcontract](https://ingridkao.com/lab/scrubber-commissioning/).
 
 [Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 exercise assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
 
