@@ -2,6 +2,10 @@
 
 What each release of the Lab adds. Dates are release dates.
 
+## Website update (December 16, 2026)
+
+Two bilingual exercises cover commissioning delays and the use of client material in AI evaluation. Updates clarify subcontract holds, notice receipts, unit retesting, downstream payments and the scope of the NDA review score.
+
 ## 1.0.0 (first release, not yet dated)
 
 - License terms: code and demo data under the MIT License, written material under CC BY 4.0, and a list of what stays reserved.

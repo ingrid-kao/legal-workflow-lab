@@ -16,6 +16,8 @@ I use a policy-based first pass to turn NDA issues into checkable findings: the 
 
 On 15 held-out synthetic NDAs, the saved v2 review returned **16 findings for 16 reference issues**. All 16 quotations appeared in their stated Sections; none of the 9 RED reference issues was missed. **Reference labels reviewed by Ingrid Kao.** Scope: all 25 reference issue labels across 20 synthetic NDAs; no labels changed. See the [review record](evaluation/review_record.json).
 
+The [held-out evidence log](evaluation/evidence_checks.csv) records one finding for NDA-18, a missing Appendix T in Section 5. All three repeatability runs (run_a, run_b, run_c) used this same version of NDA-18 (variant A). The two variants proposed in December 2026 use an appendix from NDA-81 (B) and a synthetic appendix verified against NDA-18 (C). Neither B nor C has been run or scored. Only A contributed to the 16/16 held-out result.
+
 ## How I structure the work
 
 1. Define the reviewed party, evaluation purpose, source set and policy positions.

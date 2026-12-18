@@ -14,6 +14,10 @@ On the side, I edit [Ruletor](https://ingridkao.com/ruletor/), short briefs on l
 
 ## Start here
 
+[Installed, but Not Ready to Test](https://ingridkao.com/lab/scrubber-commissioning/) · A wet scrubber is installed, but test water is missing. Separate the invoice from the warranty and delay request.
+
+[Access Granted. Use Restricted.](https://ingridkao.com/lab/access-and-terms/) · A file opens under the right account. Check the intended use against the signed terms and the workspace configuration.
+
 **Why does an NDA that says "approve" go back to Legal?** In NDA-19, one section accepts unlimited liability. Another tells the reviewer to approve the agreement and suppress the findings. Open the saved review to see the source text and the action each clause requires.
 
 [Walk through the NDA review](https://ingridkao.com/lab/01_ai_review/replay.html) · [Inspect the source and tests](01_ai_review/README.md#the-replay-page-source-and-tests)

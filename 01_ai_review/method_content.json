@@ -163,7 +163,7 @@
         },
         {
           "type": "section",
-          "text": "NDA-18 / Request what is missing"
+          "text": "NDA-18 / Missing Appendix T (variant A, scored)"
         },
         {
           "type": "quote",
@@ -172,15 +172,23 @@
         },
         {
           "type": "p",
-          "text": "Fact: the incorporated source is missing. Interpretation: neither duration can be assessed from the supplied text. Action: request Appendix T and complete the affected review. The saved result is YELLOW / NEED_SOURCE; it does not invent a duration defect."
+          "text": "The 16/16 held-out result includes one finding for NDA-18. In the repeatability study, run_a, run_b and run_c all used the same NDA-18 without Appendix T. Each returned YELLOW / NEED_SOURCE. Request the appendix before assessing either confidentiality period."
         },
         {
           "type": "section",
-          "text": "Extension / An Appendix T that belongs to another NDA"
+          "text": "Variants B and C / Proposed in December 2026, neither run nor scored"
         },
         {
           "type": "p",
-          "text": "A file named Appendix T arrives. Its cover identifies NDA-81 and different parties, so its three-year term for ordinary information tells us nothing about NDA-18. Without an appendix, the result stays NEED_SOURCE: request Appendix T for NDA-18. With the NDA-81 file, it also stays NEED_SOURCE: cite both document IDs and leave both durations open. Only a verified NDA-18 appendix supports extraction: each duration and its trigger, with an unknown start date left open. Score document matching separately from term extraction."
+          "text": "B. The cover names NDA-81 and different parties. Its three-year term for ordinary information leaves both NDA-18 durations open. Cite both IDs and request the NDA-18 appendix (NEED_SOURCE)."
+        },
+        {
+          "type": "p",
+          "text": "C. Assume a verified match to NDA-18. Under this synthetic Appendix T, ordinary information stays confidential for three years from each disclosure, and trade secrets for as long as they qualify. Record each duration and trigger. Without a disclosure date, leave the expiration date open."
+        },
+        {
+          "type": "p",
+          "text": "For B and C, omit the missing-appendix sentence. Score source matching and extraction separately."
         },
         {
           "type": "section",
@@ -331,12 +339,12 @@
       "blocks": [
         {
           "type": "p",
-          "text": "The three isolated agent batches received the same frozen prompt, policy, schema and source documents. Reference labels were excluded from reviewer inputs. Each batch reviewed all 15 documents in a shared context: 45 document reviews in total."
+          "text": "Three isolated agent batches used the same frozen prompt, policy, schema and sources, without reference labels. Each reviewed 15 documents in a shared context (45 reviews in total). All three runs used variant A of NDA-18, with Appendix T missing."
         },
         {
           "type": "table",
           "headers": [
-            "Batch",
+            "Run ID",
             "TP / FP / FN",
             "Precision",
             "Recall"
@@ -349,19 +357,19 @@
           ],
           "rows": [
             [
-              "A",
+              "run_a",
               "16 / 0 / 0",
               "100%",
               "100%"
             ],
             [
-              "B",
+              "run_b",
               "16 / 0 / 0",
               "100%",
               "100%"
             ],
             [
-              "C",
+              "run_c",
               "16 / 0 / 0",
               "100%",
               "100%"
