@@ -385,6 +385,34 @@ class StoreAndReportTests(unittest.TestCase):
             self.assertIn('insurance_next_step',csv_rows.fieldnames)
             self.assertEqual(list(csv_rows),[])
 
+    def test_share_copy_keeps_the_utc_report_date_and_leaves_the_register_unchanged(self):
+        shutil.copyfile(w.ROOT/'demo_events.jsonl',self.path)
+        plain=self.path.parent/'plain'; shared=self.path.parent/'shared'
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-11-11','--out-dir',str(plain)]),0)
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-11-11','--out-dir',str(shared),'--share-copy']),0)
+        self.assertEqual(sorted(p.name for p in plain.iterdir()),['slack_ready.txt','weekly_register.csv','weekly_report.json'])
+        self.assertEqual((plain/'weekly_register.csv').read_bytes(),(shared/'weekly_register.csv').read_bytes())
+        copy=shared/'weekly_register_as_of_2026-11-11_UTC.csv'
+        self.assertIn('Share copy: '+copy.name,printed.getvalue())
+        with (shared/'weekly_register.csv').open(encoding='utf-8',newline='') as source:
+            register=list(csv.DictReader(source))
+        with copy.open(encoding='utf-8',newline='') as source:
+            reader=csv.DictReader(source); rows=list(reader)
+        self.assertEqual(reader.fieldnames,['as_of_date_utc']+list(w.WEEKLY_COLUMNS))
+        self.assertEqual({r['as_of_date_utc'] for r in rows},{'2026-11-11'})
+        self.assertEqual([{k:v for k,v in r.items() if k!='as_of_date_utc'} for r in rows],register)
+
+    def test_empty_share_copy_still_shows_its_date(self):
+        out=self.path.parent/'exports'
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-11-11','--out-dir',str(out),'--share-copy']),0)
+        with (out/'weekly_register_as_of_2026-11-11_UTC.csv').open(encoding='utf-8',newline='') as source:
+            reader=csv.DictReader(source)
+            self.assertEqual(reader.fieldnames[0],'as_of_date_utc')
+            self.assertEqual(list(reader),[])
+
     def test_empty_report_has_no_fabricated_turnaround(self):
         r=w.report([],date(2026,11,11)); self.assertEqual(r['total_records'],0)
         self.assertIsNone(r['mean_execution_turnaround_days']); self.assertEqual(r['execution_turnaround_sample_size'],0)

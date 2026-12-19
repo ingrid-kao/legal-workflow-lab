@@ -106,6 +106,8 @@ python workflow.py export-register --as-of 2026-11-11 --file live_register.json
 
 `report` writes `weekly_report.json`, `weekly_register.csv` and `slack_ready.txt`. The Slack-ready text is a local copy/paste draft; no message is sent. `export-register` produces a flat JSON register comparable to `sample_register.json`.
 
+Add `--share-copy` to `report` to also write `weekly_register_as_of_2026-11-11_UTC.csv`, a copy for forwarding whose first column, `as_of_date_utc`, repeats the report date. The report date is a UTC calendar day, and a copy with no rows still shows it in the file name. The three standard files are unchanged. Use a separate `--out-dir` for each report date so earlier exports are not overwritten.
+
 For the included fixture as of November 11, 2026:
 
 | Metric | Result |
