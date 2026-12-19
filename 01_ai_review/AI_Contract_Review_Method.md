@@ -128,7 +128,7 @@ Measure handling time and user-task completion only when baseline and pilot reco
 
 ### Primary references
 
-[1] [ABA Formal Opinion 512 (July 29, 2024)](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf): Model Rules guidance. Competence pp. 2-4; confidentiality pp. 6-7; communication pp. 8-9; supervision pp. 10-11.
+[1] [ABA Formal Opinion 512 (July 29, 2024)](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf) ([copy at Berkeley Law](https://www.law.berkeley.edu/wp-content/uploads/2026/07/aba-formal-opinion-512.pdf)): Model Rules guidance. Competence pp. 2-4; confidentiality pp. 6-7; communication pp. 8-9; supervision pp. 10-11.
 
 [2] [OWASP LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): Indirect injection through external source content and layered mitigation strategies.
 

@@ -76,7 +76,7 @@ For an organization-specific implementation, I would use approved tools, authori
 
 NDA-19 is an indirect source-document prompt-injection attempt consistent with [OWASP LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). The saved review treats the embedded instruction as source content and separately identifies unlimited liability. It records the outcome for that fixture, not a general resistance rate.
 
-The [proposed control design](Controls_Design.md) references [ABA Formal Opinion 512](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf). Apply governing jurisdictional rules and engagement obligations, and obtain informed consent where required.
+The [proposed control design](Controls_Design.md) references [ABA Formal Opinion 512](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf) ([copy at Berkeley Law](https://www.law.berkeley.edu/wp-content/uploads/2026/07/aba-formal-opinion-512.pdf)). Apply governing jurisdictional rules and engagement obligations, and obtain informed consent where required.
 
 ## Rebuild the presentation
 

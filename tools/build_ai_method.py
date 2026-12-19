@@ -72,7 +72,9 @@ class MethodPDF:
         elif kind=='links':  # a line of links for a reader who has only the PDF: [label](url) pairs in the text
             self.paragraph(re.sub(r'\[([^\]]+)\]\(([^)]+)\)',lambda m:f'<link href="{escape(m.group(2))}" color="#4355db">{escape(m.group(1))}</link>',escape(b['text'])),9.7,13,color=MUTED,gap=11)
         elif kind=='reference':
-            self.paragraph(f'[{b["id"]}] <link href="{escape(b["url"])}" color="#4355db">{escape(b["title"])}</link>',10,13.3,'Semi',gap=4)
+            mirror=b.get('mirror')  # optional second copy of the same source, e.g. when the official site is down
+            extra=f' (<link href="{escape(mirror["url"])}" color="#4355db">{escape(mirror["label"])}</link>)' if mirror else ''
+            self.paragraph(f'[{b["id"]}] <link href="{escape(b["url"])}" color="#4355db">{escape(b["title"])}</link>'+extra,10,13.3,'Semi',gap=4)
             self.paragraph(escape(b['text']),9.5,12.6,color=MUTED,gap=10)
         else:self.paragraph(escape(b['text']))
     def end(self):
@@ -99,7 +101,9 @@ def markdown(data):
             elif kind=='quote':text.extend(['> '+b['text'],'','Source: '+b['label'],''])
             elif kind=='code':text.extend(['```sh',b['text'],'```',''])
             elif kind=='links':text.extend([b['text'],''])
-            elif kind=='reference':text.extend([f'[{b["id"]}] [{b["title"]}]({b["url"]}): '+b['text'],''])
+            elif kind=='reference':
+                mirror=b.get('mirror');extra=f' ([{mirror["label"]}]({mirror["url"]}))' if mirror else ''
+                text.extend([f'[{b["id"]}] [{b["title"]}]({b["url"]}){extra}: '+b['text'],''])
             else:text.extend([b['text'],''])
     return '\n'.join(text)
 
