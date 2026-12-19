@@ -29,7 +29,7 @@ A real implementation should constrain source reads to authorized identifiers, k
 
 ## Primary references
 
-- [ABA Formal Opinion 512](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf)
+- [ABA Formal Opinion 512](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf) ([copy at Berkeley Law](https://www.law.berkeley.edu/wp-content/uploads/2026/07/aba-formal-opinion-512.pdf))
 - [Official ABA release](https://www.americanbar.org/content/aba-cms-dotorg/en/news/abanews/aba-news-archives/2024/07/aba-issues-first-ethics-guidance-ai-tools/)
 - [OWASP LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
 

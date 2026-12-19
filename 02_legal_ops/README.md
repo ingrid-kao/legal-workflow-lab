@@ -53,6 +53,14 @@ This rebuilds `database/contracts_demo.sqlite` from `synthetic_data.json` and ex
 
 Use `--as-of 2026-12-01` to change the reporting date. A milestone completed after that date is still listed as open (q04), and a contract signed after it counts as not yet signed (q01, q05). Only these two are dated: other stages, such as Negotiation or Approval, come from the saved register, which keeps no history of them. A draft's estimated notice date carries a prompt to confirm the signature first; the delivery prompts stay with signed contracts. Invoiced and paid amounts come from the saved register, which has no dated payment entries, so q04 does not show how much had been paid by the report date. CSV exports use `\N` for SQL NULL; an empty field preserves an original empty string. Missing money remains unknown rather than becoming zero.
 
+Give each reporting date its own folder so the November 10 files are not overwritten. For December 1, 2026, with dated copies for forwarding:
+
+```bash
+python3 database/build_database.py --as-of 2026-12-01 --output-dir reports/2026-12-01 --audit-dir reports/2026-12-01 --share-copies
+```
+
+After the checks pass, `--share-copies` writes a copy of each result named with its reporting date, such as `q04_overdue_acceptance_payment_milestones_as_of_2026-12-01.csv`, with the date repeated in a first column, `as_of_date`. The date is a calendar day, as in the rest of the database. The six standard CSV files keep their names and columns, and a copy with no rows still shows its date in the file name.
+
 ## Run the local intake example
 
 Use Node.js 18 or later. No package installation is needed.

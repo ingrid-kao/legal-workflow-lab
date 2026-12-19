@@ -473,6 +473,19 @@ def report(events, as_of):
               'rows':rows}
     return result
 
+def write_share_copy(out, result):
+    """Write a copy of the weekly register that keeps its UTC report date when forwarded.
+
+    The date is in the file name and in the first column, so a copy with no rows still shows it.
+    weekly_register.csv is left unchanged.
+    """
+    path = Path(out)/('weekly_register_as_of_'+result['as_of']+'_UTC.csv')
+    with path.open('w',newline='',encoding='utf-8') as stream:
+        writer = csv.DictWriter(stream,fieldnames=('as_of_date_utc',)+tuple(WEEKLY_COLUMNS))
+        writer.writeheader()
+        writer.writerows({'as_of_date_utc':result['as_of'],**row} for row in result['rows'])
+    return path
+
 def slack_text(result):
     stage = '; '.join(k+': '+str(v) for k,v in result['queue_by_stage'].items())
     owners = '; '.join(k+': '+str(v) for k,v in result['queue_by_owner'].items())
@@ -591,6 +604,8 @@ def parser():
         if name=='assign':
             cmd.add_argument('--role',required=True); cmd.add_argument('--reviewer-id',required=True)
     rep=subs.add_parser('report'); rep.add_argument('--as-of',default='2026-11-11'); rep.add_argument('--out-dir',default=str(ROOT/'exports'))
+    rep.add_argument('--share-copy',action='store_true',
+        help='Also write weekly_register_as_of_<date>_UTC.csv with an as_of_date_utc column; weekly_register.csv is unchanged')
     reg=subs.add_parser('export-register'); reg.add_argument('--as-of',default='2026-11-11'); reg.add_argument('--file',default=str(ROOT/'live_register.json'))
     return p
 
@@ -632,7 +647,9 @@ def main(argv=None):
             fields=WEEKLY_COLUMNS
             with (out/'weekly_register.csv').open('w',newline='',encoding='utf-8') as stream:
                 writer=csv.DictWriter(stream,fieldnames=fields); writer.writeheader(); writer.writerows(result['rows'])
+            share=write_share_copy(out,result) if args.share_copy else None
             print(slack_text(result),end=''); print('Exports: '+str(out.resolve()))
+            if share: print('Share copy: '+share.name)
         return 0
     except (WorkflowError,OSError,json.JSONDecodeError) as exc:
         print('ERROR: '+str(exc),file=sys.stderr); return 2

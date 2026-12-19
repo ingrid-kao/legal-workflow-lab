@@ -119,6 +119,24 @@ def run_queries(connection: sqlite3.Connection, output: Path, queries: list[tupl
     return results
 
 
+def write_share_copies(output: Path, results: dict, as_of: str) -> list[str]:
+    """Write <query>_as_of_<date>.csv copies with the reporting date in the file name and the first column.
+
+    The standard query CSVs are left unchanged. A copy with no data rows still carries the date
+    in its name and header row, so a forwarded file keeps its reporting date.
+    """
+    names = []
+    for name, result in results.items():
+        target = output / f"{name}_as_of_{as_of}.csv"
+        with target.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["as_of_date"] + result["columns"])
+            for row in result["rows"]:
+                writer.writerow([as_of] + [NULL_CSV if row[column] is None else row[column] for column in result["columns"]])
+        names.append(target.name)
+    return names
+
+
 def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_checks: bool, as_of: str) -> dict:
     checks = []
 
@@ -321,6 +339,8 @@ def main() -> int:
     parser.add_argument("--as-of",default=None,help="ISO reporting date; defaults to source metadata")
     parser.add_argument("--audit-dir",type=Path,default=None,help="Optional directory for verification details")
     parser.add_argument("--accept-custom-dataset",action="store_true",help="Do not enforce frozen fixture counts and boundary records")
+    parser.add_argument("--share-copies",action="store_true",
+        help="Also write <query>_as_of_<date>.csv copies with an as_of_date column for forwarding; standard CSVs are unchanged")
     args = parser.parse_args()
     source = args.input.expanduser().resolve()
     output = args.output_dir.expanduser().resolve()
@@ -361,13 +381,15 @@ def main() -> int:
             (args.audit_dir/"verification_results.json").write_text(json.dumps(verification,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
         if not verification["all_passed"]:
             raise AssertionError("Database checks failed")
+        share_copies = write_share_copies(output,results,as_of) if args.share_copies else []
         connection.commit()
     finally:
         connection.close()
     temporary.replace(db)
     print(json.dumps({"database":str(db),"counts":verification["source_counts"],
         "rag":verification["computed_rag_counts"],"known_value":verification["known_value_summary"],
-        "query_rows":verification["query_row_counts"],"checks_passed":len(verification["checks"])},indent=2))
+        "query_rows":verification["query_row_counts"],"checks_passed":len(verification["checks"]),
+        **({"as_of_date":as_of,"share_copies":share_copies} if share_copies else {})},indent=2))
     return 0
 
 
