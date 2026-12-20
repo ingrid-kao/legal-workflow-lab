@@ -118,7 +118,7 @@ Separate turnaround on a complete request from time waiting for information. Tra
 
 ### Policy stewardship
 
-A named owner maintains templates, thresholds, delegations and instructions. Review exceptions with the relevant teams, test boundary and missing-data cases when rules change, train the people using the process, and record the decision before expanding its scope.
+A named owner maintains templates, thresholds, delegations and instructions. Review exceptions with the relevant teams, test boundary and missing-data cases when rules change, train the people using the process and record the decision before expanding its scope.
 
 **[OPS-01] Texas Department of Insurance, Certificates of Insurance FAQs**  
 https://www.tdi.texas.gov/certificates/faq.html  

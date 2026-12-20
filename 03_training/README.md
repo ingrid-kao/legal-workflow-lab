@@ -6,7 +6,7 @@ Start with **Training_and_Customer_Success.pdf**. Page 1 is my Lawsnote experien
 
 The supporting files make the sample session easy to follow:
 
-- **training_excerpt.txt**: fictional NDA text, sample rules, and facilitator reference.
+- **training_excerpt.txt**: fictional NDA text, sample rules and facilitator reference.
 - **feedback_form.md**: reusable feedback fields and severity guide.
 - **sample_feedback_queue.csv**: six fictional scenarios for triage and follow-through discussion, each with its last update and, while it stays open, the date its next update is due.
 - **queue_dates.py**: calculates those next update dates from the table below.

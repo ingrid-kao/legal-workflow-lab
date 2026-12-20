@@ -24,7 +24,7 @@ Use this template with approved tools and synthetic or authorized public evidenc
 
 | Severity | Working definition |
 | --- | --- |
-| S1 | Source integrity, unsafe output, or confidentiality concern: pause the affected task and name the reviewer. |
+| S1 | Source integrity, unsafe output or confidentiality concern: pause the affected task and name the reviewer. |
 | S2 | Core task blocked. |
 | S3 | Workflow degraded. |
 | S4 | Enhancement request. |
@@ -35,4 +35,4 @@ The update cadence in README.md sets how soon each severity's next update is due
 
 ## Before closing
 
-Repeat the original useful task, retain the evidence, and record the user's confirmation or remaining limitation.
+Repeat the original useful task, retain the evidence and record the user's confirmation or remaining limitation.

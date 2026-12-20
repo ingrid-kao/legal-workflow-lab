@@ -46,7 +46,7 @@ The [metadata example](dms_metadata_example.json) binds a fictional matter, docu
 | Retention and hold | Trigger, schedule, disposition authority and hold owner | A hold suspends disposition; it does not authorize disclosure |
 | Review | Local rule IDs, policy version, review record and human decision | Keeps classification separate from legal approval |
 
-In an implementation, the application would enforce access before retrieval, bind review output to the source version, and check retention and hold state before disposition. Those enforcement steps are not represented as deployed features here. The example leaves disposition dates unset because the triggering event has not occurred.
+In an implementation, the application would enforce access before retrieval, bind review output to the source version and check retention and hold state before disposition. Those enforcement steps are not represented as deployed features here. The example leaves disposition dates unset because the triggering event has not occurred.
 
 ## Source and verification
 

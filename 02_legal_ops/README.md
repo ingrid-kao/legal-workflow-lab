@@ -10,7 +10,7 @@ Read [Legal Intake Evaluation](Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) 
 
 ## Transit Terms work sample
 
-Read [Transit Terms](Ingrid_Kao_Transit_Terms.pdf) for three clauses reviewed for a fictional vehicle transport platform piloting its service with a credit union: a delivery guarantee, a ban on processing shipment data with AI, and a confidentiality period. The first page gives my position on each clause; the second shows how each answer changes when the facts do.
+Read [Transit Terms](Ingrid_Kao_Transit_Terms.pdf) for three clauses reviewed for a fictional vehicle transport platform piloting its service with a credit union: a delivery guarantee, a ban on processing shipment data with AI and a confidentiality period. The first page gives my position on each clause; the second shows how each answer changes when the facts do.
 
 ## Explore the tracker
 
