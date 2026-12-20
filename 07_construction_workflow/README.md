@@ -29,7 +29,7 @@ On Windows, use `py` in place of `python3`. [Step-by-step exercises](START_HERE.
 
 ## Verified baseline
 
-The Python engine passes 45 tests. Regenerated JSON, CSV and Slack-ready exports match the saved outputs. The unchanged fixture produces these figures as of November 11, 2026:
+The Python engine passes 48 tests (checked December 20, 2026, Python 3.13). Regenerated JSON, CSV and Slack-ready exports match the saved outputs. The unchanged fixture produces these figures as of November 11, 2026:
 
 | Measure | Result |
 |---|---:|

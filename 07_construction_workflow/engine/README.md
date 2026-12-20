@@ -148,7 +148,7 @@ This is not a production authorization system. Actor IDs are typed by the operat
 
 ## Validation
 
-`python -m unittest -v test_workflow.py` passed **45 tests**, including portable-locking and UTF-8 checks. Coverage includes threshold boundaries, exception escalation, required fields and UTC dates, self-approval, order/actor checks, premature signatures, document Hold/release, expiry between the two signatures, immutable terminal states, audit integrity, portable lock contention/release, UTF-8 audit round trips, atomic duplicate import, historical snapshots, guarantee and insurance date boundaries, and reconciliation of all three weekly exports against a copy of the event history. No external network or service is used by tests.
+`python -m unittest -v test_workflow.py` passed **48 tests** on December 20, 2026 (Python 3.13), including portable-locking and UTF-8 checks. Coverage includes threshold boundaries, exception escalation, required fields and UTC dates, self-approval, order/actor checks, premature signatures, document Hold/release, expiry between the two signatures, immutable terminal states, audit integrity, portable lock contention/release, UTF-8 audit round trips, atomic duplicate import, historical snapshots, guarantee and insurance date boundaries, and reconciliation of all three weekly exports against a copy of the event history. No external network or service is used by tests.
 
 `make_sample.py` regenerates the fictional input/final-register JSON fixtures; it does not build the audited event store. `demo` builds the event store through workflow transitions. Keep fixtures unchanged when comparing the included workbook and report.
 
