@@ -24,6 +24,6 @@ These intervals are for the demonstration only; a real team would set its own. T
 | S4 | No fixed date: reviewed with the backlog |
 
 - **next_update_due** is **last_update** plus the interval for the entry's severity. Business days run Monday to Friday; the sample keeps no holiday calendar.
-- A closed entry has no next update, so its date is blank, as is an S4 entry's.
+- Only an entry marked **Closed** has no next update, so its date is blank, as is an S4 entry's. An entry still awaiting confirmation keeps its date. If a status or an S1 to S3 interval cannot be read, the script stops and leaves the CSV unchanged.
 - When an entry's severity changes, its **last_update** becomes the day of the change, and the next date counts from there.
-- After editing the table or the CSV, run `python3 queue_dates.py`. `python3 queue_dates.py --check` lists any date that does not follow the table.
+- After editing the table or the CSV, run `python3 queue_dates.py`. `python3 queue_dates.py --check` lists any date that does not follow the table. It checks dates only, not whether an entry may be closed.

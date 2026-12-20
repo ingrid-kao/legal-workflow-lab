@@ -20,7 +20,7 @@
   ],
   "owner": "Fictional Legal Intake Owner",
   "owner_role": "legal_intake",
-  "next_action": "Route the NDA to Legal review and send Counsel the redline and a description of the planned disclosures.",
+  "next_action": "Route the NDA to Legal and IP review and send Counsel the redline and a description of the planned disclosures.",
   "named_reviewer": "Fictional Counsel",
   "decision": "Not eligible for the self-service NDA process: the template has changed, and a residuals right is a RED issue in the sample NDA playbook. Hold for named review. KA-02 is still a draft and is not used.",
   "guidance_used": [],

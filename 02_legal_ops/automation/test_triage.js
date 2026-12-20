@@ -18,6 +18,10 @@ assert(triage({...base,controlled_technology:true}).owners.includes('Trade compl
 for(const patch of[{template_unchanged:false,value_usd:8000},{type:'SaaS',value_usd:8000}]){const r=triage({...base,...patch,shared_model_training:true});assert.equal(r.route,'RED');assert.equal(r.hold,true);for(const o of['Senior Legal','Product','Privacy/Security'])assert(r.owners.includes(o),o);count++;}
 {const r=triage({...base,shared_model_training:true,personal_data:true});assert.equal(r.owners.filter(o=>o==='Privacy/Security').length,1);count++;}
 assert(!triage({...base,residuals:true}).owners.includes('Product'));count++;
+// the NDA playbook: any residuals right is RED for Legal and IP. It stays with shared-model training and a missing value.
+{const r=triage({...base,residuals:true});assert.equal(r.route,'RED');for(const o of['Senior Legal','Finance','Business owner','IP'])assert(r.owners.includes(o),o);count++;}
+{const r=triage({...base,template_unchanged:false,residuals:true,shared_model_training:true});for(const o of['IP','Product','Privacy/Security'])assert(r.owners.includes(o),o);count++;}
+{const r=triage({...base,residuals:true,value_usd:null});assert.equal(r.route,'RED');assert(r.owners.includes('IP'));assert(r.missing_inputs.includes('valid USD value'));count++;}
 for(const amount of['$1,000','1,000','1 000','','-1','NaN','Infinity']){assert.equal(normalizeRequest({value_usd:amount}).value_usd,null,amount);count++;}
 for(const [amount,expected]of[['0',0],['100000',100000],['250000.25',250000.25],['.5',0.5]]){assert.equal(normalizeRequest({value_usd:amount}).value_usd,expected);count++;}
 for(const field of BOOL_KEYS){assert.equal(normalizeRequest({[field]:' Yes '})[field],true);assert.equal(normalizeRequest({[field]:'No'})[field],false);assert.equal(normalizeRequest({[field]:'Unknown'})[field],null);count++;}
