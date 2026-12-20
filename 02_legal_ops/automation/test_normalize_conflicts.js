@@ -1,5 +1,5 @@
 'use strict';
-// Conflicting form answers (node test_normalize_conflicts.js). The 87 routing tests stay in test_triage.js.
+// Conflicting form answers (node test_normalize_conflicts.js). The 90 routing tests stay in test_triage.js.
 // A field with more than one answer must not be decided by the order of the answers: it is left unknown, listed in
 // conflicting_inputs, and the request waits for a person. Known critical risk elsewhere still routes RED.
 const assert=require('node:assert/strict');

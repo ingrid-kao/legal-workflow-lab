@@ -30,3 +30,11 @@
 .tool-figure-note .nw{white-space:nowrap}
 @media(max-width:760px){.tool-links{row-gap:2px}}
 .routing-art{margin:26px 0 0;max-width:420px}.routing-art img{display:block;width:100%;height:auto}.routing-art figcaption{margin-top:8px;font-size:15px;line-height:1.5;color:#596779}
+
+/* Handoff 21: a link opens only the sample request; the routing result is copied as a summary */
+.routing-result .route-share{margin-top:18px;padding-top:16px;border-top:1px solid #e1e4ea}
+.routing-result .route-share p{margin:0 0 10px}
+#route-msg:empty{display:none}
+#route-manual{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid #c9ced8;background:#fff;color:#183853;font:400 14px/1.6 'Public Sans',sans-serif;resize:vertical}
+#route-manual[hidden]{display:none}
+@media print{.routing-result .route-share{display:none}}

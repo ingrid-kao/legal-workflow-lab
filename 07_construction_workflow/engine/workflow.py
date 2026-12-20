@@ -473,17 +473,26 @@ def report(events, as_of):
               'rows':rows}
     return result
 
-def write_share_copy(out, result):
-    """Write a copy of the weekly register that keeps its UTC report date when forwarded.
+SHARE_COLUMNS = ('as_of_date_utc','log_last_event','log_last_event_sha256','events_counted','exported_at_utc')
 
-    The date is in the file name and in the first column, so a copy with no rows still shows it.
-    weekly_register.csv is left unchanged.
+def write_share_copy(out, events, result):
+    """Write a copy of the weekly register that keeps its UTC report date and its source when forwarded.
+
+    The file name carries the report date and the number of the last event in the log, so copies made on the same
+    day after further actions sit side by side, and a copy with no rows still shows both. The first columns repeat
+    the report date, the last event and its hash, the number of events dated on or before the report date, and the
+    export time (UTC). weekly_register.csv is left unchanged.
     """
-    path = Path(out)/('weekly_register_as_of_'+result['as_of']+'_UTC.csv')
+    last = events[-1] if events else None
+    cutoff = datetime.combine(day(result['as_of'])+timedelta(days=1), time(), timezone.utc)
+    source = {'as_of_date_utc':result['as_of'], 'log_last_event':last['seq'] if last else 0,
+              'log_last_event_sha256':last['hash'] if last else '',
+              'events_counted':sum(iso(e['at']) < cutoff for e in events), 'exported_at_utc':utcstamp()}
+    path = Path(out)/('weekly_register_as_of_'+result['as_of']+'_UTC_event_'+str(source['log_last_event'])+'.csv')
     with path.open('w',newline='',encoding='utf-8') as stream:
-        writer = csv.DictWriter(stream,fieldnames=('as_of_date_utc',)+tuple(WEEKLY_COLUMNS))
+        writer = csv.DictWriter(stream,fieldnames=SHARE_COLUMNS+tuple(WEEKLY_COLUMNS))
         writer.writeheader()
-        writer.writerows({'as_of_date_utc':result['as_of'],**row} for row in result['rows'])
+        writer.writerows({**source,**row} for row in result['rows'])
     return path
 
 def slack_text(result):
@@ -605,7 +614,7 @@ def parser():
             cmd.add_argument('--role',required=True); cmd.add_argument('--reviewer-id',required=True)
     rep=subs.add_parser('report'); rep.add_argument('--as-of',default='2026-11-11'); rep.add_argument('--out-dir',default=str(ROOT/'exports'))
     rep.add_argument('--share-copy',action='store_true',
-        help='Also write weekly_register_as_of_<date>_UTC.csv with an as_of_date_utc column; weekly_register.csv is unchanged')
+        help='Also write weekly_register_as_of_<date>_UTC_event_<n>.csv, which names its report date and the last event in the log; weekly_register.csv is unchanged')
     reg=subs.add_parser('export-register'); reg.add_argument('--as-of',default='2026-11-11'); reg.add_argument('--file',default=str(ROOT/'live_register.json'))
     return p
 
@@ -641,13 +650,13 @@ def main(argv=None):
             path.write_text(json.dumps([flatten(r,rules) for r in sorted(records.values(),key=lambda x:x['id'])],indent=2)+'\n',encoding='utf-8')
             print(str(path.resolve()))
         elif command=='report':
-            result=report(store.read()[0],day(args.as_of)); out=Path(args.out_dir); out.mkdir(parents=True,exist_ok=True)
+            events=store.read()[0]; result=report(events,day(args.as_of)); out=Path(args.out_dir); out.mkdir(parents=True,exist_ok=True)
             (out/'weekly_report.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
             (out/'slack_ready.txt').write_text(slack_text(result),encoding='utf-8')
             fields=WEEKLY_COLUMNS
             with (out/'weekly_register.csv').open('w',newline='',encoding='utf-8') as stream:
                 writer=csv.DictWriter(stream,fieldnames=fields); writer.writeheader(); writer.writerows(result['rows'])
-            share=write_share_copy(out,result) if args.share_copy else None
+            share=write_share_copy(out,events,result) if args.share_copy else None
             print(slack_text(result),end=''); print('Exports: '+str(out.resolve()))
             if share: print('Share copy: '+share.name)
         return 0

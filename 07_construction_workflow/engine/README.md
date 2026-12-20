@@ -112,7 +112,7 @@ To forward the register, add `--share-copy` and give each report date its own `-
 python workflow.py report --as-of 2026-11-11 --out-dir shared/2026-11-11 --share-copy
 ```
 
-This also writes `weekly_register_as_of_2026-11-11_UTC.csv`, whose first column, `as_of_date_utc`, repeats the report date. The report date is a UTC calendar day, and a copy with no rows still shows it in the file name. The three standard files are unchanged.
+This also writes `weekly_register_as_of_2026-11-11_UTC_event_38.csv`. The file name gives the report date, a UTC calendar day, and the number of the last event in the log when the copy was made. Copies made on the same day after further actions therefore sit side by side, and a copy with no rows still shows both in its name. The first columns repeat the report date (`as_of_date_utc`), the last event and its SHA-256 hash (`log_last_event`, `log_last_event_sha256`), the number of events dated on or before the report date (`events_counted`) and the export time (`exported_at_utc`). The three standard files are unchanged.
 
 For the included fixture as of November 11, 2026:
 

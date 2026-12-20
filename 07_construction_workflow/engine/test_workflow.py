@@ -394,23 +394,51 @@ class StoreAndReportTests(unittest.TestCase):
             self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-11-11','--out-dir',str(shared),'--share-copy']),0)
         self.assertEqual(sorted(p.name for p in plain.iterdir()),['slack_ready.txt','weekly_register.csv','weekly_report.json'])
         self.assertEqual((plain/'weekly_register.csv').read_bytes(),(shared/'weekly_register.csv').read_bytes())
-        copy=shared/'weekly_register_as_of_2026-11-11_UTC.csv'
+        copy=shared/'weekly_register_as_of_2026-11-11_UTC_event_38.csv'
         self.assertIn('Share copy: '+copy.name,printed.getvalue())
         with (shared/'weekly_register.csv').open(encoding='utf-8',newline='') as source:
             register=list(csv.DictReader(source))
         with copy.open(encoding='utf-8',newline='') as source:
             reader=csv.DictReader(source); rows=list(reader)
-        self.assertEqual(reader.fieldnames,['as_of_date_utc']+list(w.WEEKLY_COLUMNS))
-        self.assertEqual({r['as_of_date_utc'] for r in rows},{'2026-11-11'})
-        self.assertEqual([{k:v for k,v in r.items() if k!='as_of_date_utc'} for r in rows],register)
+        self.assertEqual(reader.fieldnames,list(w.SHARE_COLUMNS)+list(w.WEEKLY_COLUMNS))
+        last=w.EventStore(self.path).read()[0][-1]
+        self.assertEqual({(r['as_of_date_utc'],r['log_last_event'],r['log_last_event_sha256'],r['events_counted']) for r in rows},
+                         {('2026-11-11','38',last['hash'],'38')})
+        for r in rows: self.assertRegex(r['exported_at_utc'],r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+        self.assertEqual([{k:v for k,v in r.items() if k not in w.SHARE_COLUMNS} for r in rows],register)
+
+    def test_same_day_share_copies_name_their_source_and_sit_side_by_side(self):
+        shutil.copyfile(w.ROOT/'demo_events.jsonl',self.path)
+        out=self.path.parent/'shared'
+        report=lambda as_of: w.main(['--db',str(self.path),'report','--as-of',as_of,'--out-dir',str(out),'--share-copy'])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(report('2026-11-11'),0)
+            requester=w.EventStore(self.path).read()[1]['SC-010']['requestor_id']
+            self.assertEqual(w.main(['--db',str(self.path),'start','SC-010','--actor',requester,'--at','2026-11-11T10:00:00Z']),0)
+            self.assertEqual(report('2026-11-11'),0)
+            self.assertEqual(report('2026-11-10'),0)
+        self.assertEqual(sorted(p.name for p in out.glob('weekly_register_as_of_*')),
+                         ['weekly_register_as_of_2026-11-10_UTC_event_39.csv','weekly_register_as_of_2026-11-11_UTC_event_38.csv',
+                          'weekly_register_as_of_2026-11-11_UTC_event_39.csv'])
+        def read(name):
+            with (out/name).open(encoding='utf-8',newline='') as source:
+                rows=list(csv.DictReader(source))
+            return {(r['log_last_event'],r['events_counted']) for r in rows},{r['id']:r['status'] for r in rows}
+        source,status=read('weekly_register_as_of_2026-11-11_UTC_event_38.csv')
+        self.assertEqual(source,{('38','38')}); self.assertEqual(status['SC-010'],'Intake')
+        source,status=read('weekly_register_as_of_2026-11-11_UTC_event_39.csv')
+        self.assertEqual(source,{('39','39')}); self.assertEqual(status['SC-010'],'Legal Review')
+        # the day before leaves out what happened on November 11, including SC-010's intake and start
+        source,status=read('weekly_register_as_of_2026-11-10_UTC_event_39.csv')
+        self.assertEqual(source,{('39','37')}); self.assertNotIn('SC-010',status)
 
     def test_empty_share_copy_still_shows_its_date(self):
         out=self.path.parent/'exports'
         with redirect_stdout(io.StringIO()):
             self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-11-11','--out-dir',str(out),'--share-copy']),0)
-        with (out/'weekly_register_as_of_2026-11-11_UTC.csv').open(encoding='utf-8',newline='') as source:
+        with (out/'weekly_register_as_of_2026-11-11_UTC_event_0.csv').open(encoding='utf-8',newline='') as source:
             reader=csv.DictReader(source)
-            self.assertEqual(reader.fieldnames[0],'as_of_date_utc')
+            self.assertEqual(reader.fieldnames[:5],list(w.SHARE_COLUMNS))
             self.assertEqual(list(reader),[])
 
     def test_empty_report_has_no_fabricated_turnaround(self):

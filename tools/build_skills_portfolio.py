@@ -126,7 +126,7 @@ doc.table(['Stage','Required record','Next owner'],[
  ['Payment and renewal','Invoice and acceptance status, notice source and action date','Finance / record owner']
 ],[96,309,123],10.3)
 doc.section('A working routing decision')
-doc.body('The same rule runs in the Node.js example and portfolio intake page, with 87 passing routing tests. Known critical risk or value at least $250,000 routes RED before missing facts. Missing required information otherwise returns NEEDS INPUT; $100,000 starts YELLOW. Only a routine unchanged NDA can qualify for the delegated GREEN workflow.',size=10.7,lead=14.2)
+doc.body('The same rule runs in the Node.js example and portfolio intake page, with 90 passing routing tests. Known critical risk or value at least $250,000 routes RED before missing facts. Missing required information otherwise returns NEEDS INPUT; $100,000 starts YELLOW. Only a routine unchanged NDA can qualify for the delegated GREEN workflow.',size=10.7,lead=14.2)
 doc.body('<b>Control:</b> The result always keeps approval to sign separate from the route. Unknown amounts stay unknown. Notice arithmetic requires a verified source and calendar-day basis.',size=10.7,lead=14.2)
 doc.body('<b>Inspectable sample:</b> 24 fictional contracts, 48 allocated obligations and 12 calendar tasks. The tracker shows risk, value, owners, acceptance evidence and payment status together.',size=10.7,lead=14.2)
 doc.body('<b>Platform experience:</b> As in-house counsel, I evaluated Ironclad, working on launch forms, templates and conditional approvals. At Lawsnote, I tracked a client\'s contract expiry dates in DocuSign CLM. The included code demonstrates the underlying decisions locally.',size=10.7,lead=14.2)
