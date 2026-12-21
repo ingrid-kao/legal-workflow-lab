@@ -31,6 +31,6 @@ The local validator covers source coverage and metadata quality. An exported `ac
 
 ## Proposed pilot measures
 
-Record unresolved exceptions by owner and age, recurrence after correction, user task completion, and observed review/correction minutes. Collect a defined baseline and comparable pilot data before calculating time savings, percentages or a staffing business case.
+Record unresolved exceptions by owner and age, recurrence after correction, user task completion and observed review/correction minutes. Collect a defined baseline and comparable pilot data before calculating time savings, percentages or a staffing business case.
 
 **Next action:** the project owner records a signoff decision after the remaining gates are complete. Preserve the source snapshot, corrected destination export and exception history together.

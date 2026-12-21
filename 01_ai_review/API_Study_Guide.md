@@ -25,7 +25,7 @@ python scripts/api_study.py score --study smoke-001
 
 The first command is an offline preview. The second makes one billable API request for development document NDA-01. It asks for the key privately in the terminal; entered characters are not displayed or saved. Alternatively, set `OPENAI_API_KEY` privately and omit `--prompt-key`. Do not place a key in source code, screenshots, chat or GitHub.
 
-Confirm that one response is complete, its returned model matches the requested snapshot, and its structured result can be scored. This smoke result does not count as one of the 45 held-out requests. A smoke check can establish that the pipeline works even if the legal result has errors; inspect the scored output rather than assuming a perfect result.
+Confirm that one response is complete, its returned model matches the requested snapshot and its structured result can be scored. This smoke result does not count as one of the 45 held-out requests. A smoke check can establish that the pipeline works even if the legal result has errors; inspect the scored output rather than assuming a perfect result.
 
 ## 3. Run the 45-request study
 

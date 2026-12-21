@@ -2,7 +2,7 @@
 
 Independent legal-operations work sample. All projects, companies, people, amounts and decisions are fictional. The policy is a configurable example and does not establish company approval authority or an operating policy.
 
-This is a working rule-based Python command-line prototype, using only the Python standard library. It validates intake, routes sequential reviews, records demonstration signatures, prevents invalid transitions, retains a local event history, and exports a weekly report. No external account is needed; no Slack, Make, contract platform or eSignature integration is built or called.
+This is a working rule-based Python command-line prototype, using only the Python standard library. It validates intake, routes sequential reviews, records demonstration signatures, prevents invalid transitions, retains a local event history and exports a weekly report. No external account is needed; no Slack, Make, contract platform or eSignature integration is built or called.
 
 ## Quick start
 

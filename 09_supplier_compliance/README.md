@@ -19,7 +19,7 @@ Further issues follow on April 15, June 15, August 15 and October 15, 2027.
 
 Until the first issue, these tools elsewhere in this repository are the ones a supplier can use now. They were written before the series, mostly in English, with fictional parties and figures; where they cite state law, check the state you are in.
 
-- [Supply terms in two languages](../02_legal_ops/Commercial_Contracting_Handbook.md#bilingual-supply-terms): the English position, the Chinese point beside it, and the decision each row records.
+- [Supply terms in two languages](../02_legal_ops/Commercial_Contracting_Handbook.md#bilingual-supply-terms): the English position, the Chinese point beside it and the decision each row records.
 - [Hardware supply issues, from the buyer's side](../02_legal_ops/Commercial_Contracting_Handbook.md#hardware-supplier-issues-buyer-version): what a buyer asks for, the evidence it expects and when it escalates, so a supplier can prepare its answers.
 - [MSA and SOW checklist](../02_legal_ops/Commercial_Contracting_Handbook.md#msa-and-sow-checklist): which document governs, and what to settle before work starts.
 - [Construction subcontract checklist](../02_legal_ops/Commercial_Contracting_Handbook.md#construction-subcontract-checklist), with the [subcontract workflow and its Excel tracker](../07_construction_workflow/README.md): approvals, signature order and the dates to watch after signing.
@@ -32,7 +32,7 @@ The website has plain-language guides for the same readers. The newest, [Seal or
 ## What an issue contains
 
 - The checklist or template, in English and Traditional Chinese, as Markdown and PDF.
-- A short note: what the tool is for, how to adapt it, and what it leaves out.
+- A short note: what the tool is for, how to adapt it and what it leaves out.
 - The public sources it relies on, with the date each was read.
 
 Each issue has its own folder (for example `2027-01_flow-down/`) and its own release of this repository, so a specific version can be cited.

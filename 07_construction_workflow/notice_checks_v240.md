@@ -46,7 +46,7 @@ Start each test with a fresh copy of the example and recalculate.
 | Edit | Expected result |
 | --- | --- |
 | Enter December 10, then December 11 in `Scope!J11`. | The margin moves to zero, then minus one. The customer deadline now comes first. |
-| Clear `Scope!J11`, duplicate WP-03 in `Scope!A12`, or change `Notices!W12` to WP-01. Try each separately. | N-04 reads Check trigger. Its trigger date, deadline and margin are blank. Inspect Y and Z and escalate the uncertainty immediately. |
+| Clear `Scope!J11`, duplicate WP-03 in `Scope!A12` or change `Notices!W12` to WP-01. Try each separately. | N-04 reads Check trigger. Its trigger date, deadline and margin are blank. Inspect Y and Z and escalate the uncertainty immediately. |
 | Enter a second date in `Notices!X12` while Stop receipt is selected. | Y12 reads Check extra date. The register withholds the deadline. |
 | Set U12 to Other, describe a separate inspection in V12, clear W12 and enter December 9 in X12. Record the inspection reference in T12. | N-04 uses the inspection date. Its deadline is December 11 even though WP-03 still shows a December 8 receipt. |
 | Use the December 9 correction, then enter a December 10 restart in `Scope!Q11` and a fictional field log reference in R11. | C11 reads Restart before release. H8 counts this work package once despite both flags. |

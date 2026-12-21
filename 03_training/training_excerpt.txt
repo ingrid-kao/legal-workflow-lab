@@ -5,7 +5,7 @@ All parties and contract language in this exercise are fictional.
 Sample review rules
 - Ordinary confidentiality: five years after expiry or termination.
 - Trade secrets: protection continues while the information qualifies under applicable law.
-- Shared-model training permission: RED; refer to Legal, Privacy, and Security for a decision.
+- Shared-model training permission: RED; refer to Legal, Privacy and Security for a decision.
 - Verify a quote and clause locator before using a review result. An individual passing clause leaves other issues open.
 
 1 Parties and purpose
@@ -24,4 +24,4 @@ The recipient may disclose only information legally required, after giving notic
 Within thirty days of a request or termination, the recipient will return or destroy the information, except for records required by law and inaccessible routine backups. Retained information remains confidential and may not be actively used.
 
 Facilitator reference
-Clause 3 conflicts with the sample rule on shared-model training. Capture the exact quote, name the rule, explain the disclosure concern, and refer it to Legal, Privacy, and Security. Clause 2 meets the sample duration rule; the clause 3 issue remains open.
+Clause 3 conflicts with the sample rule on shared-model training. Capture the exact quote, name the rule, explain the disclosure concern and refer it to Legal, Privacy and Security. Clause 2 meets the sample duration rule; the clause 3 issue remains open.

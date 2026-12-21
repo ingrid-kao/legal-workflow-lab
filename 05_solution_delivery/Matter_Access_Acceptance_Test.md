@@ -21,8 +21,8 @@ Place both matters in the approved test workspace. Put the same unique keyword, 
 
 | Check | Responsible | Expected result | Acceptance evidence |
 |---|---|---|---|
-| Search for Cedar Pilot, then search for MAT-102 by exact ID. | Legal Operations tester | The keyword search returns MAT-101 only. The exact-ID search reveals no title, snippet, or preview for MAT-102. | Screenshots of both searches showing the query, results, and result count. Record the test account, role, and timestamp. |
-| Export the full keyword result set using the normal export action. Open the generated file. | Legal Operations tester | The export contains one matter, MAT-101, with the approved fields. It contains no row or data from MAT-102. | Keep the generated test file, the checked row count, and the export job ID or audit entry if available. |
+| Search for Cedar Pilot, then search for MAT-102 by exact ID. | Legal Operations tester | The keyword search returns MAT-101 only. The exact-ID search reveals no title, snippet or preview for MAT-102. | Screenshots of both searches showing the query, results and result count. Record the test account, role and timestamp. |
+| Export the full keyword result set using the normal export action. Open the generated file. | Legal Operations tester | The export contains one matter, MAT-101, with the approved fields. It contains no row or data from MAT-102. | Keep the generated test file, the checked row count and the export job ID or audit entry if available. |
 
 ## Extension / One exported row can still disclose a second matter
 
@@ -68,7 +68,7 @@ In their [December 15, 2026 joint announcement](https://www.sec.gov/Archives/edg
 
 ## Confirm with IT before adoption
 
-Confirm the approved workspace, test account, group memberships and access rules for search, export and editing. Agree on when permission changes reach the search index, which fields the export may include, and where test evidence and audit records should be stored and for how long.
+Confirm the approved workspace, test account, group memberships and access rules for search, export and editing. Agree on when permission changes reach the search index, which fields the export may include and where test evidence and audit records should be stored and for how long.
 
 ## Sign-off
 
