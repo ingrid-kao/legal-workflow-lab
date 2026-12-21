@@ -35,7 +35,7 @@ python workflow.py --db imported_intakes.jsonl import example_intakes.json --act
 python workflow.py --db imported_intakes.jsonl start SC-001 --actor requester_001 --at 2026-11-09T10:00:00Z
 ```
 
-Use a different unused database file for each independent exercise. IDs are unique within a store. Duplicate-ID or invalid-field imports write no partial batch.
+Use a different unused database file for each independent run. IDs are unique within a store. Duplicate-ID or invalid-field imports write no partial batch.
 
 | Field | Format / check |
 |---|---|
@@ -71,7 +71,7 @@ A missing or expired guarantee or proof of insurance does not prevent intake or 
 
 Both signature steps occur only after all required approvals. The subcontractor signs first, followed by the configured authorized company signatory. Each is a local **demonstration record only**, with actor and UTC timestamp; no binding electronic signature is created. Executed records have an execution date. Executed and Rejected are terminal: create a new intake for new work.
 
-### A safe local exercise
+### A safe local run
 
 The following commands operate on `practice_events.jsonl`, created by the fresh-demo command above. SC-006 is held for a missing guarantee. Supply it, then record the two demonstration signatures:
 

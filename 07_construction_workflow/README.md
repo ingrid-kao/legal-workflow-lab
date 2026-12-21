@@ -25,7 +25,7 @@ python3 workflow.py --db practice_events.jsonl verify
 python3 workflow.py --db practice_events.jsonl report --as-of 2026-11-11 --out-dir practice_exports
 ```
 
-On Windows, use `py` in place of `python3`. [Step-by-step exercises](START_HERE.md) demonstrate approvals, document holds and the two signature events. These are local demonstration records; an eSignature provider and authenticated identities are separate integration requirements.
+On Windows, use `py` in place of `python3`. [Step-by-step walkthroughs](START_HERE.md) demonstrate approvals, document holds and the two signature events. These are local demonstration records; an eSignature provider and authenticated identities are separate integration requirements.
 
 ## Verified baseline
 
@@ -58,7 +58,7 @@ Keep the review date at December 11, 2026. Correct the verified receipt in Scope
 
 [Test the standby and invoice clauses in the wet scrubber subcontract](https://ingridkao.com/lab/scrubber-commissioning/).
 
-[Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 exercise assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
+[Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 case assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
 
 ### Who could sign?
 

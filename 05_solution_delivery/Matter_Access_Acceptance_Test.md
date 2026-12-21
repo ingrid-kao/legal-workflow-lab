@@ -24,7 +24,7 @@ Place both matters in the approved test workspace. Put the same unique keyword, 
 | Search for Cedar Pilot, then search for MAT-102 by exact ID. | Legal Operations tester | The keyword search returns MAT-101 only. The exact-ID search reveals no title, snippet or preview for MAT-102. | Screenshots of both searches showing the query, results and result count. Record the test account, role and timestamp. |
 | Export the full keyword result set using the normal export action. Open the generated file. | Legal Operations tester | The export contains one matter, MAT-101, with the approved fields. It contains no row or data from MAT-102. | Keep the generated test file, the checked row count and the export job ID or audit entry if available. |
 
-## Extension / One exported row can still disclose a second matter
+## Related question / One exported row can still disclose a second matter
 
 The reviewer searches for Cedar Pilot. The screen lists one matter and the export has one row, both MAT-101. But the row has a third column, Related matter, that contains the title of MAT-102. The row count passed. The export failed.
 
@@ -36,7 +36,7 @@ The reviewer searches for Cedar Pilot. The screen lists one matter and the expor
 
 Retest with the same two fictional matters and the same account. MAT-101 must still appear, and MAT-102 must stay out of the results. Compare each header and value in a fresh export with the approved field list. A fix that also removes MAT-101 fails too. Record the approved fields, the account role, the test time, the row count, the difference and the retest result.
 
-## Extension / Read access is not write access
+## Related question / Read access is not write access
 
 The reviewer can find and export a document in MAT-101. Can the same reviewer save a new version? Use the same account for all three runs. IT records when each change to write access takes effect. Keep read and export rights in place for the assigned document throughout.
 
@@ -64,7 +64,7 @@ Hold v3. In the test workspace, verify that the release attempt is blocked and l
 
 受託廠商可擬稿，原核准只涵蓋 v2。應先確認測試環境能攔下未核准的 v3，保留操作紀錄。結案前逐一核對核准人、核准版次、實際寄出的版本、收件人及回執時間。
 
-In their [December 15, 2026 joint announcement](https://www.sec.gov/Archives/edgar/data/2122505/000110465926137173/tm2631684d1_ex99-1.htm), Atticor and Irenic Acquisition Corp. said the firms using Atticor’s support services retain independent professional judgment. This exercise is fictional and does not describe their systems.
+In their [December 15, 2026 joint announcement](https://www.sec.gov/Archives/edgar/data/2122505/000110465926137173/tm2631684d1_ex99-1.htm), Atticor and Irenic Acquisition Corp. said the firms using Atticor’s support services retain independent professional judgment. This case is fictional and does not describe their systems.
 
 ## Confirm with IT before adoption
 
@@ -92,4 +92,4 @@ Copy the template for each check. Keep the failed run when you add a retest.
 
 ## Beyond access
 
-A reviewer with access to MAT-101 wants to reuse one clause to evaluate a legal AI tool. Check the purpose, the signed order and the workspace settings in the [Cedar Pilot exercise](https://ingridkao.com/lab/access-and-terms/).
+A reviewer with access to MAT-101 wants to reuse one clause to evaluate a legal AI tool. Check the purpose, the signed order and the workspace settings in the [Cedar Pilot case](https://ingridkao.com/lab/access-and-terms/).
