@@ -27,7 +27,7 @@ Keep the review date at December 11, 2026. Correct the verified receipt in Scope
 
 [Test the standby and invoice clauses in the wet scrubber subcontract](https://ingridkao.com/lab/scrubber-commissioning/).
 
-[Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 exercise assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
+[Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 case assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
 
 Excel contains editable demonstration records and live formulas. It does not authenticate approvers or create electronic signatures.
 
