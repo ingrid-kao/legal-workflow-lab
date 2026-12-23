@@ -17,10 +17,10 @@ triage = (HERE/'homepage_triage.js').read_text()
 assert (ROOT/'02_legal_ops/automation/triage.js').read_text().strip() in triage
 
 outcomes=[]
-for n,label,title in [('01','Technology license','Resolved the ownership impasse.'),('02','Cloud services','Made the liability-cap issue visible.'),('05','Legal data permission','Obtained permission for the product’s data source.')]:
+for n in ['01','02','05']:
     c=by_id[n]
     contribution = c['featured_summary'].split(';')[0].split('. ')[0].rstrip('.') + '.'
-    outcomes.append(f'<article class="outcome-card"><p class="kicker">{esc(label)}</p><h3>{esc(title)}</h3><p>{esc(contribution)}</p><div class="outcome-result"><span aria-hidden="true"></span><strong>{esc(c["outcome"])}</strong></div></article>')
+    outcomes.append(f'<article class="outcome-card"><p class="kicker">{esc(c["context"])}</p><h3>{esc(c["title"])}</h3><p>{esc(contribution)}</p><div class="outcome-result"><span aria-hidden="true"></span><strong>{esc(c["outcome"])}</strong></div></article>')
 details=[]
 for c in cases:
     details.append(f'<details class="case-detail"><summary><span class="case-number">{esc(c["n"])}</span><span>{esc(c["title"])}</span><span class="plus" aria-hidden="true">+</span></summary><div class="case-body"><p class="kicker">{esc(c["context"])}</p>{"".join("<p>" + esc(part) + "</p>" for part in c["body"].split(chr(10) * 2))}<p class="case-outcome"><strong>{esc(c.get("result_label","Outcome"))}:</strong> {esc(c["outcome"])}</p></div></details>')
