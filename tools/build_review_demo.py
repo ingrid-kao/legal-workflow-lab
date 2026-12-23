@@ -6,6 +6,8 @@ import argparse
 import base64
 import re
 
+import reading_language
+
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT/'tools'
 LAB = ROOT/'01_ai_review'
@@ -13,15 +15,15 @@ REVIEWS = ('v1_development','v2_development','v2_heldout')
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 def noscript_sources(sources):
-    """The three scenarios each point at a section ('See Section 10'), which only the script can show. Without it, the
+    """The three scenarios each point at a section ('Section 10'), which only the script can show. Without it, the
     page shows the three fictional agreements here, with each cited section marked. The scenarios are read from the
     app's own table, so the pairing cannot drift."""
     app=(HERE/'review_demo_app.js').read_text()
     cited=re.findall(r"id:'(NDA-\d+)',run:'[^']+'.*?see:'(Section \d+)'",app)
     assert len(cited)==3,cited
     esc=lambda s:s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
-    parts=['<noscript><section class="nojs-sources" aria-labelledby="nojs-title"><h2 id="nojs-title">The three agreements</h2>'
-           '<p>The walkthrough needs JavaScript. Here are the fictional agreements the three scenarios cite, with each cited section marked.</p>']
+    parts=['<noscript><section lang="en" class="nojs-sources" aria-labelledby="nojs-title"><h2 id="nojs-title">Contract excerpts and source documents</h2>'
+           '<p>The interactive record requires JavaScript. The three source agreements and the relevant sections appear below.</p>']
     for n,(doc,section) in enumerate(cited,1):
         paras=[p.strip() for p in sources[doc].split('\n\n') if p.strip()]
         body=[]
@@ -33,7 +35,7 @@ def noscript_sources(sources):
             else:
                 body.append(f'<p class="source-meta">{esc(p)}</p>')
         assert sum('<mark>' in b for b in body)==1,(doc,section)
-        parts.append(f'<details{" open" if n==1 else ""}><summary>Scenario {n:02d}: {doc}, {section}</summary><div class="document-source">'+''.join(body)+'</div></details>')
+        parts.append(f'<details{" open" if n==1 else ""}><summary>{doc} / {section}</summary><div class="document-source">'+''.join(body)+'</div></details>')
     return ''.join(parts)+'</section></noscript>'
 
 def build(standalone=False):
@@ -51,7 +53,7 @@ def build(standalone=False):
     template=(HERE/'review_demo_template.html').read_text()
     template=template.replace('@@NOSCRIPT@@',noscript_sources(data['sources']),1)
     data_text=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    for key,value in [('@@DATA@@',data_text),('@@CORE@@',(HERE/'review_demo_core.cjs').read_text()),('@@VIEW@@',(HERE/'review_demo_view.cjs').read_text()),('@@APP@@',(HERE/'review_demo_app.js').read_text())]:
+    for key,value in [('@@DATA@@',data_text),('@@CORE@@',(HERE/'review_demo_core.cjs').read_text()),('@@VIEW@@',(HERE/'review_demo_view.cjs').read_text()),('@@APP@@',(HERE/'review_demo_app.js').read_text()),('@@PICKER@@',reading_language.PICKER),('@@LANGUAGE_CSS@@',reading_language.CSS),('@@LANGUAGE@@',reading_language.script('replay'))]:
         assert template.count(key)==1,key
         template=template.replace(key,value)
     (LAB/'replay.html').write_text(template)
@@ -61,9 +63,10 @@ def build(standalone=False):
         for font in ['Inter.woff2']:
             encoded=base64.b64encode((ROOT/'assets'/font).read_bytes()).decode('ascii')
             single=single.replace("../assets/"+font, "data:font/woff2;base64,"+encoded)
+        single=single.replace('<script src="../assets/tail300.js" defer></script>', '<script>'+(ROOT/'assets/tail300.js').read_text()+'</script>')
         single=single.replace('href="../index.html" aria-label="Ingrid Kao portfolio"', 'href="#title" aria-label="Demonstration home"')
         single=single.replace('<a class="back" href="../index.html">← Back to the lab</a>', '<a class="back" href="#demo-about">About this demo</a>')
-        single=single.replace('<a href="AI_Contract_Review_Method.pdf">Read the method brief ↗</a>', '<a href="#review-workspace" data-open-tab="method">Inspect the rules &amp; prompts ↓</a>')
+        single=single.replace('<a href="AI_Contract_Review_Method.pdf">Method brief (PDF in English)</a>', '<a href="#review-workspace" data-open-tab="method">Rules and prompts</a>')
         single=re.sub(r'<div class="lower-links">.*?</div>', '<section id="demo-about" class="evaluation-note"><h3>About this demonstration</h3><p>This self-contained file displays preserved model outputs against fictional source documents. Select a scenario, inspect exact quotes, and test the local evidence checks. No account, upload or live model is involved.</p><p>The companion portfolio package contains the full method brief, reference-label review record, controls design, source files and reproducible builders. This file grants no legal approval or authority to sign.</p></section>',single)
         if re.search(r'(?:href|src)="(?:\.\.?/|AI_Contract_Review|Controls_)',single):
             raise ValueError('A companion-file link remains in the standalone demonstration')
