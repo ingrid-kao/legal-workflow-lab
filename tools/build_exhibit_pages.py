@@ -41,7 +41,7 @@ def shell(page, title, description, body, script):
 MIGRATION_BODY = '''
 <span class="eyebrow">Legal operations / Data integrity</span>
 <h1>Contract migration <br>and exception review</h1>
-<p class="intro">At Lawsnote, I verified the migration of more than 10,000 contract records through field mapping and import checks. This example applies the same method to eight fictional contracts.</p>
+<p class="intro">At a legal AI startup, I verified the migration of more than 10,000 contract records through field mapping and import checks. This example applies the same method to eight fictional contracts.</p>
 <div class="tagline"><span class="tag">XML to JSON</span><span class="tag">Independent source comparison</span><span class="tag">Eight hypothetical contracts</span></div>
 <section aria-labelledby="batch-heading"><div class="section-heading"><h2 id="batch-heading">Reconciliation of record counts and field values</h2><p>Select a record on hold to locate the discrepancy. The corrected batch shows the results of the second check.</p></div>
 <div class="card"><div class="preview-head"><div><h3 id="batch-title">Initial import</h3><p id="batch-subtitle"></p></div><div class="switcher" role="group" aria-label="Saved import batch"><button data-batch="flawed" aria-pressed="true">Before correction</button><button data-batch="corrected" aria-pressed="false">After correction</button></div></div>

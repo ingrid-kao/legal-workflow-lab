@@ -2,7 +2,7 @@
 
 Ingrid Kao
 
-At Lawsnote, I validated a migration of more than 10,000 contract records. The checks included field mapping, post-import verification and manual review of a 500-record sample. This local sample applies that method to eight fictional records. It compares an XML source with an independently supplied JSON destination export.
+At a legal AI startup, I validated a migration of more than 10,000 contract records. The checks included field mapping, post-import verification and manual review of a 500-record sample. This local sample applies that method to eight fictional records. It compares an XML source with an independently supplied JSON destination export.
 
 ## The decision in one minute
 

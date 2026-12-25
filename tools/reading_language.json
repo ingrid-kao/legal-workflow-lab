@@ -266,7 +266,7 @@
 ["Legal operations / Data integrity", ["Legal operations / Data integrity", "法務營運／資料完整性"]],
 ["Contract migration", ["Contract migration", "契約資料移轉"]],
 ["and exception review", ["and exception review", "與異常紀錄的覆核"]],
-["At Lawsnote, I verified the migration of more than 10,000 contract records through field mapping and import checks. This example applies the same method to eight fictional contracts.", ["At Lawsnote, I verified the migration of more than 10,000 contract records through field mapping and import checks. This example applies the same method to eight fictional contracts.", "在 Lawsnote 任職期間，曾以欄位對照及匯入檢查驗證逾一萬筆契約資料的移轉結果。以下以八份虛構契約說明同一方法。"]],
+["At a legal AI startup, I verified the migration of more than 10,000 contract records through field mapping and import checks. This example applies the same method to eight fictional contracts.", ["At a legal AI startup, I verified the migration of more than 10,000 contract records through field mapping and import checks. This example applies the same method to eight fictional contracts.", "在法律 AI 新創公司任職期間，曾以欄位對照及匯入檢查驗證逾一萬筆契約資料的移轉結果。以下以八份虛構契約說明同一方法。"]],
 ["XML to JSON", ["XML to JSON", "XML 轉換為 JSON"]],
 ["Independent source comparison", ["Independent source comparison", "比對原始資料"]],
 ["Eight hypothetical contracts", ["Eight hypothetical contracts", "八份契約設例"]],

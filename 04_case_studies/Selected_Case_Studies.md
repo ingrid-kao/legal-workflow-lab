@@ -70,13 +70,13 @@ For a corporate division in Taiwan, I wrote a 17-step plan, sequenced resolution
 
 *Government data / Legal technology*
 
-At Lawsnote, I worked on obtaining permission to use Taiwan's Ministry of Justice legal database as a source for an AI product. I treated access to the database and permission to use the data in a product as separate questions. The proposed scope reflected the intended use and the implementation boundaries discussed with engineers.
+At a legal AI startup, I worked on obtaining permission to use Taiwan's Ministry of Justice legal database as a source for an AI product. I treated access to the database and permission to use the data in a product as separate questions. The proposed scope reflected the intended use and the implementation boundaries discussed with engineers.
 
 **Outcome**　The Ministry of Justice approved use of its legal database as a data source for the AI product.
 
 *政府資料／法律科技*
 
-在 Lawsnote 任職期間，參與向台灣法務部申請授權，擬以法規資料庫作為 AI 產品的資料來源。申請時分別釐清存取資料庫及在產品中利用資料所需的權限，再依產品預定用途與工程團隊討論實作範圍，據以界定申請內容。
+在法律 AI 新創公司任職期間，參與向台灣法務部申請授權，擬以法規資料庫作為 AI 產品的資料來源。申請時分別釐清存取資料庫及在產品中利用資料所需的權限，再依產品預定用途與工程團隊討論實作範圍，據以界定申請內容。
 
 **處理結果**　法務部同意將該資料庫作為該項 AI 產品的資料來源。
 

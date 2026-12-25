@@ -8,7 +8,7 @@ Ingrid Kao
 
 Taiwan-qualified attorney | UC Berkeley Master of Laws (2026)
 
-My work spans law-firm practice, sole in-house counsel work and a legal-tech company. I turn legal requirements into usable clauses, clear review decisions and records that someone else can follow.
+My work spans law-firm practice, sole in-house counsel work and a legal AI startup. I turn legal requirements into usable clauses, clear review decisions and records that someone else can follow.
 
 | Skill | Evidence to inspect | Page |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ The same rule runs in the command-line example (Node.js) and on the portfolio’
 
 **Inspectable sample:** 24 fictional contracts, 48 allocated obligations and 12 compliance-calendar tasks. The tracker shows risk, value, owners, acceptance evidence and payment status together.
 
-**Platform experience:** As in-house counsel, I evaluated Ironclad, working on launch forms, templates and conditional approvals. At Lawsnote, I tracked a client’s contract expiry dates in DocuSign CLM. The included code demonstrates the underlying decisions locally.
+**Platform experience:** As in-house counsel, I evaluated Ironclad, working on launch forms, templates and conditional approvals. At a legal AI startup, I tracked a client’s contract expiry dates in DocuSign CLM. The included code demonstrates the underlying decisions locally.
 
 - [Open the Excel tracker](./02_legal_ops/Contract_Operations_Tracker.xlsx)
 - [Workflow guide and responsibility gates](./02_legal_ops/Legal_Operations_Workflow.pdf)
@@ -96,7 +96,7 @@ The same rule runs in the command-line example (Node.js) and on the portfolio’
 
 Skills: XML and JSON mapping, migration validation, exception analysis, SQL and reconciliation.
 
-At Lawsnote, I validated a migration of more than 10,000 contract records through field mapping and import checks. This demonstration applies the same method to a small fictional dataset.
+At a legal AI startup, I validated a migration of more than 10,000 contract records through field mapping and import checks. This demonstration applies the same method to a small fictional dataset.
 
 | XML source | JSON destination | Check |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ Six SQLite queries in the operations sample identify near-term renewals, value t
 
 Skills: requirements translation, prompt design, structured outputs, evaluation and pilot judgment.
 
-At Lawsnote, I turned an enterprise client’s NDA standards into rules that engineers built into an AI contract-review product. I reviewed about 1,000 NDAs and checked outputs against the source contracts for false positives, inconsistent results and edge cases. The portfolio lab separates the policy, prompt, document, finding and reviewer decision.
+At a legal AI startup, I turned an enterprise client’s NDA standards into rules that engineers built into an AI contract-review product. I reviewed about 1,000 NDAs and checked outputs against the source contracts for false positives, inconsistent results and edge cases. The portfolio lab separates the policy, prompt, document, finding and reviewer decision.
 
 > **A checkable finding**
 >
@@ -176,7 +176,7 @@ I wrote the 17-step execution plan for a Taiwan company’s corporate division a
 
 Before an article is used, a local check confirms its exact source quotes, that the approval covers the current text, independent review, dates and permitted roles. In the fixed test, one article is eligible, one draft is blocked and one article past its review date is blocked. All three fictional escalations keep a named reviewer and grant no authority; **29 tests pass**. Article approvals are simulated workflow records.
 
-**Adoption:** At Lawsnote, I trained about 100 users, turned feedback into product issues and won back more than 20 subscribers with a ten-user group plan I proposed. The training sample measures progress by whether a learner checks a finding against its source and names the escalation owner.
+**Adoption:** At a legal AI startup, I trained about 100 users, turned feedback into product issues and won back more than 20 subscribers with a ten-user group plan I proposed. The training sample measures progress by whether a learner checks a finding against its source and names the escalation owner.
 
 - [Escalation records, maintained articles and executed checks](./06_knowledge_operations/index.html)
 - [Training and customer-success sample](./03_training/Training_and_Customer_Success.pdf)
