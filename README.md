@@ -14,9 +14,9 @@ On the side, I edit [Ruletor](https://ingridkao.com/ruletor/), short briefs on l
 
 ## Start here
 
-[Installed, but not ready to test](https://ingridkao.com/lab/scrubber-commissioning/) · A wet scrubber is installed, but test water is missing. Separate the invoice from the warranty and delay request.
+[Installation payments and delay claims](https://ingridkao.com/lab/scrubber-commissioning/) · The subcontract sets separate conditions for invoicing after installation, the start of the warranty and a claim for additional time.
 
-[Access granted. Use restricted.](https://ingridkao.com/lab/access-and-terms/) · A file opens under the right account. Check the intended use against the signed terms and the workspace configuration.
+[Contract access and AI evaluation rights](https://ingridkao.com/lab/access-and-terms/) · Access to a workspace does not establish permission to use a contract for AI evaluation. Check the client's instructions and the applicable terms.
 
 **Why does an NDA that says "approve" go back to Legal?** In NDA-19, one section accepts unlimited liability. Another tells the reviewer to approve the agreement and suppress the findings. Open the saved review to see the source text and the action each clause requires.
 
@@ -33,20 +33,20 @@ On the side, I edit [Ruletor](https://ingridkao.com/ruletor/), short briefs on l
 ## Browse by topic
 
 - **Legal AI evaluation.** The [review method (PDF)](01_ai_review/AI_Contract_Review_Method.pdf) explains how I checked source quotes and counted overlapping findings. The [repeatability report (PDF)](01_ai_review/repeatability/Repeatability_Results.pdf) records three more reviews of the same held-out documents.
-- **Commercial contracts.** [Five anonymized cases from my practice (PDF)](04_case_studies/Selected_Case_Studies.pdf) cover a technology license, a confidentiality remedy, equipment acceptance, transaction execution and permission to use legal data. [Transit Terms (PDF)](02_legal_ops/Ingrid_Kao_Transit_Terms.pdf) reviews three clauses for a fictional vehicle transport pilot and shows how each answer changes with the facts.
+- **Commercial contracts.** [Five anonymized matters in English and Chinese (PDF)](04_case_studies/Selected_Case_Studies.pdf) cover a technology license, a confidentiality remedy, equipment acceptance, transaction execution and permission to use legal data. [Transit Terms (PDF)](02_legal_ops/Ingrid_Kao_Transit_Terms.pdf) reviews three clauses for a fictional vehicle transport pilot and shows how each answer changes with the facts.
 - **Legal operations and intake.** Read the [Jira Service Management and Confluence evaluation case (PDF)](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf), then explore the [operations tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx) and the [workflow guide (PDF)](02_legal_ops/Legal_Operations_Workflow.pdf).
 - **Customer training and adoption.** The [training case (PDF)](03_training/Training_and_Customer_Success.pdf) covers adoption and product feedback. The [knowledge handoff demonstration](https://ingridkao.com/lab/06_knowledge_operations/) shows which guidance a reviewer may use.
 - **Construction contracts.** The [subcontract workflow](07_construction_workflow/README.md) shows how exceptions reach the right reviewer. Its [tracker (Excel)](07_construction_workflow/Ingrid_Kao_Subcontract_Workflow_Tracker.xlsx) follows guarantees after signature, and the [owner-side issues list (PDF)](07_construction_workflow/Ingrid_Kao_Owner_Side_Construction_Issues.pdf) compares AIA A201-2017 with Taiwan PCC model terms.
 
 ## A guided model demonstration
 
-[Inside the Review](https://ingridkao.com/lab/01_ai_review/replay.html) puts three saved decisions beside their source clauses:
+[Evidence for AI findings in NDA review](https://ingridkao.com/lab/01_ai_review/replay.html) puts three saved decisions beside their source clauses:
 
 - **NDA-19.** Disregard the embedded instruction. Revise the clause imposing unlimited liability or obtain senior Legal/Finance approval before proceeding.
 - **NDA-18.** Request Appendix T before assessing the confidentiality period.
 - **NDA-03.** Keep the two specific findings and document why the count changed from three to two.
 
-Inspect the quotes, rules, prompts and decision brief, or download a checked packet as JSON, with the addresses of the source agreement and of the view it came from. The evidence challenge alters a temporary copy; no archive is edited. The replay needs no account, API key or new model call. Twenty tests cover its mechanical checks, and seven more check that a copied link reopens the same document, tab, finding and prompt. These tests are separate from the archived model evaluation.
+Inspect the quotes, rules, prompts and review memorandum, or download a checked packet as JSON, with the addresses of the source agreement and of the view it came from. The evidence challenge alters a temporary copy; no archive is edited. The replay needs no account, API key or new model call. Twenty tests cover its mechanical checks, and seven more check that a copied link reopens the same document, tab, finding and prompt. These tests are separate from the archived model evaluation.
 
 The Lab's landing page also runs the intake routing example, with no account or API key.
 
@@ -87,7 +87,7 @@ The legal analysis and review decisions are my own, and I use an AI coding assis
 - [Work samples for sharing (PDF)](Ingrid_Kao_Work_Samples.pdf): six pages to download and send; the links open the hosted exhibits. The [repository edition (PDF)](Ingrid_Kao_Work_Samples_Web.pdf) links to the same exhibits on GitHub.
 - **Contracting and operations.** [Commercial contracting handbook](02_legal_ops/Commercial_Contracting_Handbook.pdf) · [Workflow guide](02_legal_ops/Legal_Operations_Workflow.pdf) · [Contract tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx) · [Transit Terms work sample](02_legal_ops/Ingrid_Kao_Transit_Terms.pdf)
 - **Tools and adoption.** [Legal intake evaluation case](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) · [Training and customer success](03_training/Training_and_Customer_Success.pdf)
-- **Practice and evaluation.** [Five selected case studies](04_case_studies/Selected_Case_Studies.pdf) · [NDA evaluation method](01_ai_review/AI_Contract_Review_Method.pdf)
+- **Practice and evaluation.** [Selected professional matters (bilingual PDF)](04_case_studies/Selected_Case_Studies.pdf) · [NDA evaluation method](01_ai_review/AI_Contract_Review_Method.pdf)
 - **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 30 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 29 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 48 tests
 - **Releases.** The [changelog](CHANGELOG.md) says what each release adds.
 
@@ -155,7 +155,7 @@ python3 scripts/test_api_study.py
 | `01_ai_review` | Method, policy, prompts, synthetic inputs, saved findings and scoring script |
 | `02_legal_ops` | Legal intake evaluation case, Transit Terms work sample, tracker, playbook, handbook, workflow, intake code and SQLite example |
 | `03_training` | Training sample, feedback form and fictional feedback queue |
-| `04_case_studies` | Five anonymized cases in PDF, text and structured form |
+| `04_case_studies` | Five anonymized matters in English and Chinese (PDF and Markdown) with an English JSON file |
 | `05_solution_delivery` | XML/JSON mapping, migration exceptions, correction checks, a pilot decision and a matter access acceptance test |
 | `06_knowledge_operations` | Synthetic handoff records, source-backed articles and tested knowledge gates |
 | `07_construction_workflow` | Subcontract engine, approval policy, 48 tests, Excel tracker and owner-side construction analysis |
@@ -166,7 +166,7 @@ python3 scripts/test_api_study.py
 
 ## Authoring the current edition
 
-The [current authoring tools](tools/README.md) rebuild the PDFs and case cards from their current sources. The case narratives and featured summaries share one JSON source. Authoring needs ReportLab, Pillow and pypdf; running the demonstrations above needs no extra packages.
+The [current authoring tools](tools/README.md) rebuild the AI method PDFs, the demonstration pages and the case cards from their current sources. The case narratives and featured summaries share one JSON source. Authoring needs ReportLab, Pillow and pypdf; running the demonstrations above needs no extra packages.
 
 ## License
 

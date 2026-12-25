@@ -1,47 +1,47 @@
 [
   {
     "n": "01",
-    "title": "Who owns the next improvement?",
+    "title": "Ownership and use of future improvements",
     "context": "Patent and technology license",
-    "body": "My client was the licensee in a cross-border deal for an exclusive patent and technology license covering a battery management system. The licensor wanted to own all future improvements. My client planned to do its own R&D and wanted to keep the rights to its work.\n\nI separated ownership of the improvements from the rights each side needed to use them. We also agreed that my client could sublicense the technology to its affiliates and manufacturing partners. Under the agreement, the second installment was due only after written confirmation that the technology transfer was complete.",
+    "body": "My client sought an exclusive cross-border license to patents and technology for a battery management system. The licensor sought ownership of all future improvements. My client wanted to retain rights to its own research results.\n\nI separated ownership of the improvements from each party's right to use them. The agreement allowed my client to sublicense the technology to affiliates and manufacturing partners. The second installment became due only upon written confirmation that the technology transfer was complete.",
     "result_label": "Outcome",
-    "outcome": "Both parties signed.",
+    "outcome": "Both parties signed the agreement.",
     "featured_summary": "I separated ownership of improvements from use rights to resolve a licensing impasse; both parties signed."
   },
   {
     "n": "02",
-    "title": "Cloud services: make the confidentiality remedy work",
-    "context": "Liability cap / Remedy structure",
-    "body": "I identified a general liability cap that could undermine a separately stated confidentiality remedy. My redline proposed expressly excluding that remedy from the cap and broadening its trigger from disclosure of confidential information to breach of the confidentiality obligations. I reviewed how the liability cap interacted with the remedy and incident provisions. The signed terms also included repair commitments and service credits.",
+    "title": "Liability limits and remedies for breach of confidentiality",
+    "context": "Cloud services agreement",
+    "body": "The general liability cap could limit a separate confidentiality remedy. My redline proposed excluding that remedy from the cap and extending it from disclosure of confidential information to any breach of the confidentiality obligations. I also reviewed the incident response provisions. The signed agreement included repair commitments and service credits.",
     "result_label": "Outcome",
     "outcome": "The signed agreement raised the liability cap.",
     "featured_summary": "I proposed a confidentiality-remedy carveout and broader breach trigger after identifying an interaction with the general liability cap. The signed agreement raised the cap."
   },
   {
     "n": "03",
-    "title": "Equipment procurement: connect acceptance, payment and remedies",
-    "context": "Delivery / Acceptance / Payment",
-    "body": "I built a contract-by-contract record of planned and actual delivery, acceptance evidence, and deposit, delivery and acceptance payments. The technical acceptance requirements included a 95% operating rate. When delivery or performance fell short, I connected the record to the relevant contractual cure and termination provisions and drafted default and termination notices. The handoff kept the clause, date, evidence and next action together.",
+    "title": "Equipment acceptance and contractual remedies",
+    "context": "Equipment procurement",
+    "body": "For each contract, I tracked scheduled and actual delivery, acceptance evidence, deposits and amounts due at delivery and acceptance. The technical criteria included a 95% operating rate. When delivery or performance fell short, I linked the record to the applicable cure and termination provisions. Each entry identified the clause, date, evidence and next action.",
     "result_label": "Outcome",
     "outcome": "Prepared the procurement tracker and drafted the default and termination notices.",
     "featured_summary": "I connected a 95% operating-rate acceptance requirement with delivery, payment and remedy records, then drafted default and termination notices."
   },
   {
     "n": "04",
-    "title": "Transaction execution: turn legal requirements into a closing sequence",
+    "title": "Closing requirements for a corporate division and a share acquisition",
     "context": "Corporate division / Cross-border acquisition",
-    "body": "I wrote a 17-step execution plan for a corporate division in Taiwan, sequencing resolutions, filings and registrations and checking the transaction figures. I later wrote a 12-stage plan for a cross-border share acquisition, covering overseas counsel, diligence, payment arrangements, share transfers and handover. Each plan made the dependencies and responsible person visible so the team could work from one coordinated document.",
+    "body": "For a corporate division in Taiwan, I wrote a 17-step plan, sequenced resolutions, filings and registrations, and checked the transaction figures. My later 12-stage plan for a cross-border share acquisition covered overseas counsel, due diligence, payment arrangements, share transfers and handover. Both plans identified the prerequisites and responsible person for each step.",
     "result_label": "Outcome",
     "outcome": "Both transactions closed.",
     "featured_summary": "I prepared 17-step division and 12-stage cross-border acquisition plans with dependencies, owners and checked transaction figures. Both transactions closed."
   },
   {
     "n": "05",
-    "title": "Legal data: obtain permission for the intended product use",
-    "context": "Government data source / Legal product",
-    "body": "At Lawsnote, I worked on obtaining government permission to use Taiwan's Ministry of Justice legal database as a data source for an AI product. I treated access to the database and permission to use its data in a product as separate questions, and connected the permission workstream with the product's intended use and the boundaries discussed with engineers.",
+    "title": "Permission to use government legal data in an AI product",
+    "context": "Government data / Legal technology",
+    "body": "At a legal AI startup, I worked on obtaining permission to use Taiwan's Ministry of Justice legal database as a source for an AI product. I treated access to the database and permission to use the data in a product as separate questions. The proposed scope reflected the intended use and the implementation boundaries discussed with engineers.",
     "result_label": "Outcome",
-    "outcome": "Permission was obtained to use the Ministry of Justice legal database as a data source for the AI product.",
-    "featured_summary": "At Lawsnote, I worked on the Ministry of Justice data-use permission for an AI product. The permission was obtained."
+    "outcome": "The Ministry of Justice approved use of its legal database as a data source for the AI product.",
+    "featured_summary": "At a legal AI startup, I worked on the Ministry of Justice data-use permission for an AI product. The Ministry approved that use."
   }
 ]

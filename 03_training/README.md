@@ -2,7 +2,7 @@
 
 Ingrid Kao | November 10, 2026
 
-Start with **Training_and_Customer_Success.pdf**. Page 1 is my Lawsnote experience; pages 2-4 are sample materials for the fictional product Clause Harbor.
+Start with **Training_and_Customer_Success.pdf**. Page 1 is my experience at a legal AI startup; pages 2-4 are sample materials for the fictional product Clause Harbor.
 
 The supporting files make the sample session easy to follow:
 
