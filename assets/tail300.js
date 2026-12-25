@@ -69,33 +69,38 @@
   const ends = next => !next || (next.nodeType === 1 && !next.matches('.nw221,.nw282,.nw219,.pw-keep')) || (next.nodeType === 3 && next.data[0] === '\n');
   const drop = added => added.forEach(x => x.remove());
 
-  const keep = node => {
-    let el = node.parentElement, data = node.data;
+  // Two rounds, so that the page is laid out twice and not once per text: look at every text, then change them all; last, measure the titles.
+  const look = node => {
+    const el = node.parentElement; let data = node.data;
     if (!el || kept.has(node) || el.closest(skip) || !el.getClientRects().length) return;
-    if (el.matches('.path-links a,.tool-links a') && data.trim().length > 5) {   // the text of a flex link gets a box of its own
-      const box = document.createElement('span'); box.style.setProperty('all', 'unset', 'important'); node.before(box); box.append(node); el = box;
-    }
-    if (boxed.test(getComputedStyle(el).display)) return;
-    const head = el.closest('h1,h2,h3,h4,summary'), next = node.nextSibling;
+    const own = el.matches('.path-links a,.tool-links a') && data.trim().length > 5;   // the text of a flex link gets a box of its own
+    if (!own && boxed.test(getComputedStyle(el).display)) return;
+    const head = el.closest('h1,h2,h3,h4,summary'), next = own ? null : node.nextSibling, count = own ? 1 : el.childNodes.length;
     // a title whose last words the page keeps together itself: take them back, then break the whole title by phrase
-    if (head && el.childNodes.length === 2 && next && next.nodeType === 1 && next.matches('.nw221,.nw219,.nw282')) { data += next.textContent; next.remove(); }
-    if (!ends(node.nextSibling)) return;
-    const size = data.trim().length;
-    let left = '', added;
-    if (head && size > 5 && !head.querySelector('.nw282,.cb-title-group,.cb-phrase')) {
-      const space = room(el), list = phrases(data), wide = x => x.nodeType === 1 && x.getBoundingClientRect().width > space;
-      node.data = ''; added = list.flatMap(w => nodes(w, true)); node.after(...added);
-      const long = new Set(added.filter(wide).map(x => x.textContent));
-      if (long.size) { drop(added); added = list.flatMap(w => nodes(w, !long.has(w.trim()))); node.after(...added); }
-    } else if (el.closest('th') && size <= 6) added = nodes(data, true);
+    const back = head && count === 2 && next && next.nodeType === 1 && next.matches('.nw221,.nw219,.nw282') ? next : null;
+    if (back) data += back.textContent; else if (!ends(next)) return;
+    const size = data.trim().length, job = { node, data, own, back, left: '' };
+    if (head && size > 5 && ![...head.querySelectorAll('.nw282,.cb-title-group,.cb-phrase')].some(x => !back?.contains(x))) { job.list = phrases(data); job.space = room(el); job.added = job.list.flatMap(w => nodes(w, true)); }
+    else if (el.closest('th') && size <= 6) job.added = nodes(data, true);
     else {
       const i = cut(data);
-      if (i < 0 || (!data.slice(0, i).trim() && el.childNodes.length === 1)) return;
-      left = data.slice(0, i); added = [hold(data.slice(i))];
+      if (i < 0 || (!data.slice(0, i).trim() && count - (back ? 1 : 0) === 1)) return own ? { node, own } : undefined;
+      job.left = data.slice(0, i); job.added = [hold(data.slice(i))];
     }
-    kept.set(node, [data, left, added]);
-    node.data = left;
-    node.after(...added);
+    return job;
+  };
+  const keep = list => {
+    const jobs = list.map(look).filter(Boolean), titles = jobs.filter(j => j.list);
+    for (const { node, data, own, back, left, added } of jobs) {
+      if (own) { const box = document.createElement('span'); box.style.setProperty('all', 'unset', 'important'); node.before(box); box.append(node); }
+      if (!added) continue;
+      back?.remove(); node.data = left; node.after(...added); kept.set(node, [data, left, added]);
+    }
+    const long = titles.map(j => new Set(j.added.filter(x => x.nodeType === 1 && x.getBoundingClientRect().width > j.space).map(x => x.textContent)));
+    titles.forEach((j, k) => {
+      if (!long[k].size) return;
+      drop(j.added); const added = j.list.flatMap(w => nodes(w, !long[k].has(w.trim()))); j.node.after(...added); kept.set(j.node, [j.data, '', added]);
+    });
   };
   const restore = () => {
     for (const [node, [data, left, added]] of kept) { drop(added); if (node.isConnected && node.data === left) node.data = data; }
@@ -114,7 +119,7 @@
         if (node.parentElement?.closest('.copyarea')) { const at = node.data.indexOf('\n', 1); if (at > 0) node.splitText(at); }
         list.push(node);
       }
-      list.forEach(keep);
+      keep(list);
       // column heads that a page helper split already, and cells with a sentence, which need room on phones
       for (const x of root.querySelectorAll('th .pw-keep')) if (x.parentElement.textContent.trim().length <= 6) x.parentElement.style.setProperty('white-space', 'nowrap', 'important');
       for (const x of root.querySelectorAll('.table-wrap td')) x.classList.toggle('tail300-long', han.test(x.textContent) && x.textContent.trim().length > 14);
