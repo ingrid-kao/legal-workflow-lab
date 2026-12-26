@@ -12,6 +12,8 @@ The supporting files make the sample session easy to follow:
 - **queue_dates.py**: calculates those next update dates from the table below.
 - **Training_and_Customer_Success.md**: editable text of the four-page document.
 
+Save **queue_dates.py**, **README.md** and **sample_feedback_queue.csv** in the same folder. Back up the CSV and run `python3 queue_dates.py --check` to review the dates. Once the intervals are confirmed, run `python3 queue_dates.py` to update the CSV. The date check does not determine whether a case may be closed.
+
 ## Update cadence
 
 These intervals are for the demonstration only; a real team would set its own. This table is the only place they are written: **queue_dates.py** reads it and fills **next_update_due** in the CSV.
