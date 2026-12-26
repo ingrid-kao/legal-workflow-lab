@@ -16,7 +16,7 @@ function triage(r) {
   if (typeof r.value_usd === 'number' && Number.isFinite(r.value_usd) && r.value_usd >= 250000) red.push('value >= USD 250,000');
   let route, owners, reasons;
   // Known critical risk always stays visible, even when another input is missing.
-  if (red.length) { route='RED'; owners=['Senior Legal','Finance','Business owner']; if (YES(r.personal_data)) owners.push('Privacy/Security'); if (YES(r.shared_model_training)) { owners.push('Product'); if (!owners.includes('Privacy/Security')) owners.push('Privacy/Security'); } if (YES(r.controlled_technology) || YES(r.sanctions_export_alert)) owners.push('Trade compliance specialist'); reasons=red; }
+  if (red.length) { route='RED'; owners=['Senior Legal','Finance','Business owner']; if (YES(r.personal_data)) owners.push('Privacy/Security'); if (YES(r.shared_model_training)) { owners.push('Product'); if (!owners.includes('Privacy/Security')) owners.push('Privacy/Security'); } if (YES(r.controlled_technology) || YES(r.sanctions_export_alert)) owners.push('Trade compliance specialist'); if (YES(r.residuals)) owners.push('IP'); reasons=red; }
   else if (missing.length) { route='NEEDS INPUT'; owners=['Requester','Legal intake']; reasons=missing; }
   else if (r.value_usd >= 100000 || r.type !== 'NDA' || !YES(r.template_unchanged) || !YES(r.routine_purpose) || !YES(r.legal_reference_policy_validated)) {
     route='YELLOW'; owners=['Legal','Finance']; reasons=['Legal review required: value, document type or approved-paper gate'];
@@ -35,6 +35,7 @@ function explain(request,result){
   if(request.personal_data)out.push('Privacy/Security review required because personal data is involved.');
   if(request.controlled_technology)out.push('Trade compliance review required because controlled technology is involved.');
   if(request.shared_model_training)out.push('Product and Privacy/Security review required because shared-model training is allowed.');
+  if(request.residuals)out.push('Legal and IP review required because a residuals right remains.');
   if(known&&value>=250000)out.push('Senior Legal review required because the value is USD 250,000 or more.');
  } else if(result.route==='NEEDS INPUT'){
   if(!known)out.push('The request needs a valid contract value before it can be routed.');
@@ -46,10 +47,43 @@ function explain(request,result){
  } else out.push('A routine, unchanged NDA under USD 100,000 can use the delegated self-service route.');
  return out.length?out:result.reasons.map(reason=>reason.replaceAll('_',' '));
 }
-function renderRoute(){const raw=document.getElementById('value').value;const request={request_id:'REQ-WEB-01',business_owner:'Maya Chen',type:document.getElementById('type').value,value_usd:raw.trim()===''?null:Number(raw),entity_verified:!document.getElementById('identity').checked,signature_authority:true,template_unchanged:!document.getElementById('changed').checked,routine_purpose:true,legal_reference_policy_validated:true};for(const field of RED_FIELDS)request[field]=false;request.personal_data=document.getElementById('personal').checked;request.controlled_technology=document.getElementById('technology').checked;request.shared_model_training=document.getElementById('sharedmodel').checked;const result=triage(request);const badge=document.getElementById('route');badge.textContent=result.route;badge.className='route '+(result.route==='RED'?'red':result.route==='YELLOW'?'yellow':result.route==='NEEDS INPUT'?'unknown':'');document.getElementById('owners').textContent=result.owners.join(' · ');document.getElementById('reasons').replaceChildren(...explain(request,result).map(reason=>{const li=document.createElement('li');li.textContent=reason;return li}));document.getElementById('missing').textContent=result.missing_inputs.length?'Missing: '+result.missing_inputs.join(', ').replaceAll('_',' '):'';document.getElementById('instruction').textContent=result.instruction;return result;}
+function renderRoute(){const raw=document.getElementById('value').value;const request={request_id:'REQ-WEB-01',business_owner:'Maya Chen',type:document.getElementById('type').value,value_usd:raw.trim()===''?null:Number(raw),entity_verified:!document.getElementById('identity').checked,signature_authority:true,template_unchanged:!document.getElementById('changed').checked,routine_purpose:true,legal_reference_policy_validated:true};for(const field of RED_FIELDS)request[field]=false;request.personal_data=document.getElementById('personal').checked;request.controlled_technology=document.getElementById('technology').checked;request.shared_model_training=document.getElementById('sharedmodel').checked;request.residuals=document.getElementById('residuals').checked;const result=triage(request);const badge=document.getElementById('route');badge.textContent=result.route;badge.className='route '+(result.route==='RED'?'red':result.route==='YELLOW'?'yellow':result.route==='NEEDS INPUT'?'unknown':'');document.getElementById('owners').textContent=result.owners.join(' · ');document.getElementById('reasons').replaceChildren(...explain(request,result).map(reason=>{const li=document.createElement('li');li.textContent=reason;return li}));document.getElementById('missing').textContent=result.missing_inputs.length?'Missing: '+result.missing_inputs.join(', ').replaceAll('_',' '):'';document.getElementById('instruction').textContent=result.instruction;return result;}
 /* Every change re-routes at once, so a changed fact never sits beside an old result. */
 let typing;
 form.addEventListener('submit',event=>{event.preventDefault();renderRoute()});
 form.addEventListener('change',renderRoute);
 form.addEventListener('input',event=>{if(event.target.type==='checkbox'||event.target.tagName==='SELECT')return;clearTimeout(typing);typing=setTimeout(renderRoute,200)});
+/* v289 (Handoff 21 V007): a link opens only the sample request, so the result travels as a copied summary.
+   It repeats every input and the route as shown on screen. Nothing is stored or sent. */
+const shareMsg=document.getElementById('route-msg'),shareBox=document.getElementById('route-manual');
+function clearShare(){shareMsg.textContent='';shareBox.hidden=true;shareBox.value=''}
+function routeSummary(zh){
+ const text=el=>el?el.textContent.replace(/\s+/g,' ').trim():'',pair=(a,b)=>text(a).replace(/[？?]$/,'')+(zh?'：':': ')+b;
+ const type=document.getElementById('type'),raw=document.getElementById('value').value.trim(),n=Number(raw);
+ const value=raw===''?(zh?'未填':'blank'):Number.isFinite(n)&&n>=0?n.toLocaleString('en-US'):raw;
+ const heads=document.querySelectorAll('#routing .routing-result h3');
+ const lines=[text(document.getElementById('routing-title'))+(zh?'（虛構案例）':' (fictional example)'),
+  zh?'本例預設已確認簽署權限，用途屬於例行業務。':'Assumed in this example: signature authority is confirmed and the purpose is routine.',
+  pair(document.querySelector('label[for="type"]'),text(type.options[type.selectedIndex])),
+  pair(document.querySelector('label[for="value"]'),value)];
+ for(const box of form.querySelectorAll('.checks input[type=checkbox]'))lines.push(pair(box.parentElement,box.checked?(zh?'是':'Yes'):(zh?'否':'No')));
+ lines.push(pair(document.querySelector('#routing .routing-result-top .micro-label'),text(document.getElementById('route'))));
+ lines.push(pair(heads[0],text(document.getElementById('owners'))));
+ lines.push(text(heads[1]).replace(/[？?]$/,'')+(zh?'：':':'));
+ document.querySelectorAll('#reasons li').forEach((li,i)=>lines.push((i+1)+'. '+text(li)));
+ for(const id of ['missing','instruction'])if(text(document.getElementById(id)))lines.push(text(document.getElementById(id)));
+ lines.push(text(document.querySelector('#routing .routing-result .gate')));
+ return lines.join('\n');
+}
+document.getElementById('route-copy').addEventListener('click',async()=>{
+ renderRoute();clearShare();
+ const zh=document.getElementById('main').lang==='zh-Hant',summary=routeSummary(zh);
+ try{await navigator.clipboard.writeText(summary);shareMsg.textContent=zh?'已複製送審摘要。':'Summary copied.'}
+ catch(e){
+  shareBox.value=summary;shareBox.hidden=false;shareBox.setAttribute('aria-label',zh?'送審摘要':'Routing summary');
+  shareBox.focus();shareBox.select();
+  shareMsg.textContent=zh?'瀏覽器擋住了複製。摘要已選取，請手動複製。':'Copying is blocked. The summary is selected, so copy it manually.';
+ }
+});
+form.addEventListener('input',clearShare);form.addEventListener('change',clearShare);window.addEventListener('ik:worklanguage',clearShare);
 renderRoute();

@@ -56,7 +56,7 @@ In a practice copy, change J12 to No. Removing a required guarantee changes the 
 
 Keep the review date at December 11, 2026. Correct the verified receipt in Scope J11 from December 8 to 9. N-04 moves to December 11 and reads Due today. The customer deadline remains December 12, leaving one day. Review H8 flags the late receipt. Confirm what the crew did before it received the stop order. Record the correction and retain both versions. [Date checks](notice_checks_v240.md).
 
-[Test the standby and invoice clauses in the wet scrubber subcontract](https://ingridkao.com/lab/scrubber-commissioning/).
+[Review standby costs and invoicing under the scrubber subcontract](https://ingridkao.com/lab/scrubber-commissioning/).
 
 [Subcontract reapproval matrix (Excel)](Subcontract_Reapproval_Matrix.xlsx). The separate SC-004 case assumes written decisions to carry approvals forward are allowed on price-only revisions. Enter Approve in E22. Try LEG-02 in G22, then replace it with FIN-02. Only the latter permits final human review. If scope or risk changes, obtain fresh approvals. The local engine still opens a separate request for each draft.
 
@@ -66,9 +66,9 @@ I keep the signed copy even when I still need to check who could sign. On an exe
 
 [SC-008 checks (CSV)](validation/SC-008-signature-checks.csv). In a copy of the fictional SC-008 record, compare the expected and observed results for AL14, AM14 and Weekly Report H10. The 13 checks were recalculated from the exported workbook with a spreadsheet formula engine. Desktop Excel was not tested. Each row uses the same request. Clear the cell where indicated.
 
-Weekly Report H10 counts missing or expired insurance records. An upcoming expiry prompts follow-up without increasing H10. After the contract end date, review any continuing obligations separately. The local Python report lists insurance alerts separately and suggests a follow-up. It uses a fixed 30-day window, matching the workbook’s default. The owner shown for an executed agreement is a sample role. Confirm the actual assignment in the project file.
+Weekly Report H10 counts missing or expired insurance records. An upcoming expiry prompts follow-up without increasing H10. After the contract end date, review any continuing obligations separately. The local Python report lists insurance alerts separately and suggests a follow-up. It uses a fixed 30-day window, matching the workbook's default. The owner shown for an executed agreement is a sample role. Confirm the actual assignment in the project file.
 
-For a renewal, enter the person responsible in Current owner (R). Check the policy dates and endorsements, request missing evidence and refer any apparent lapse to the designated reviewer. Keep the earlier evidence and the reviewer’s decision in the contract file before updating the reference and expiry. The workbook does not send notices or keep a history of those edits.
+For a renewal, enter the person responsible in Current owner (R). Check the policy dates and endorsements, request missing evidence and refer any apparent lapse to the designated reviewer. Keep the earlier evidence and the reviewer's decision in the contract file before updating the reference and expiry. The workbook does not send notices or keep a history of those edits.
 
 ![Weekly scorecard](validation/weekly_report_preview.png)
 
@@ -76,7 +76,7 @@ For a renewal, enter the person responsible in Current owner (R). Check the poli
 
 ## After signature: a partial stop order
 
-The register follows a contract after signature. In the worked example the customer stops three work packages and releases them one at a time: steel fabrication has resumed, decking delivery is released from December 14, 2026, and field erection is on hold. Each release is recorded against the package it covers. The restart is a separate field record, and a restart entered before its release was in effect and received reads Restart before release. If two events fall on the same date, compare timestamps in the underlying records using a common time zone. Resumed (check times) counts as both a recorded restart and a record to check. Use the release, receipt and site log to establish the sequence, then file the reviewer’s conclusion. The date reminder remains visible.
+The register follows a contract after signature. In the worked example the customer stops three work packages and releases them one at a time: steel fabrication has resumed, decking delivery is released from December 14, 2026, and field erection is on hold. Each release is recorded against the package it covers. The restart is a separate field record, and a restart entered before its release was in effect and received reads Restart before release. If two events fall on the same date, compare timestamps in the underlying records using a common time zone. Resumed (check times) counts as both a recorded restart and a record to check. Use the release, receipt and site log to establish the sequence, then file the reviewer's conclusion. The date reminder remains visible.
 
 Each notice deadline runs from its own trigger. A notice from a subcontractor is paired with the customer notice it supports, and the register shows the margin between the two deadlines in days. In the example the company has five calendar days to notify the customer and the steel shop has four days to notify the company, so both notices fall due on December 12. Incurred cost, remaining forecast and unpriced exposure stay on separate lines; delay estimates can overlap and are never added.
 

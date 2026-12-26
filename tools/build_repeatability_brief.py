@@ -1,4 +1,4 @@
-"""Build the one-page observed-results brief and the method addendum."""
+"""Build the one-page observed-results brief. The method's own page on the repeated study is edited in method_content.json."""
 from pathlib import Path
 import json
 from build_ai_method import MethodPDF, register_fonts, markdown
@@ -41,10 +41,6 @@ def main():
     for block in page['blocks']: pdf.block(block)
     pdf.end();pdf.save()
     (LAB/'repeatability/Repeatability_Results.md').write_text(markdown(data)+'\n')
-    method_path=LAB/'method_content.json'
-    method=json.loads(method_path.read_text())
-    method['pages']=[p for p in method['pages'] if p.get('kicker')!=page['kicker']]+[page]
-    method_path.write_text(json.dumps(method,ensure_ascii=False,indent=2)+'\n')
-    print('Built one-page observed-results brief and synchronized method addendum.')
+    print('Built one-page observed-results brief.')
 
 if __name__=='__main__': main()

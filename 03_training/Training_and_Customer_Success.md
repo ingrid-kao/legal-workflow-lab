@@ -7,7 +7,7 @@ Ingrid Kao | November 10, 2026
 
 Helping lawyers find the right product, finish useful work and decide whether to renew.
 
-Page 1 describes my work at Lawsnote; pages 2-4 are sample training materials for the fictional product Clause Harbor.
+Page 1 describes my work at a legal AI startup; pages 2-4 are sample training materials for the fictional product Clause Harbor.
 
 
 | Experience | Scope |
