@@ -1,13 +1,16 @@
 -- Each named block is one read-only query. The builder executes these exact
 -- statements and exports the actual rows. As-of and thresholds live in
 -- dataset_settings. Dates below are calendar dates, not time-of-day findings.
+-- Option fields are read through the *_option copies defined in schema.sql: white
+-- space around an entry and its letter case do not matter, and an entry that matches
+-- no option is listed for confirmation. The columns shown are the entries as typed.
 
 -- name: q01_expiring_within_90_days
 SELECT -- Only the signature is dated: a contract signed after the report date counts as not yet signed, and
        -- other stages come from the saved register. A renewal date on a contract not yet signed is a draft
        -- term: the notice gate beside it asks for the signature first.
        c.contract_id, c.contract_type, c.counterparty, c.business_owner,
-       CASE WHEN c.stage = 'Signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
+       CASE WHEN c.stage_option = 'signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
             THEN 'Not yet signed on the report date' ELSE c.stage END AS contract_stage,
        c.renewal_date,
        CAST(julianday(c.renewal_date) - julianday(s.as_of_date) AS INTEGER) AS days_until_renewal,
@@ -34,34 +37,40 @@ WHERE c.value_usd >= s.threshold_yellow_usd
 ORDER BY c.value_usd DESC, c.contract_id;
 
 -- name: q03_coi_missing_or_expired
-SELECT c.contract_id, c.counterparty, c.business_owner, c.coi_required,
+SELECT -- An entry in coi_required that reads as neither Yes nor No is listed for confirmation. It is not
+       -- read as No, and its evidence is not assessed until the requirement is known.
+       c.contract_id, c.counterparty, c.business_owner, c.coi_required,
        c.coi_evidence, c.coi_expiry,
        trim(
-           CASE WHEN ifnull(c.coi_evidence, '') = 'Missing'
+           CASE WHEN c.coi_required_option NOT IN ('yes','no')
+                THEN 'CONFIRM WHETHER COI IS REQUIRED; ' ELSE '' END ||
+           CASE WHEN c.coi_required_option = 'yes' AND c.coi_evidence_option = 'missing'
                 THEN 'MISSING COI; ' ELSE '' END ||
-           CASE WHEN ifnull(c.coi_evidence, '') NOT IN ('Verified','Missing')
+           CASE WHEN c.coi_required_option = 'yes' AND c.coi_evidence_option NOT IN ('verified','missing')
                 THEN 'UNVERIFIED EVIDENCE; ' ELSE '' END ||
-           CASE WHEN c.coi_expiry IS NULL
+           CASE WHEN c.coi_required_option = 'yes' AND c.coi_expiry IS NULL
                 THEN 'MISSING EXPIRY; ' ELSE '' END ||
-           CASE WHEN date(c.coi_expiry) < date(s.as_of_date)
+           CASE WHEN c.coi_required_option = 'yes' AND date(c.coi_expiry) < date(s.as_of_date)
                 THEN 'DATE EXPIRED; ' ELSE '' END,
            '; '
        ) AS evidence_exception,
        'VERIFY ACTUAL POLICY AND ENDORSEMENTS - COI IS NOT COVERAGE APPROVAL' AS required_action
-FROM contracts c
+FROM v_contract_options c
 CROSS JOIN dataset_settings s
-WHERE c.coi_required = 'Yes'
-  AND (ifnull(c.coi_evidence, '') <> 'Verified'
-       OR c.coi_expiry IS NULL
-       OR date(c.coi_expiry) < date(s.as_of_date))
+WHERE c.coi_required_option NOT IN ('yes','no')
+   OR (c.coi_required_option = 'yes'
+       AND (c.coi_evidence_option <> 'verified'
+            OR c.coi_expiry IS NULL
+            OR date(c.coi_expiry) < date(s.as_of_date)))
 ORDER BY c.coi_expiry IS NOT NULL, c.coi_expiry, c.contract_id;
 
 -- name: q04_overdue_acceptance_payment_milestones
 SELECT -- Read as of the report date: a milestone completed after that date was still open on it, so it is
        -- listed and its later completion date is not shown. A contract signed after the report date counts as
-       -- not yet signed; other stages come from the saved register.
+       -- not yet signed; other stages come from the saved register. A milestone entry that reads as none of
+       -- Acceptance, Payment, Invoice or Delivery is listed too, with a status that asks for its type.
        o.obligation_id, o.contract_id, c.counterparty,
-       CASE WHEN c.stage = 'Signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
+       CASE WHEN c.stage_option = 'signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
             THEN 'Not yet signed on the report date' ELSE c.stage END AS contract_stage,
        o.milestone, o.owner,
        o.planned_date,
@@ -69,12 +78,14 @@ SELECT -- Read as of the report date: a milestone completed after that date was 
        CAST(julianday(s.as_of_date) - julianday(o.planned_date) AS INTEGER) AS days_past_due,
        o.acceptance_required, o.acceptance_evidence,
        o.invoiced_usd, o.paid_usd, o.reviewer_check,
-       'DUE DATE PASSED - COMPLETION UNCONFIRMED' AS status,
+       CASE WHEN o.milestone_option IN ('acceptance','payment')
+            THEN 'DUE DATE PASSED - COMPLETION UNCONFIRMED'
+            ELSE 'DUE DATE PASSED - CONFIRM MILESTONE TYPE' END AS status,
        o.source_locator
-FROM obligations o
-JOIN contracts c ON c.contract_id = o.contract_id
+FROM v_obligation_options o
+JOIN v_contract_options c ON c.contract_id = o.contract_id
 CROSS JOIN dataset_settings s
-WHERE o.milestone IN ('Acceptance','Payment')
+WHERE o.milestone_option NOT IN ('invoice','delivery')
   AND date(o.planned_date) < date(s.as_of_date)
   AND (o.actual_date IS NULL OR date(o.actual_date) > date(s.as_of_date))
 ORDER BY o.planned_date, o.obligation_id;
@@ -86,7 +97,7 @@ SELECT -- A notice date on a contract with no signature recorded by the report d
        -- signature is dated: a contract signed after the report date counts as not yet signed, and other
        -- stages come from the saved register. The data hold no effective dates, so signed is not read as in force.
        n.contract_id, n.counterparty, n.business_owner,
-       CASE WHEN c.stage = 'Signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
+       CASE WHEN c.stage_option = 'signed' AND (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date))
             THEN 'Not yet signed on the report date' ELSE c.stage END AS contract_stage,
        CASE WHEN date(c.actual_signature) <= date(s.as_of_date) THEN c.actual_signature END AS actual_signature,
        CASE WHEN c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date) THEN 'DRAFT ESTIMATE - NO SIGNATURE RECORDED BY REPORT DATE'
@@ -106,27 +117,30 @@ SELECT -- A notice date on a contract with no signature recorded by the report d
        END AS date_status,
        n.source_locator
 FROM v_notice_review n
-JOIN contracts c ON c.contract_id = n.contract_id
+JOIN v_contract_options c ON c.contract_id = n.contract_id
 CROSS JOIN dataset_settings s
 WHERE n.renewal_date IS NOT NULL
-   OR ifnull(n.notice_basis, '') <> 'Calendar'
+   OR c.notice_basis_option <> 'calendar'
    OR n.notice_days IS NULL
-   OR ifnull(n.notice_source_verified, '') <> 'Yes'
+   OR c.notice_source_verified_option <> 'yes'
 ORDER BY (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_date)), n.calculated_notice_date IS NULL,
          n.calculated_notice_date, n.contract_id;
 
 -- name: q06_budget_invoice_exceptions
 WITH balances AS (
-    -- Recover each whole-cent amount before subtracting. NULL stays unknown.
+    -- Recover each whole-cent amount before subtracting. NULL stays unknown. The invoice balance and
+    -- the cost over budget are both differences in cents, so one cent shows as 0.01.
     SELECT o.*,
            CAST(round(o.invoiced_usd * 100) AS INTEGER)
-         - CAST(round(o.paid_usd * 100) AS INTEGER) AS balance_cents
-    FROM obligations o
+         - CAST(round(o.paid_usd * 100) AS INTEGER) AS balance_cents,
+           CAST(round(o.actual_cost_usd * 100) AS INTEGER)
+         - CAST(round(o.budget_usd * 100) AS INTEGER) AS over_budget_cents
+    FROM v_obligation_options o
 ),
 exception_rows AS (
     SELECT o.*,
-       CASE WHEN o.budget_usd IS NOT NULL AND o.actual_cost_usd IS NOT NULL
-            THEN o.actual_cost_usd - o.budget_usd ELSE NULL END AS actual_over_budget_usd,
+       CASE WHEN o.over_budget_cents % 100 = 0 THEN o.over_budget_cents / 100
+            ELSE o.over_budget_cents / 100.0 END AS actual_over_budget_usd,
        CASE WHEN o.balance_cents % 100 = 0 THEN o.balance_cents / 100
             ELSE o.balance_cents / 100.0 END AS invoiced_less_paid_usd,
        CASE WHEN o.budget_usd IS NULL OR o.committed_usd IS NULL
@@ -136,7 +150,7 @@ exception_rows AS (
            CASE WHEN o.budget_usd IS NULL OR o.committed_usd IS NULL
                       OR o.actual_cost_usd IS NULL OR o.invoiced_usd IS NULL OR o.paid_usd IS NULL
                 THEN 'MISSING FINANCIAL INPUT; ' ELSE '' END ||
-           CASE WHEN o.actual_cost_usd > o.budget_usd
+           CASE WHEN o.over_budget_cents > 0
                 THEN 'ACTUAL COST ABOVE BUDGET; ' ELSE '' END ||
            CASE WHEN o.committed_usd > o.budget_usd
                 THEN 'COMMITTED ABOVE BUDGET; ' ELSE '' END ||
@@ -148,15 +162,21 @@ exception_rows AS (
                      AND length(trim(ifnull(o.invoice_number, ''),
                                      (SELECT characters FROM v_review_whitespace))) = 0
                 THEN 'MISSING INVOICE NUMBER; ' ELSE '' END ||
-           CASE WHEN o.acceptance_required = 'Yes'
-                     AND ifnull(o.acceptance_evidence, '') <> 'Verified'
+           -- An entry in acceptance_required that reads as neither Yes nor No is not read as No.
+           CASE WHEN o.acceptance_required_option NOT IN ('yes','no')
+                     AND (o.invoiced_usd > 0 OR o.paid_usd > 0)
+                THEN 'CONFIRM WHETHER ACCEPTANCE IS REQUIRED; ' ELSE '' END ||
+           CASE WHEN o.acceptance_required_option = 'yes'
+                     AND o.acceptance_evidence_option <> 'verified'
                      AND (o.invoiced_usd > 0 OR o.paid_usd > 0)
                 THEN 'ACCEPTANCE EVIDENCE NOT VERIFIED; ' ELSE '' END,
            '; '
        ) AS exception_reasons
     FROM balances o
 )
-SELECT e.obligation_id, e.contract_id, c.counterparty, e.milestone, e.owner,
+SELECT -- The amounts paid come from the saved register, which has no dated payment entries. They do not
+       -- show how much had been paid by the report date.
+       e.obligation_id, e.contract_id, c.counterparty, e.milestone, e.owner,
        e.budget_usd, e.committed_usd, e.actual_cost_usd,
        e.invoice_number, e.invoiced_usd, e.paid_usd,
        e.actual_over_budget_usd, e.invoiced_less_paid_usd,

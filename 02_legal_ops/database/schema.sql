@@ -94,15 +94,52 @@ CREATE INDEX idx_obligations_contract ON obligations(contract_id);
 CREATE INDEX idx_obligations_due ON obligations(planned_date, actual_date);
 CREATE INDEX idx_calendar_due ON compliance_calendar(planned_due, completed_date);
 
+-- Apply Unicode White_Space to a working copy only. Include pasted zero-width
+-- spaces and byte order marks. The original entries stay intact.
+CREATE VIEW v_review_whitespace AS
+SELECT char(9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,
+            8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,8203,65279) AS characters;
+
+-- The reports read option fields (Yes, No, Verified, Payment and the like) through
+-- these comparison copies: surrounding white space and letter case are ignored and
+-- nothing else. The tables keep every entry as typed. A copy that matches none of a
+-- field's options is an unknown answer. It is listed for review, never read as No.
+CREATE VIEW v_contract_options AS
+SELECT c.*,
+       lower(trim(ifnull(c.contract_type, ''), w.characters)) AS contract_type_option,
+       lower(trim(ifnull(c.risk_trigger, ''), w.characters)) AS risk_trigger_option,
+       lower(trim(ifnull(c.stage, ''), w.characters)) AS stage_option,
+       lower(trim(ifnull(c.notice_basis, ''), w.characters)) AS notice_basis_option,
+       lower(trim(ifnull(c.notice_source_verified, ''), w.characters)) AS notice_source_verified_option,
+       lower(trim(ifnull(c.coi_required, ''), w.characters)) AS coi_required_option,
+       lower(trim(ifnull(c.coi_evidence, ''), w.characters)) AS coi_evidence_option,
+       lower(trim(ifnull(c.entity_verified, ''), w.characters)) AS entity_verified_option,
+       lower(trim(ifnull(c.signature_authority, ''), w.characters)) AS signature_authority_option,
+       lower(trim(ifnull(c.template_unchanged, ''), w.characters)) AS template_unchanged_option,
+       lower(trim(ifnull(c.personal_data, ''), w.characters)) AS personal_data_option,
+       lower(trim(ifnull(c.controlled_technology, ''), w.characters)) AS controlled_technology_option,
+       lower(trim(ifnull(c.other_red_flag, ''), w.characters)) AS other_red_flag_option,
+       lower(trim(ifnull(c.reviewer_check, ''), w.characters)) AS reviewer_check_option
+FROM contracts c
+CROSS JOIN v_review_whitespace w;
+
+CREATE VIEW v_obligation_options AS
+SELECT o.*,
+       lower(trim(ifnull(o.milestone, ''), w.characters)) AS milestone_option,
+       lower(trim(ifnull(o.acceptance_required, ''), w.characters)) AS acceptance_required_option,
+       lower(trim(ifnull(o.acceptance_evidence, ''), w.characters)) AS acceptance_evidence_option
+FROM obligations o
+CROSS JOIN v_review_whitespace w;
+
 -- The computed result does not read expected_rag. Reference labels are retained
 -- only for fixture verification, not as approval decisions.
 CREATE VIEW v_contract_risk AS
 SELECT c.*,
     CASE
-        WHEN c.personal_data = 'Yes'
-          OR c.controlled_technology = 'Yes'
-          OR c.other_red_flag = 'Yes'
-          OR lower(trim(c.risk_trigger)) IN (
+        WHEN c.personal_data_option = 'yes'
+          OR c.controlled_technology_option = 'yes'
+          OR c.other_red_flag_option = 'yes'
+          OR c.risk_trigger_option IN (
               'residuals','personal data','shared-model training',
               'controlled technology','sanctions alert','export-control alert',
               'unlimited liability','exclusivity','noncompete'
@@ -113,33 +150,27 @@ SELECT c.*,
           OR typeof(c.value_usd) NOT IN ('integer', 'real')
           OR c.value_usd < 0
           OR trim(ifnull(c.contract_id, '')) = ''
-          OR ifnull(c.contract_type, '') NOT IN ('NDA','SaaS','Services','Hardware supply','Equipment','Lease','Subcontract')
-          OR ifnull(c.risk_trigger, '') NOT IN ('None','Nonstandard term')
-          OR ifnull(c.entity_verified, '') NOT IN ('Yes','No')
-          OR ifnull(c.signature_authority, '') NOT IN ('Yes','No')
-          OR (c.contract_type = 'NDA' AND ifnull(c.template_unchanged, '') NOT IN ('Yes','No'))
-          OR ifnull(c.personal_data, '') NOT IN ('Yes','No')
-          OR ifnull(c.controlled_technology, '') NOT IN ('Yes','No')
-          OR ifnull(c.other_red_flag, '') NOT IN ('Yes','No')
-          OR ifnull(c.reviewer_check, '') NOT IN ('Verified','Pending')
+          OR c.contract_type_option NOT IN ('nda','saas','services','hardware supply','equipment','lease','subcontract')
+          OR c.risk_trigger_option NOT IN ('none','nonstandard term')
+          OR c.entity_verified_option NOT IN ('yes','no')
+          OR c.signature_authority_option NOT IN ('yes','no')
+          OR (c.contract_type_option = 'nda' AND c.template_unchanged_option NOT IN ('yes','no'))
+          OR c.personal_data_option NOT IN ('yes','no')
+          OR c.controlled_technology_option NOT IN ('yes','no')
+          OR c.other_red_flag_option NOT IN ('yes','no')
+          OR c.reviewer_check_option NOT IN ('verified','pending')
         THEN 'NEEDS INPUT'
         WHEN c.value_usd >= s.threshold_yellow_usd
-          OR lower(trim(c.risk_trigger)) <> 'none'
-          OR ifnull(c.entity_verified, '') <> 'Yes'
-          OR ifnull(c.signature_authority, '') <> 'Yes'
-          OR (c.contract_type = 'NDA' AND c.template_unchanged = 'No')
-          OR ifnull(c.reviewer_check, '') <> 'Verified'
+          OR c.risk_trigger_option <> 'none'
+          OR c.entity_verified_option <> 'yes'
+          OR c.signature_authority_option <> 'yes'
+          OR (c.contract_type_option = 'nda' AND c.template_unchanged_option = 'no')
+          OR c.reviewer_check_option <> 'verified'
         THEN 'YELLOW'
         ELSE 'GREEN'
     END AS computed_rag
-FROM contracts c
+FROM v_contract_options c
 CROSS JOIN dataset_settings s;
-
--- Apply Unicode White_Space to a working copy only. Include pasted zero-width
--- spaces and byte order marks. The original method and invoice number stay intact.
-CREATE VIEW v_review_whitespace AS
-SELECT char(9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,
-            8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,8203,65279) AS characters;
 
 -- q01 and q05 use the same decision. A draft date still requires a signature.
 CREATE VIEW v_notice_review AS
@@ -147,17 +178,17 @@ WITH reviewed AS (
     SELECT c.*, s.as_of_date,
            CASE
                WHEN c.renewal_date IS NULL THEN 'NO RENEWAL DATE RECORDED'
-               WHEN ifnull(c.notice_basis, '') <> 'Calendar' THEN 'MANUAL REVIEW - NOTICE BASIS'
+               WHEN c.notice_basis_option <> 'calendar' THEN 'MANUAL REVIEW - NOTICE BASIS'
                WHEN x.contract_id IS NOT NULL THEN 'MANUAL REVIEW - INVALID NOTICE DAYS'
                WHEN c.notice_days IS NULL THEN 'MANUAL REVIEW - MISSING NOTICE DAYS'
                WHEN typeof(c.notice_days) <> 'integer' OR c.notice_days < 0
                     OR c.notice_days > julianday(c.renewal_date) - julianday('0001-01-01')
                     OR julianday(c.renewal_date) IS NULL THEN 'MANUAL REVIEW - INVALID NOTICE DAYS'
-               WHEN ifnull(c.notice_source_verified, '') <> 'Yes' THEN 'MANUAL REVIEW - SOURCE UNVERIFIED'
+               WHEN c.notice_source_verified_option <> 'yes' THEN 'MANUAL REVIEW - SOURCE UNVERIFIED'
                WHEN length(trim(ifnull(c.notice_method, ''), w.characters)) = 0
                     THEN 'MANUAL REVIEW - MISSING NOTICE METHOD'
            END AS hold
-    FROM contracts c
+    FROM v_contract_options c
     LEFT JOIN notice_day_exceptions x ON x.contract_id = c.contract_id
     CROSS JOIN dataset_settings s
     CROSS JOIN v_review_whitespace w
