@@ -99,6 +99,48 @@ class APIStudyTests(unittest.TestCase):
         self.assertEqual(16,scored['consistency']['supported_in_all_three'])
         self.assertEqual([1.0]*3,[r['recall'] for r in scored['runs']])
 
+    def report(self, name):
+        folder=self.root/'api_studies'/name;named=sorted(p.name for p in folder.glob('NDA_*.md'))
+        return (folder/'API_Results.md').read_text(encoding='utf-8'),named,folder
+
+    def test_simulated_smoke_run_is_labelled_and_named(self):
+        self.smoke();scored=api.score(self.root,'smoke-test');text,named,folder=self.report('smoke-test')
+        self.assertEqual('simulation',scored['source'])
+        self.assertEqual('# Offline simulation | Development set | 1 agreement x 1 run | 1 simulated response | No model calls',text.splitlines()[0])
+        self.assertNotIn('observed results',text);self.assertIn('No request left this computer.',text)
+        self.assertEqual(1,len(named));self.assertRegex(named[0],r'^NDA_DEV_01x01_MOCK_[0-9a-f]{8}_smoke-test\.md$')
+        self.assertEqual(text,(folder/named[0]).read_text(encoding='utf-8'));self.assertEqual(['API_Results.md',named[0]],scored['report_files'])
+
+    def test_simulated_full_run_names_the_held_out_set(self):
+        api.execute(self.root,'full-sim','full','FAKE_TEST_KEY',45,self.transport);api.score(self.root,'full-sim');text,named,_=self.report('full-sim')
+        self.assertEqual('# Offline simulation | Held-out set | 15 agreements x 3 runs | 45 simulated responses | No model calls',text.splitlines()[0])
+        self.assertEqual(1,len(named));self.assertRegex(named[0],r'^NDA_HELDOUT_15x03_MOCK_[0-9a-f]{8}_full-sim\.md$')
+
+    def test_folder_without_a_source_record_is_not_called_observed(self):
+        self.smoke();(self.root/'api_studies/smoke-test/run_source.json').unlink()
+        scored=api.score(self.root,'smoke-test');text,named,_=self.report('smoke-test')
+        self.assertEqual('unrecorded',scored['source']);self.assertTrue(text.startswith('# Source not recorded | Development set | 1 agreement x 1 run | 1 saved response | Not confirmed as model output\n'))
+        self.assertRegex(named[0],r'^NDA_DEV_01x01_UNVERIFIED_');self.assertNotIn('observed results',text)
+        with self.assertRaises(api.StudyError):api.execute(self.root,'smoke-test','smoke','FAKE_TEST_KEY',1,self.transport)
+
+    def test_requests_through_the_network_path_keep_the_observed_title(self):
+        with patch.object(api,'http_transport',self.transport):
+            api.execute(self.root,'as-api','smoke','FAKE_TEST_KEY',1,api.http_transport)
+        scored=api.score(self.root,'as-api');text,named,_=self.report('as-api')
+        self.assertEqual('api',scored['source'])
+        self.assertEqual('# Controlled API study: observed results | Development set | 1 agreement x 1 run | 1 model response',text.splitlines()[0])
+        self.assertRegex(named[0],r'^NDA_DEV_01x01_API_');self.assertIn('Independent responses: 1.',text)
+
+    def test_scoring_a_preview_says_there_is_nothing_to_score(self):
+        with self.assertRaisesRegex(api.StudyError,'A preview saves nothing'):api.score(self.root,'never-run')
+        self.assertFalse((self.root/'api_studies/never-run').exists())
+
+    def test_one_folder_keeps_one_source(self):
+        api.execute(self.root,'mixed','full','FAKE_TEST_KEY',1,self.transport)
+        with patch.object(api,'http_transport',self.transport):
+            with self.assertRaises(api.StudyError):api.execute(self.root,'mixed','full','FAKE_TEST_KEY',1,api.http_transport)
+        self.assertEqual(1,len(self.calls))
+
     def test_source_unsupported_output_counts_fp_and_fn(self):
         self.pool['NDA-07']['issues'][0]['source_quote']='fabricated source span'
         api.execute(self.root,'flawed-test','full','FAKE_TEST_KEY',45,self.transport)

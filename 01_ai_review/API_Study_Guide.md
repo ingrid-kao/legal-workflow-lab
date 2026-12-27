@@ -6,6 +6,8 @@ Python 3.10 or later and the standard library are sufficient. Run commands from 
 
 ## 1. Inspect the offline plan
 
+**Offline.** Both commands run on this computer. No agreement is sent.
+
 ```sh
 python scripts/api_study.py plan
 python scripts/test_api_study.py
@@ -17,9 +19,21 @@ The request uses the frozen v2 prompt and supplied NDA policy. The API schema co
 
 ## 2. Smoke-test one development agreement
 
+**Preview.** Preview the request count offline. No agreement is sent.
+
 ```sh
 python scripts/api_study.py smoke --study smoke-001
+```
+
+**One request.** This step sends one billable request. Check model access and pricing before proceeding.
+
+```sh
 python scripts/api_study.py smoke --study smoke-001 --execute --prompt-key
+```
+
+**Score.** Score only a complete run. A preview produces no responses to score.
+
+```sh
 python scripts/api_study.py score --study smoke-001
 ```
 
@@ -29,9 +43,21 @@ Confirm that one response is complete, its returned model matches the requested 
 
 ## 3. Run the 45-request study
 
+**Preview.** Preview the request count offline. No agreement is sent.
+
 ```sh
 python scripts/api_study.py run --study nda-api-001
+```
+
+**Up to 45 requests.** The full protocol calls for 45 requests. The call limit for this run may be lower. A request limit does not cap spending.
+
+```sh
 python scripts/api_study.py run --study nda-api-001 --execute --max-calls 45 --prompt-key
+```
+
+**Score.** Score only a complete run. A preview produces no responses to score.
+
+```sh
 python scripts/api_study.py score --study nda-api-001
 ```
 
@@ -50,7 +76,8 @@ Each new study lives in `api_studies/<study-name>/`:
 - `attempt.json`, `transport.json`, `response.json`: timestamps, selected provider headers and the preserved response body. An unexpected credential echo is redacted, explicitly marked and excluded from scoring.
 - `result.json`: response ID, returned model, usage, parsed finding and byte bindings.
 - `failure.json`: failure type without secret-bearing exception text, where applicable.
-- `results_summary.json`, `per_run_metrics.csv`, `per_issue_consistency.csv` and `API_Results.md`: created only after the complete study can be scored.
+- `run_source.json`: where the saved responses came from: the API, or an offline simulation in which a test double supplied them. A folder without this record is reported as "Source not recorded".
+- `results_summary.json`, `per_run_metrics.csv`, `per_issue_consistency.csv` and `API_Results.md`: created only after the complete study can be scored. The first line of the report states the source, the data set and the number of agreements, runs and responses. The same report is saved a second time as `NDA_<set>_<agreements>x<runs>_<source>_<protocol>_<study>.md`, a name that still identifies it after the file is forwarded.
 
 Precision uses source-supported document/rule matches divided by returned findings; recall uses those matches divided by positive reference instances. Empty denominators remain undefined. Severity, routing and source-status differences remain separate from issue detection. Consistency can be consistently wrong.
 

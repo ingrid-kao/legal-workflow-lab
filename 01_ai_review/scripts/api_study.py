@@ -22,6 +22,9 @@ import run_lab
 ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = "https://api.openai.com/v1/responses"
 RUN_IDS = ("run_a", "run_b", "run_c")
+SOURCE_FILE = "run_source.json"
+# Where the saved responses of a study folder came from. Recorded when they are saved, never inferred later.
+SOURCES = {"api": "API", "simulation": "MOCK", "unrecorded": "UNVERIFIED"}
 
 class StudyError(ValueError):
     pass
@@ -127,6 +130,33 @@ def freeze(root, name, protocol):
         raise StudyError("Frozen protocol identity differs.")
     return folder
 
+def record_source(folder, source):
+    """One source per study folder: simulated responses and API responses never share a folder."""
+    path = folder / SOURCE_FILE
+    if path.exists():
+        if load(path).get("source") != source:
+            raise StudyError("This study folder holds responses from another source. Use a new study name.")
+    elif any((folder / "jobs").glob("*/attempt.json")):
+        raise StudyError("Earlier attempts in this folder have no recorded source. Use a new study name.")
+    else:
+        write(path, {"source": source, "recorded_at_utc": now()}, exclusive=True)
+
+def read_source(folder):
+    """A folder saved without a source record reads as unrecorded. File names and counts prove nothing."""
+    path = folder / SOURCE_FILE
+    source = load(path).get("source") if path.is_file() else "unrecorded"
+    return source if source in SOURCES else "unrecorded"
+
+def describe(source, mode, agreements, runs, responses):
+    """First line of the report. It has to make sense on its own once the file is forwarded."""
+    plural = lambda count, word: f"{count} {word}" + ("" if count == 1 else "s")
+    scope = ("Development set" if mode == "smoke" else "Held-out set") + " | " + plural(agreements, "agreement") + " x " + plural(runs, "run")
+    if source == "simulation":
+        return f"Offline simulation | {scope} | " + plural(responses, "simulated response") + " | No model calls"
+    if source == "api":
+        return f"Controlled API study: observed results | {scope} | " + plural(responses, "model response")
+    return f"Source not recorded | {scope} | " + plural(responses, "saved response") + " | Not confirmed as model output"
+
 def http_transport(payload, key, timeout):
     request = urllib.request.Request(ENDPOINT, data=canonical(payload), method="POST",
                                     headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
@@ -188,6 +218,7 @@ def validate_saved_job(job_dir, job, model, schema):
 def execute(root, name, mode, key, max_calls=1, transport=http_transport):
     protocol = make_protocol(root, mode)
     folder = freeze(root, name, protocol)
+    record_source(folder, "api" if transport is http_transport else "simulation")
     original_schema = load(root / "review_output.schema.json")
     completed = calls = 0
     for job in protocol["jobs"]:
@@ -238,6 +269,8 @@ def execute(root, name, mode, key, max_calls=1, transport=http_transport):
 
 def score(root, name):
     folder = study_path(root, name)
+    if not (folder / "protocol.json").is_file():
+        raise StudyError(f"No saved run named {name}. A preview saves nothing, so there is nothing to score.")
     protocol = load(folder / "protocol.json")
     freeze(root, name, make_protocol(root, protocol["mode"]))
     labels, policy, schema, sources = run_lab.load_inputs(root)
@@ -255,7 +288,9 @@ def score(root, name):
         response_ids.add(response_id)
         batches[job["run_id"]].append(review)
     analyses = [run_lab.analyze_batch(batch, cases, sources, schema, policy["policy_id"], policy["rules"]) for batch in batches.values()]
-    result = {"study": name, "mode": protocol["mode"], "status": "COMPLETE", "endpoint": ENDPOINT,
+    source = read_source(folder)
+    title = describe(source, protocol["mode"], len(cases), len(batches), len(response_ids))
+    result = {"study": name, "mode": protocol["mode"], "status": "COMPLETE", "source": source, "report_title": title, "endpoint": ENDPOINT,
               "requested_model": protocol["config"]["model"], "configuration": protocol["config"],
               "independent_api_responses": len(response_ids), "documents_per_replicate": len(cases),
               "runs": [{"run_id": run, **analysis[0]} for run, analysis in zip(batches, analyses)],
@@ -268,12 +303,20 @@ def score(root, name):
                                  "missed_in_all_three": sum(r["missed_in_every_run"] for r in positives)}
         run_lab.write_csv(folder / "per_issue_consistency.csv", rows)
     run_lab.write_csv(folder / "per_run_metrics.csv", result["runs"])
-    write(folder / "results_summary.json", result)
-    lines = ["# Controlled API study: observed results", "", f"Model: `{result['requested_model']}`. Independent responses: {len(response_ids)}.", "", "| Run | TP | FP | FN | Precision | Recall |", "|---|---:|---:|---:|---:|---:|"]
+    origin = {"api": f"Independent responses: {len(response_ids)}.", "simulation": "No request left this computer. A test double supplied the responses.",
+              "unrecorded": "This folder has no record of where its responses came from."}[source]
+    lines = ["# " + title, "", f"Model{'' if source == 'api' else ' named in the protocol'}: `{result['requested_model']}`. " + origin, "", "| Run | TP | FP | FN | Precision | Recall |", "|---|---:|---:|---:|---:|---:|"]
     pct = lambda n: "undefined" if n is None else f"{n:.1%}"
     lines += [f"| {r['run_id']} | {r['tp']} | {r['fp']} | {r['fn']} | {pct(r['precision'])} | {pct(r['recall'])} |" for r in result["runs"]]
     lines += ["", "Temperature and top_p were omitted; the configured reasoning/output settings and exact payloads are preserved. No previous_response_id or conversation state was supplied. This synthetic partition was reused; the result does not establish general legal accuracy."]
-    (folder / "API_Results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    report = "\n".join(lines) + "\n"
+    (folder / "API_Results.md").write_text(report, encoding="utf-8")
+    # The same report under a name that still identifies it after the file is forwarded.
+    identity = load(folder / "protocol_identity.json")["protocol_sha256"][:8]
+    named = f"NDA_{'DEV' if protocol['mode'] == 'smoke' else 'HELDOUT'}_{len(cases):02d}x{len(batches):02d}_{SOURCES[source]}_{identity}_{name}.md"
+    (folder / named).write_text(report, encoding="utf-8")
+    result["report_files"] = ["API_Results.md", named]
+    write(folder / "results_summary.json", result)
     return result
 
 def main():

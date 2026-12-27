@@ -46,6 +46,8 @@ Five years is the sample standard for ordinary confidentiality after expiry or t
 | Tooling data and IP | Separate buyer tooling/materials, supplier background IP, deliverables, licenses, documentation and access needed for support or a replacement source. | List assets, custodians, permitted uses, return rights and practical access at insolvency/exit, subject to relevant law and third-party rights. | Supplier owns buyer-funded improvements without usable rights, or exit depends on unavailable data. Engineering + IP Legal + Procurement. |
 | Payment and continuity | Tie deposit, delivery and acceptance amounts to named evidence. Separate a disputed invoice from undisputed amounts; specify notice, cure and proportionate suspension/exit rights. | Finance validates budget, currency, taxes, invoice requirements and credit exposure. Retain recovery, service transition, spare-parts and open-order actions. | Advance payment without safeguards, disputed acceptance treated as complete or critical supply stopped without an agreed path. Finance + business owner + Legal. |
 
+[Download the hardware buyer checklist (CSV)](Hardware_Buyer_Issues.csv)
+
 ## Clause revisions
 
 In the web and PDF versions, red strikethrough marks deletions and blue underlining marks additions. All clauses are newly written examples.
