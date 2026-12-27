@@ -1,0 +1,15 @@
+Sample training exercise: reference conclusion
+Clause Harbor | NDA review | November 10, 2026
+All parties and contract language in this exercise are fictional. Record your own review before reading this file.
+
+Clause 3, second sentence
+"The recipient may use the disclosed information to train shared machine-learning models without further consent."
+
+Sample rule
+Shared-model training permission: RED; refer to Legal, Privacy and Security for a decision.
+
+Reference conclusion
+Clause 3 conflicts with the sample rule on shared-model training. Capture the exact quote, name the rule, explain the disclosure concern and refer it to Legal, Privacy and Security. Clause 2 meets the sample duration rule; the clause 3 issue remains open.
+
+Record to keep
+Clause number, quote, rule, risk rating, the teams it was referred to and the date. Add the decision and its date once they are made.

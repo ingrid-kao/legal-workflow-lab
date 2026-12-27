@@ -6,7 +6,9 @@ Start with **Training_and_Customer_Success.pdf**. Page 1 is my experience at a l
 
 The supporting files make the sample session easy to follow:
 
-- **training_excerpt.txt**: fictional NDA text, sample rules and facilitator reference.
+- **Clause_Harbor_Independent_Review.txt**: the fictional NDA and the sample rules, without the conclusion. Hand this one to a first-time reviewer.
+- **Clause_Harbor_Reference_Conclusion.txt**: the reference conclusion, for after the reviewer has recorded a first reading.
+- **training_excerpt.txt**: the combined file, with the NDA, the rules and the facilitator reference.
 - **feedback_form.md**: reusable feedback fields and severity guide.
 - **sample_feedback_queue.csv**: six fictional scenarios for triage and follow-through discussion, each with its last update and, while it stays open, the date its next update is due.
 - **queue_dates.py**: calculates those next update dates from the table below.

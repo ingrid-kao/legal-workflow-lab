@@ -5,13 +5,17 @@ from __future__ import annotations
 
 import argparse
 import csv
+from contextlib import ExitStack
 import datetime as dt
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import sys
+import tempfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -43,13 +47,123 @@ DATE_FIELDS = {
     "coi_expiry", "planned_date", "actual_date", "planned_due", "completed_date",
 }
 NULL_CSV = "\\N"
+OBLIGATION_MONEY = ("budget_usd", "committed_usd", "actual_cost_usd", "invoiced_usd", "paid_usd")
+# The reports read option fields through comparison copies (schema.sql): white space around an
+# entry and its letter case are ignored, nothing else. The same reading is repeated here so the
+# builder can name the entries it could not match and check the reports independently.
+REVIEW_WHITESPACE = "".join(map(chr, (
+    9, 10, 11, 12, 13, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197,
+    8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 8203, 65279)))
+ASCII_LOWER = {code: code + 32 for code in range(65, 91)}
+YES_NO = ("Yes", "No")
+# Fields with a closed list of options: any other entry is unknown and is held for review.
+CLOSED_OPTIONS = {
+    "contracts": {
+        "type": ("NDA", "SaaS", "Services", "Hardware supply", "Equipment", "Lease", "Subcontract"),
+        "risk_trigger": ("None", "Nonstandard term", "Residuals", "Personal data", "Shared-model training",
+                         "Controlled technology", "Sanctions alert", "Export-control alert",
+                         "Unlimited liability", "Exclusivity", "Noncompete"),
+        "coi_required": YES_NO, "entity_verified": YES_NO, "signature_authority": YES_NO,
+        "template_unchanged": YES_NO, "personal_data": YES_NO, "controlled_technology": YES_NO,
+        "other_red_flag": YES_NO, "reviewer_check": ("Verified", "Pending"),
+    },
+    "obligations": {
+        "milestone": ("Acceptance", "Payment", "Invoice", "Delivery"),
+        "acceptance_required": YES_NO,
+    },
+}
+# Fields where the reports test for particular entries and accept any other text as it stands.
+TESTED_OPTIONS = {
+    "contracts": {"stage": ("Signed",), "notice_basis": ("Calendar",), "notice_source_verified": YES_NO,
+                  "coi_evidence": ("Verified", "Missing")},
+    "obligations": {"acceptance_evidence": ("Verified",)},
+}
+RECORD_KEYS = {"contracts": "contract_id", "obligations": "obligation_id"}
+# Fields the schema requires. A null here stops the build with the record and field named.
+REQUIRED_FIELDS = {
+    "contracts": ("contract_id", "type", "counterparty", "business_owner", "stage", "source_locator", "expected_rag"),
+    "obligations": ("obligation_id", "contract_id", "milestone", "description", "owner", "source_locator"),
+    "compliance_calendar": ("compliance_id", "entity", "jurisdiction", "obligation", "owner", "source"),
+}
 
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def load_source(path: Path) -> tuple[dict, str]:
+def option(value) -> str:
+    """Return the comparison copy of an option entry, as schema.sql builds it."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        value = int(value)  # SQLite stores a JSON true or false as 1 or 0
+    return str(value).strip(REVIEW_WHITESPACE).translate(ASCII_LOWER)
+
+
+def review_options(data: dict) -> tuple[list[str], list[str]]:
+    """List entries that match no option, and entries matched only after ignoring space or case."""
+    unknown, cleaned = [], []
+    for table, key in RECORD_KEYS.items():
+        for row in data[table]:
+            for group, closed in ((CLOSED_OPTIONS, True), (TESTED_OPTIONS, False)):
+                for field, options in group[table].items():
+                    if field not in row:
+                        continue
+                    if field == "template_unchanged" and option(row.get("type")) != "nda":
+                        continue  # read for NDAs only
+                    entered = row[field]
+                    match = next((item for item in options if option(item) == option(entered)), None)
+                    label = f"{row.get(key)}.{field}"
+                    if match is None:
+                        if closed:
+                            unknown.append(f"{label}: missing" if option(entered) == ""
+                                           else f"{label}: {json.dumps(entered, ensure_ascii=True)}")
+                    elif entered != match:
+                        cleaned.append(f"{label}: {json.dumps(entered, ensure_ascii=True)} read as {match}")
+    return unknown, cleaned
+
+
+def cent_references(raw: bytes, obligations: list[dict]) -> dict[str, dict[str, int | None]]:
+    """Compute independent cent references from the exact JSON numbers."""
+    references = {}
+    # Keep the ordinary JSON types for the rest of the register, including notice_days.
+    exact_rows = json.loads(raw, parse_float=Decimal)["obligations"]
+    for row, imported in zip(exact_rows, obligations, strict=True):
+        identifier = row["obligation_id"]
+        cents = {}
+        for key in OBLIGATION_MONEY:
+            if key not in row:
+                raise ValueError(f"{identifier}: missing {key}. Use null for an unknown value.")
+            value = row[key]
+            if value is None:
+                cents[key] = None
+                continue
+            amount = Decimal(value)
+            # Do not invent a rounding policy for fractional cents or silently
+            # saturate SQLite's signed integer conversion.
+            if (not amount.is_finite() or amount.copy_abs() > Decimal("92233720368547758.07")
+                    or amount != amount.quantize(Decimal("0.01"))):
+                raise ValueError(f"{identifier}.{key}: enter a USD amount in whole cents within SQLite range")
+            if amount != Decimal(str(imported[key])):
+                raise ValueError(f"{identifier}.{key}: import would lose cents")
+            cents[key] = int(amount * 100)
+
+        def difference(first: str, second: str) -> int | None:
+            if cents[first] is None or cents[second] is None:
+                return None
+            result = cents[first] - cents[second]
+            if not -(2**63) <= result < 2**63:
+                raise ValueError(f"{identifier}: {first} less {second} exceeds the integer cent range")
+            return result
+
+        references[identifier] = {
+            "balance": difference("invoiced_usd", "paid_usd"),
+            "over_budget": difference("actual_cost_usd", "budget_usd"),
+        }
+    return references
+
+
+def load_source(path: Path) -> tuple[dict, str, dict[str, str], dict[str, dict[str, int | None]]]:
     raw = path.read_bytes()
     data = json.loads(raw)
     required = {"metadata", "contracts", "obligations", "compliance_calendar"}
@@ -71,7 +185,37 @@ def load_source(path: Path) -> tuple[dict, str]:
                 if key in MONEY_FIELDS and value is not None:
                     if isinstance(value, bool) or not isinstance(value, (int, float)):
                         raise ValueError(f"Money must be a JSON number or null, not {value!r}")
-    return data, sha256_bytes(raw)
+                # Every other field except notice_days is text. A number or true/false would be stored
+                # as different text than was entered, so name it here instead of failing a later check.
+                if key not in MONEY_FIELDS and key != "notice_days" and value is not None and not isinstance(value, str):
+                    label = row.get(REQUIRED_FIELDS[section][0]) or section
+                    raise ValueError(f"{label}.{key}: enter text in quotation marks or null, not {json.dumps(value)}")
+        for row in data[section]:
+            for field in REQUIRED_FIELDS[section]:
+                if field in row and row[field] is None:
+                    label = row.get(REQUIRED_FIELDS[section][0]) or section
+                    raise ValueError(f"{label}.{field}: a value is required here. Null is not accepted.")
+    # Check the JSON types before binding values to SQLite. In Python, bool
+    # is a subclass of int. Only an explicit integer zero is a zero-day term.
+    for table, key, fields in [
+        ("contracts", "contract_id", ("notice_days", "notice_method")),
+        ("obligations", "obligation_id", ("invoice_number",)),
+    ]:
+        for row in data[table]:
+            for field in fields:
+                if field not in row:
+                    raise ValueError(f"{row.get(key, table)}: missing {field}. Use null for an unknown value.")
+    exceptions = {}
+    for row in data["contracts"]:
+        days = row["notice_days"]
+        renewal = row["renewal_date"]
+        latest = dt.date.fromisoformat(renewal) if renewal else dt.date.max
+        if days is not None and (type(days) is not int or not 0 <= days <= (latest - dt.date.min).days):
+            try:
+                exceptions[row["contract_id"]] = json.dumps(days, allow_nan=False)
+            except ValueError as exc:
+                raise ValueError(f"{row['contract_id']}: invalid JSON value for notice_days") from exc
+    return data, sha256_bytes(raw), exceptions, cent_references(raw, data["obligations"])
 
 
 def insert_rows(connection: sqlite3.Connection, table: str, columns: list[str], rows: list[dict]) -> None:
@@ -137,7 +281,8 @@ def write_share_copies(output: Path, results: dict, as_of: str) -> list[str]:
     return names
 
 
-def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_checks: bool, as_of: str) -> dict:
+def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_checks: bool,
+           as_of: str, references: dict[str, dict[str, int | None]], queries: dict[str, str]) -> dict:
     checks = []
 
     def check(name: str, condition: bool, actual, expected) -> None:
@@ -161,6 +306,14 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
         ("compliance_calendar", CALENDAR_COLUMNS, "compliance_id"),
     ]:
         actual_rows = {row[key]: dict(row) for row in connection.execute(f"SELECT * FROM {table}")}
+        # Include quarantined source values in the exact-value comparison.
+        if table == "contracts":
+            for identifier, original in connection.execute(
+                "SELECT contract_id, original_json FROM notice_day_exceptions"
+            ):
+                if actual_rows[identifier]["notice_days"] is not None:
+                    raise ValueError(f"{identifier}: unverified notice_days entered the calculation")
+                actual_rows[identifier]["notice_days"] = json.loads(original)
         expected_rows = {}
         for raw in data[table]:
             mapped = dict(raw)
@@ -169,6 +322,78 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
             expected_rows[mapped[key]] = mapped
         check(f"exact_source_values_{table}", actual_rows == expected_rows,
               "all source values preserved" if actual_rows == expected_rows else "mismatch", "all source values preserved")
+
+    # q06 reports exceptions only. A missing input, an overpayment or a cost above budget must be
+    # present. Any other reported row must still carry the correct signed differences.
+    reported = {row["obligation_id"]: row for row in results["q06_budget_invoice_exceptions"]["rows"]}
+    balance_errors, budget_errors = [], []
+    for identifier, reference in references.items():
+        row = reported.get(identifier)
+        for column, reason, expected, errors, flag_when in (
+            ("invoiced_less_paid_usd", "PAYMENT ABOVE INVOICE", reference["balance"], balance_errors, lambda cents: cents < 0),
+            ("actual_over_budget_usd", "ACTUAL COST ABOVE BUDGET", reference["over_budget"], budget_errors, lambda cents: cents > 0),
+        ):
+            must_flag = expected is not None and flag_when(expected)
+            if row is None:
+                if expected is None or must_flag:
+                    errors.append(identifier)
+                continue
+            amount = row[column]
+            actual = None if amount is None else Decimal(str(amount)) * 100
+            if actual != expected or (reason in row["exception_reasons"]) != must_flag:
+                errors.append(identifier)
+    check("q06_invoice_balances_and_payment_flags", not balance_errors, balance_errors, [])
+    check("q06_cost_over_budget_in_whole_cents", not budget_errors, budget_errors, [])
+
+    # Read the option fields a second time, here in Python, and compare with what the SQL listed.
+    # An entry that matches no option must appear in its report. It is never dropped as a No.
+    def listed(name: str, key: str) -> set:
+        return {row[key] for row in results[name]["rows"]}
+
+    expected_q03 = set()
+    for row in data["contracts"]:
+        required = option(row["coi_required"])
+        if required not in ("yes", "no") or (required == "yes" and (
+                option(row["coi_evidence"]) != "verified" or row["coi_expiry"] is None or row["coi_expiry"] < as_of)):
+            expected_q03.add(row["contract_id"])
+    actual_q03 = listed("q03_coi_missing_or_expired", "contract_id")
+    check("q03_rows_match_independent_reading", actual_q03 == expected_q03,
+          sorted(actual_q03 ^ expected_q03), [])
+
+    expected_q04 = {
+        row["obligation_id"] for row in data["obligations"]
+        if option(row["milestone"]) not in ("invoice", "delivery")
+        and row["planned_date"] is not None and row["planned_date"] < as_of
+        and (row["actual_date"] is None or row["actual_date"] > as_of)
+    }
+    actual_q04 = listed("q04_overdue_acceptance_payment_milestones", "obligation_id")
+    check("q04_rows_match_independent_reading", actual_q04 == expected_q04,
+          sorted(actual_q04 ^ expected_q04), [])
+
+    expected_q06, acceptance_errors = set(), []
+    for row in data["obligations"]:
+        identifier, reference = row["obligation_id"], references[row["obligation_id"]]
+        money = {key: row[key] for key in OBLIGATION_MONEY}
+        moved = any(money[key] is not None and money[key] > 0 for key in ("invoiced_usd", "paid_usd"))
+        required = option(row["acceptance_required"])
+        confirm = required not in ("yes", "no") and moved
+        unverified = required == "yes" and option(row["acceptance_evidence"]) != "verified" and moved
+        blank_number = (money["invoiced_usd"] is not None and money["invoiced_usd"] > 0
+                        and option(row["invoice_number"]) == "")
+        if (None in money.values() or confirm or unverified or blank_number
+                or (reference["over_budget"] or 0) > 0 or (reference["balance"] or 0) < 0
+                or (money["committed_usd"] is not None and money["budget_usd"] is not None
+                    and money["committed_usd"] > money["budget_usd"])
+                or (money["invoiced_usd"] is not None and money["committed_usd"] is not None
+                    and money["invoiced_usd"] > money["committed_usd"])):
+            expected_q06.add(identifier)
+        reasons = reported.get(identifier, {}).get("exception_reasons", "")
+        if (("CONFIRM WHETHER ACCEPTANCE IS REQUIRED" in reasons) != confirm
+                or ("ACCEPTANCE EVIDENCE NOT VERIFIED" in reasons) != unverified):
+            acceptance_errors.append(identifier)
+    check("q06_rows_match_independent_reading", set(reported) == expected_q06,
+          sorted(set(reported) ^ expected_q06), [])
+    check("q06_acceptance_reasons_match_independent_reading", not acceptance_errors, acceptance_errors, [])
 
     computed_counts = dict(connection.execute("SELECT computed_rag, count(*) FROM v_contract_risk GROUP BY computed_rag"))
     mismatches = [dict(row) for row in connection.execute(
@@ -248,14 +473,56 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
             connection.execute("ROLLBACK TO null_gate_check")
             connection.execute("RELEASE null_gate_check")
 
+    if frozen_checks:
+        # Option entries typed with stray space or another letter case are read as the option, and
+        # an entry that matches no option is listed for confirmation. Each case edits one record
+        # inside a savepoint, runs the report again and rolls back, so delivered rows stay exact.
+        option_cases = [
+            ("trailing_space_keeps_missing_coi_listed", "contracts", "C007", {"coi_required": "Yes "},
+             "q03_coi_missing_or_expired", "evidence_exception", "MISSING COI", True),
+            ("lower_case_keeps_missing_coi_listed", "contracts", "C007", {"coi_required": "yes"},
+             "q03_coi_missing_or_expired", "evidence_exception", "MISSING COI", True),
+            ("blank_coi_requirement_is_listed_not_read_as_no", "contracts", "C007", {"coi_required": None},
+             "q03_coi_missing_or_expired", "evidence_exception", "CONFIRM WHETHER COI IS REQUIRED", True),
+            ("full_width_space_keeps_acceptance_hold", "obligations", "OB006", {"acceptance_required": "\u3000Yes\u3000"},
+             "q06_budget_invoice_exceptions", "exception_reasons", "ACCEPTANCE EVIDENCE NOT VERIFIED", True),
+            ("blank_acceptance_requirement_is_listed_not_read_as_no", "obligations", "OB006", {"acceptance_required": None},
+             "q06_budget_invoice_exceptions", "exception_reasons", "CONFIRM WHETHER ACCEPTANCE IS REQUIRED", True),
+            ("unknown_acceptance_requirement_is_listed", "obligations", "OB006", {"acceptance_required": "In review"},
+             "q06_budget_invoice_exceptions", "exception_reasons", "CONFIRM WHETHER ACCEPTANCE IS REQUIRED", True),
+            ("explicit_no_clears_acceptance_hold", "obligations", "OB006", {"acceptance_required": " no "},
+             "q06_budget_invoice_exceptions", "exception_reasons", "ACCEPTANCE", False),
+            ("verified_evidence_clears_acceptance_hold", "obligations", "OB006", {"acceptance_evidence": "Verified\t"},
+             "q06_budget_invoice_exceptions", "exception_reasons", "ACCEPTANCE", False),
+        ]
+        if as_of == "2026-11-10":
+            option_cases += [
+                ("trailing_space_keeps_overdue_payment_listed", "obligations", "OB004", {"milestone": "Payment "},
+                 "q04_overdue_acceptance_payment_milestones", "status", "DUE DATE PASSED - COMPLETION UNCONFIRMED", True),
+                ("unknown_milestone_is_listed_for_its_type", "obligations", "OB004", {"milestone": "Paymnt"},
+                 "q04_overdue_acceptance_payment_milestones", "status", "DUE DATE PASSED - CONFIRM MILESTONE TYPE", True),
+            ]
+        for name, table, identifier, edits, query, column, text, present in option_cases:
+            key = RECORD_KEYS[table]
+            connection.execute("SAVEPOINT option_case")
+            try:
+                connection.execute(f"UPDATE {table} SET " + ", ".join(field + "=?" for field in edits) + f" WHERE {key}=?",
+                                   (*edits.values(), identifier))
+                found = [dict(row)[column] for row in connection.execute(queries[query]) if dict(row)[key] == identifier]
+                actual = bool(found) and text in found[0]
+                check(name, actual == present, found, f"{text!r} {'shown' if present else 'not shown'} for {identifier}")
+            finally:
+                connection.execute("ROLLBACK TO option_case")
+                connection.execute("RELEASE option_case")
+
     overdue = results["q04_overdue_acceptance_payment_milestones"]["rows"]
     check("overdue_rows_use_unconfirmed_actual_completion", all(
-        row["actual_date"] is None and row["planned_date"] < as_of and row["milestone"] in {"Acceptance","Payment"}
+        row["actual_date"] is None and row["planned_date"] < as_of and option(row["milestone"]) not in {"invoice","delivery"}
         for row in overdue
     ), len(overdue), "all selected rows have past due date and no completion recorded by the report date")
     # a milestone completed after the report date was still open on it
     late = {row[0] for row in connection.execute(
-        "SELECT obligation_id FROM obligations WHERE milestone IN ('Acceptance','Payment') AND date(planned_date) < date(?) "
+        "SELECT obligation_id FROM v_obligation_options WHERE milestone_option NOT IN ('invoice','delivery') AND date(planned_date) < date(?) "
         "AND actual_date IS NOT NULL AND date(actual_date) > date(?)", (as_of, as_of))}
     listed = {row["obligation_id"] for row in overdue}
     check("overdue_includes_milestones_completed_after_report_date", late <= listed, sorted(late - listed), "none missing")
@@ -285,7 +552,7 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
     mixed = [row["contract_id"] for row in expiring_rows if not row.get("contract_stage") or (
         row["calculated_notice_date"] is not None and (row["notice_gate"] == draft_gate) != (row["contract_id"] in unsigned))]
     check("expiry_list_shows_stage_and_draft_gate", not mixed, mixed, [])
-    manual_rows = [row for row in results["q05_nonrenewal_notice_review"]["rows"] if row["notice_basis"] != "Calendar"]
+    manual_rows = [row for row in results["q05_nonrenewal_notice_review"]["rows"] if option(row["notice_basis"]) != "calendar"]
     check("noncalendar_dates_not_automatically_subtracted", all(row["calculated_notice_date"] is None for row in manual_rows),
           [{"contract_id":row["contract_id"],"date":row["calculated_notice_date"]} for row in manual_rows], "all NULL")
 
@@ -295,6 +562,11 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
         check("sample_counterparty_count",renamed_count==4,renamed_count,4)
     blank_names=connection.execute("SELECT count(*) FROM contracts WHERE trim(counterparty)='' ").fetchone()[0]
     check("counterparty_names_complete",blank_names==0,blank_names,0)
+    yellow, red = data["metadata"]["threshold_yellow_usd"], data["metadata"]["threshold_red_usd"]
+
+    def band(value) -> str:
+        return "RED" if value >= red else "YELLOW" if value >= yellow else "GREEN"
+
     edge_cases = [
         ("missing_amount_personal_data", {"value_usd":None,"personal_data":"Yes"},"RED"),
         ("missing_amount_controlled", {"value_usd":None,"controlled_technology":"Yes"},"RED"),
@@ -305,9 +577,9 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
         ("missing_authority", {"signature_authority":None},"NEEDS INPUT"),
         ("unknown_risk", {"risk_trigger":"Unclassified"},"NEEDS INPUT"),
         ("numeric_risk", {"risk_trigger":0},"NEEDS INPUT"),
-        ("zero_is_valid", {"value_usd":0},"GREEN"),
-        ("threshold_yellow", {"value_usd":100000},"YELLOW"),
-        ("threshold_red_missing", {"value_usd":250000,"personal_data":None},"RED"),
+        ("zero_is_valid", {"value_usd":0},band(0)),
+        ("threshold_yellow", {"value_usd":yellow},band(yellow)),
+        ("threshold_red_missing", {"value_usd":red,"personal_data":None},"RED"),
         ("known_no_entity", {"entity_verified":"No"},"YELLOW"),
         ("pending_review", {"reviewer_check":"Pending"},"YELLOW"),
     ]
@@ -332,28 +604,13 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input",type=Path,default=HERE.parent/"synthetic_data.json")
-    parser.add_argument("--output-dir",type=Path,default=HERE)
-    parser.add_argument("--as-of",default=None,help="ISO reporting date; defaults to source metadata")
-    parser.add_argument("--audit-dir",type=Path,default=None,help="Optional directory for verification details")
-    parser.add_argument("--accept-custom-dataset",action="store_true",help="Do not enforce frozen fixture counts and boundary records")
-    parser.add_argument("--share-copies",action="store_true",
-        help="Also write <query>_as_of_<date>.csv copies with an as_of_date column for forwarding; standard CSVs are unchanged")
-    args = parser.parse_args()
-    source = args.input.expanduser().resolve()
-    output = args.output_dir.expanduser().resolve()
-    output.mkdir(parents=True,exist_ok=True)
-    data, source_hash = load_source(source)
+def build(args, stage: Path, verification: dict) -> list[str]:
+    data, source_hash, exceptions, references = load_source(args.input.expanduser().resolve())
     metadata = data["metadata"]
     as_of = args.as_of or metadata["as_of"]
     if dt.date.fromisoformat(as_of).isoformat() != as_of:
         raise ValueError("--as-of must be YYYY-MM-DD")
-    db = output / "contracts_demo.sqlite"
-    temporary = output / "contracts_demo.sqlite.tmp"
-    temporary.unlink(missing_ok=True)
-    connection = sqlite3.connect(temporary)
+    connection = sqlite3.connect(stage / "contracts_demo.sqlite")
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys=ON")
     try:
@@ -364,32 +621,152 @@ def main() -> int:
              metadata["threshold_red_usd"], metadata["near_term_days"], source_hash, metadata["notes"],
              json.dumps(metadata,sort_keys=True,ensure_ascii=False)),
         )
-        insert_rows(connection,"contracts",CONTRACT_COLUMNS,data["contracts"])
+        contracts = [dict(row, notice_days=None) if row["contract_id"] in exceptions else row
+                     for row in data["contracts"]]
+        insert_rows(connection,"contracts",CONTRACT_COLUMNS,contracts)
+        connection.executemany("INSERT INTO notice_day_exceptions VALUES (?,?)", exceptions.items())
         insert_rows(connection,"obligations",OBLIGATION_COLUMNS,data["obligations"])
         insert_rows(connection,"compliance_calendar",CALENDAR_COLUMNS,data["compliance_calendar"])
         connection.commit()
         queries = named_queries(HERE/"queries.sql")
-        results = run_queries(connection,output,queries)
-        verification = verify(connection,data,results,not args.accept_custom_dataset,as_of)
+        results = run_queries(connection,stage,queries)
+        verification.update(verify(connection, data, results, not args.accept_custom_dataset, as_of, references, dict(queries)))
         verification.update({
             "as_of_date":as_of,"source_sha256":source_hash,"sqlite_version":sqlite3.sqlite_version,
             "executed_at_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "null_csv_sentinel":NULL_CSV,
         })
-        if args.audit_dir:
-            args.audit_dir.mkdir(parents=True,exist_ok=True)
-            (args.audit_dir/"verification_results.json").write_text(json.dumps(verification,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        if exceptions:
+            verification["notice_days_for_review"] = sorted(exceptions)
+        unknown, cleaned = review_options(data)
+        if unknown:
+            verification["options_for_review"] = unknown
+        if cleaned:
+            verification["options_read_after_cleanup"] = cleaned
         if not verification["all_passed"]:
-            raise AssertionError("Database checks failed")
-        share_copies = write_share_copies(output,results,as_of) if args.share_copies else []
+            failures = [item["name"] for item in verification["checks"] if not item["passed"]]
+            problems = ["Failed checks: " + ", ".join(failures)]
+            for row in results["q05_nonrenewal_notice_review"]["rows"]:
+                gate = row["notice_gate"]
+                if "NOTICE DAYS" in gate or "NOTICE METHOD" in gate:
+                    field = "notice_days" if "NOTICE DAYS" in gate else "notice_method"
+                    problems.append(f"{row['contract_id']}.{field}: {gate}")
+            raise ValueError("\n".join(problems))
+        copies = write_share_copies(stage,results,as_of) if args.share_copies else []
         connection.commit()
+        return copies
     finally:
         connection.close()
-    temporary.replace(db)
+
+
+def publish(files: list[tuple[Path, Path]]) -> None:
+    """Prepare all backups before replacing anything. Roll back a failed rename."""
+    backups = {}
+    for staged, target in files:
+        if target.is_symlink() or (target.exists() and not target.is_file()):
+            raise OSError(f"Expected a regular output file at {target}")
+        if target.exists():
+            backup = staged.with_name(staged.name + ".previous")
+            shutil.copy2(target, backup)
+            backups[target] = backup
+    changed = []
+    try:
+        for staged, target in files:
+            staged.replace(target)
+            changed.append(target)
+    except BaseException:
+        for target in reversed(changed):
+            if target in backups:
+                backups[target].replace(target)
+            else:
+                target.unlink(missing_ok=True)
+        raise
+
+
+def run_batch(args, output: Path, audit: Path | None, verification: dict) -> list[str]:
+    """Stage each file on its destination filesystem, including the success audit."""
+    output.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as stack:
+        stage = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=output, prefix=".build-")))
+        copies = build(args, stage, verification)
+        as_of = verification["as_of_date"]
+        dated = {name: sorted(path.name for path in output.glob(f"{name}_as_of_*.csv") if path.is_file())
+                 for name in verification["query_row_counts"]}
+        if not args.share_copies:
+            # A share copy written earlier for this report date would stay behind unchanged and could be
+            # forwarded as if it belonged to this run. Stop before anything is replaced.
+            earlier = sorted(name for query, names in dated.items() for name in names if name == f"{query}_as_of_{as_of}.csv")
+            if earlier:
+                raise ValueError(
+                    f"This folder already holds share copies dated {as_of} from an earlier run: " + ", ".join(earlier)
+                    + ". This run would leave them unchanged beside new reports. Add --share-copies to replace them,"
+                    " or choose a new, empty --output-dir. Nothing was changed.")
+        names = ["contracts_demo.sqlite"] + [f"{name}.csv" for name in verification["query_row_counts"]] + copies
+        verification["files_written"] = names
+        other_dates = sorted(name for query, found in dated.items() for name in found if name not in copies)
+        if other_dates:
+            verification["dated_copies_left_unchanged"] = other_dates
+        files = [(stage / name, output / name) for name in names]
+        if audit:
+            audit.mkdir(parents=True, exist_ok=True)
+            location = stage if audit == output else Path(stack.enter_context(
+                tempfile.TemporaryDirectory(dir=audit, prefix=".audit-")))
+            record = location / "verification_results.json"
+            record.write_text(json.dumps(verification, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            files.append((record, audit / record.name))
+        # Concurrent writers to one directory must not interleave their batches.
+        for folder in sorted({output, audit} if audit else {output}):
+            lock = folder / ".contracts-publishing"
+            lock.mkdir()
+            stack.callback(lock.rmdir)
+        publish(files)
+        return copies
+
+
+def log_failure(audit: Path | None, verification: dict, error: Exception) -> None:
+    failure = dict(verification, all_passed=False, published=False, error=str(error))
+    print(f"Build failed. Do not share reports from this run. {error}", file=sys.stderr)
+    if audit:
+        try:
+            audit.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", dir=audit, encoding="utf-8", delete=False,
+                                             prefix="verification_failed_", suffix=".json") as log:
+                json.dump(failure, log, indent=2, ensure_ascii=False)
+                log.write("\n")
+            print(f"Error log: {log.name}", file=sys.stderr)
+        except OSError as exc:
+            print(f"Could not save error log: {exc}", file=sys.stderr)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input",type=Path,default=HERE.parent/"synthetic_data.json")
+    parser.add_argument("--output-dir",type=Path,default=HERE)
+    parser.add_argument("--as-of",default=None,help="ISO reporting date; defaults to source metadata")
+    parser.add_argument("--audit-dir",type=Path,default=None,help="Optional directory for verification details")
+    parser.add_argument("--accept-custom-dataset",action="store_true",help="Do not enforce frozen fixture counts and boundary records")
+    parser.add_argument("--share-copies",action="store_true",
+        help="Also write <query>_as_of_<date>.csv copies with an as_of_date column for forwarding; standard CSVs are unchanged")
+    args = parser.parse_args()
+    output = args.output_dir.expanduser().resolve()
+    audit = args.audit_dir.expanduser().resolve() if args.audit_dir else None
+    verification = {}
+    try:
+        share_copies = run_batch(args, output, audit, verification)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, sqlite3.Error, csv.Error) as exc:
+        log_failure(audit, verification, exc)
+        return 1
+    db = output / "contracts_demo.sqlite"
+    as_of = verification["as_of_date"]
     print(json.dumps({"database":str(db),"counts":verification["source_counts"],
         "rag":verification["computed_rag_counts"],"known_value":verification["known_value_summary"],
         "query_rows":verification["query_row_counts"],"checks_passed":len(verification["checks"]),
-        **({"as_of_date":as_of,"share_copies":share_copies} if share_copies else {})},indent=2))
+        **({key: verification[key] for key in ("notice_days_for_review", "options_for_review",
+                                              "options_read_after_cleanup") if key in verification}),
+        **({"as_of_date":as_of,"share_copies":share_copies} if share_copies else {}),
+        "files_written":verification["files_written"],
+        **({"dated_copies_left_unchanged":verification["dated_copies_left_unchanged"]}
+           if "dated_copies_left_unchanged" in verification else {})},indent=2))
     return 0
 
 

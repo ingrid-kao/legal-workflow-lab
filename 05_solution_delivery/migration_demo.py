@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation, localcontext
 import json
 from pathlib import Path
 import re
+import tempfile
 import xml.etree.ElementTree as ET
 
 BASE = Path(__file__).resolve().parent
@@ -226,7 +227,7 @@ def validate_migration(source: list[dict], target: list[dict], scenario: str) ->
 def write_reports(report: dict, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     stem = report["scenario"]
-    (destination / f"{stem}_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (destination / f"{stem}_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     columns = ["issue_id", "code", "source_record_id", "field", "expected", "actual", "owner", "action"]
     with (destination / f"{stem}_exceptions.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=columns)
@@ -245,23 +246,64 @@ def write_reports(report: dict, destination: Path) -> None:
         lines.append(f"| {issue['code']} | {issue['source_record_id']} | {issue['field']} | {issue['action']} |")
     if not report["exceptions"]:
         lines.append("| None detected | All eight records | In-scope metadata | Obtain owner signoff. |")
-    (destination / f"{stem}_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (destination / f"{stem}_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def verified_snapshot() -> tuple[dict, dict[str, bytes]]:
+    """Rebuild both cases in isolation and compare all seven files byte for byte."""
+    source = normalize_source(BASE / "fixtures/source_contracts.xml", BASE / "field_mapping.json")
+    reports = {}
+    with tempfile.TemporaryDirectory() as temp:
+        run = Path(temp)
+        (run / "normalized_source.json").write_bytes((json.dumps(source, indent=2) + "\n").encode("utf-8"))
+        for scenario in ("flawed", "corrected"):
+            target = read_json(BASE / f"fixtures/target_{scenario}.json")
+            reports[scenario] = validate_migration(source, target, scenario)
+            write_reports(reports[scenario], run)
+        files = {p.name: p.read_bytes() for p in sorted(run.iterdir())}
+    expected = {"normalized_source.json"} | {
+        f"{case}_{suffix}" for case in ("flawed", "corrected")
+        for suffix in ("summary.md", "exceptions.csv", "report.json")
+    }
+    if files.keys() != expected:
+        raise ValueError("The comparison did not generate the expected seven reports.")
+    issues = []
+    for name, contents in files.items():
+        archived = BASE / "results" / name
+        if not archived.is_file():
+            issues.append(f"Missing archived report: results/{name}")
+        elif archived.read_bytes() != contents:
+            issues.append(f"Archived report differs: results/{name}")
+    if issues:
+        raise ValueError("\n".join(issues) + "\nPreserve the working copy and investigate before rerunning.")
+    return reports, files
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", choices=["flawed", "corrected", "both"], default="both")
-    parser.add_argument("--output", type=Path, default=BASE / "results")
+    parser.add_argument("--output", type=Path, default=Path("scratch-output"),
+                        help="New or empty output folder (default: ./scratch-output)")
     args = parser.parse_args()
-    source = normalize_source(BASE / "fixtures/source_contracts.xml", BASE / "field_mapping.json")
-    args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "normalized_source.json").write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
-    scenarios = ["flawed", "corrected"] if args.case == "both" else [args.case]
-    for scenario in scenarios:
-        target = read_json(BASE / f"fixtures/target_{scenario}.json")
-        report = validate_migration(source, target, scenario)
-        write_reports(report, args.output)
-        print(f"{scenario}: {report['exception_groups']} exception groups; {report['release_status']}")
+    try:
+        reports, files = verified_snapshot()
+        out = args.output.expanduser().resolve()
+        for protected in (BASE / "results", BASE / "fixtures"):
+            if out.is_relative_to(protected.resolve()):
+                raise ValueError("Choose a new output folder outside results/ and fixtures/.")
+        out.mkdir(parents=True, exist_ok=True)
+        if any(out.iterdir()):
+            raise ValueError(f"Output folder is not empty: {out}. Choose a new folder.")
+        for name, contents in files.items():
+            if args.case in ("both", name.split("_", 1)[0]) or name == "normalized_source.json":
+                with (out / name).open("xb") as stream:
+                    stream.write(contents)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
+    for scenario, report in reports.items():
+        if args.case in ("both", scenario):
+            print(f"{scenario}: {report['exception_groups']} exception groups; {report['release_status']}")
+    print(f"All seven archived files matched. New reports: {out}")
     return 0
 
 
