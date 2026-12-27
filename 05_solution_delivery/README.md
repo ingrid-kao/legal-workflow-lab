@@ -17,17 +17,21 @@ The four planted defects are a missing owner, a shared destination ID affecting 
 
 ## Run it
 
-Python 3.10 or later; standard library only. No credentials or installation are needed.
+**[Download migration ZIP](migration-review.zip)**. The ZIP contains all 14 required files and a bilingual guide. [Review the file list](#evidence-and-files).
+
+Keep the ZIP intact and extract a working copy. Open a terminal in `05_solution_delivery` and run one command at a time with Python 3.10 or later. The standard library is sufficient.
+
+Compare the seven archived files in `results/` and check that all 30 tests pass. If a file differs or is missing, stop and investigate. Keep the original and the working copy for comparison.
 
 ```sh
-python3 migration_demo.py
-python3 test_migration.py
 python3 verify_demo.py
+python3 test_migration.py
+python3 migration_demo.py --output scratch-output
 ```
 
-These commands also work by absolute path from another directory. `--output /your/local/folder` writes reports somewhere else. The checker does not modify source or destination fixtures.
+The second command lists each test. The last command checks the archive again and saves fresh reports in `scratch-output/`. Choose a new, empty folder for each run. Both the verifier and the report generator leave `results/` intact.
 
-The 30 executed tests cover record identity as well as counts, independently changed target values, case-insensitive destination collisions, owner and access metadata, real dates, revisions, exact decimals, null versus zero and unsafe XML. These are seeded examples and control tests, not estimates of production accuracy.
+The checks cover record identity, field values, calendar dates, revisions, exact amounts and access metadata. They distinguish a missing amount from zero. The results apply to the eight fictional contracts.
 
 ## What is checked
 
@@ -44,12 +48,31 @@ The source parser accepts UTF-8 XML only and rejects DTD/entity declarations, re
 
 ## Evidence and files
 
-- [field_mapping.json](field_mapping.json): mapping, nullable amount policy and approved access groups.
-- [fixtures/source_contracts.xml](fixtures/source_contracts.xml): authoritative source snapshot.
-- [fixtures/target_flawed.json](fixtures/target_flawed.json) and [fixtures/target_corrected.json](fixtures/target_corrected.json): independent destination snapshots.
-- [migration_demo.py](migration_demo.py): comparison and JSON/CSV/Markdown reporting.
-- [test_migration.py](test_migration.py): executable control tests.
-- [results/](results/): source normalization, exception records and before/after decisions.
+Keep the folder names and file names as listed. Use files from the same download throughout the comparison.
+
+**Programs and field mapping**
+
+- [verify_demo.py](verify_demo.py)
+- [test_migration.py](test_migration.py)
+- [migration_demo.py](migration_demo.py)
+- [field_mapping.json](field_mapping.json)
+
+**Source and destination records**
+
+- [fixtures/source_contracts.xml](fixtures/source_contracts.xml)
+- [fixtures/target_flawed.json](fixtures/target_flawed.json)
+- [fixtures/target_corrected.json](fixtures/target_corrected.json)
+
+**Archived comparison files**
+
+- [results/corrected_exceptions.csv](results/corrected_exceptions.csv)
+- [results/corrected_report.json](results/corrected_report.json)
+- [results/corrected_summary.md](results/corrected_summary.md)
+- [results/flawed_exceptions.csv](results/flawed_exceptions.csv)
+- [results/flawed_report.json](results/flawed_report.json)
+- [results/flawed_summary.md](results/flawed_summary.md)
+- [results/normalized_source.json](results/normalized_source.json)
+
 
 The fictional source contains seven stated amounts totaling USD 622,000.50 and one unknown amount. That is a source-register total, not a transaction outcome or a savings claim. Actual document completeness, permissions, retention and production change approval remain separate release gates.
 

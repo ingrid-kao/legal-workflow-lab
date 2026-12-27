@@ -108,12 +108,18 @@ python3 01_ai_review/scripts/score_saved_results.py
 python3 02_legal_ops/database/build_database.py
 node 02_legal_ops/automation/run_demo.js
 node 02_legal_ops/automation/test_triage.js
-python3 05_solution_delivery/migration_demo.py
-python3 05_solution_delivery/test_migration.py
 python3 06_knowledge_operations/check_knowledge.py
 python3 -m unittest discover -s 06_knowledge_operations/tests -v
 node tools/test_review_demo.cjs
 node tools/test_review_view.cjs
+```
+
+[Download the migration files](05_solution_delivery/migration-review.zip) or [check the required files](05_solution_delivery/README.md#evidence-and-files). Keep the original ZIP and work in an extracted copy. Run the migration commands one at a time from the folder containing 05_solution_delivery. Stop if verification fails. Use a new output folder each time.
+
+```sh
+python3 05_solution_delivery/verify_demo.py
+python3 05_solution_delivery/test_migration.py
+python3 05_solution_delivery/migration_demo.py --output 05_solution_delivery/scratch-output
 ```
 
 The scorer checks saved outputs; it does not start a new model review. The SQLite script rebuilds the fictional database and six CSV reports. The intake script returns a review route, missing facts and reviewer groups. Routing and approval to sign remain separate decisions.

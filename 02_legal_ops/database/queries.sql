@@ -116,12 +116,19 @@ ORDER BY (c.actual_signature IS NULL OR date(c.actual_signature) > date(s.as_of_
          n.calculated_notice_date, n.contract_id;
 
 -- name: q06_budget_invoice_exceptions
-WITH exception_rows AS (
+WITH balances AS (
+    -- Recover each whole-cent amount before subtracting. NULL stays unknown.
+    SELECT o.*,
+           CAST(round(o.invoiced_usd * 100) AS INTEGER)
+         - CAST(round(o.paid_usd * 100) AS INTEGER) AS balance_cents
+    FROM obligations o
+),
+exception_rows AS (
     SELECT o.*,
        CASE WHEN o.budget_usd IS NOT NULL AND o.actual_cost_usd IS NOT NULL
             THEN o.actual_cost_usd - o.budget_usd ELSE NULL END AS actual_over_budget_usd,
-       CASE WHEN o.invoiced_usd IS NOT NULL AND o.paid_usd IS NOT NULL
-            THEN o.invoiced_usd - o.paid_usd ELSE NULL END AS invoiced_less_paid_usd,
+       CASE WHEN o.balance_cents % 100 = 0 THEN o.balance_cents / 100
+            ELSE o.balance_cents / 100.0 END AS invoiced_less_paid_usd,
        CASE WHEN o.budget_usd IS NULL OR o.committed_usd IS NULL
                   OR o.actual_cost_usd IS NULL OR o.invoiced_usd IS NULL OR o.paid_usd IS NULL
             THEN 'NEEDS INPUT' ELSE 'EXCEPTION' END AS financial_status,
@@ -135,9 +142,11 @@ WITH exception_rows AS (
                 THEN 'COMMITTED ABOVE BUDGET; ' ELSE '' END ||
            CASE WHEN o.invoiced_usd > o.committed_usd
                 THEN 'INVOICE ABOVE COMMITMENT; ' ELSE '' END ||
-           CASE WHEN o.paid_usd > o.invoiced_usd
+           CASE WHEN o.balance_cents < 0
                 THEN 'PAYMENT ABOVE INVOICE; ' ELSE '' END ||
-           CASE WHEN o.invoiced_usd > 0 AND length(trim(ifnull(o.invoice_number, ''))) = 0
+           CASE WHEN o.invoiced_usd > 0
+                     AND length(trim(ifnull(o.invoice_number, ''),
+                                     (SELECT characters FROM v_review_whitespace))) = 0
                 THEN 'MISSING INVOICE NUMBER; ' ELSE '' END ||
            CASE WHEN o.acceptance_required = 'Yes'
                      AND ifnull(o.acceptance_evidence, '') <> 'Verified'
@@ -145,7 +154,7 @@ WITH exception_rows AS (
                 THEN 'ACCEPTANCE EVIDENCE NOT VERIFIED; ' ELSE '' END,
            '; '
        ) AS exception_reasons
-    FROM obligations o
+    FROM balances o
 )
 SELECT e.obligation_id, e.contract_id, c.counterparty, e.milestone, e.owner,
        e.budget_usd, e.committed_usd, e.actual_cost_usd,

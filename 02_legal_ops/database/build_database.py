@@ -5,13 +5,17 @@ from __future__ import annotations
 
 import argparse
 import csv
+from contextlib import ExitStack
 import datetime as dt
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import sys
+import tempfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -49,7 +53,37 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def load_source(path: Path) -> tuple[dict, str]:
+def invoice_balances(raw: bytes, obligations: list[dict]) -> dict[str, int | None]:
+    """Compute an independent cent reference from the exact JSON numbers."""
+    balances = {}
+    # Keep the ordinary JSON types for the rest of the register, including notice_days.
+    exact_rows = json.loads(raw, parse_float=Decimal)["obligations"]
+    for row, imported in zip(exact_rows, obligations, strict=True):
+        identifier = row["obligation_id"]
+        cents = {}
+        for key in ("invoiced_usd", "paid_usd"):
+            value = row[key]
+            if value is None:
+                cents[key] = None
+                continue
+            amount = Decimal(value)
+            # Do not invent a rounding policy for fractional cents or silently
+            # saturate SQLite's signed integer conversion.
+            if (not amount.is_finite() or amount.copy_abs() > Decimal("92233720368547758.07")
+                    or amount != amount.quantize(Decimal("0.01"))):
+                raise ValueError(f"{identifier}.{key}: enter a USD amount in whole cents within SQLite range")
+            if amount != Decimal(str(imported[key])):
+                raise ValueError(f"{identifier}.{key}: import would lose cents")
+            cents[key] = int(amount * 100)
+        invoice, paid = cents["invoiced_usd"], cents["paid_usd"]
+        balance = None if invoice is None or paid is None else invoice - paid
+        if balance is not None and not -(2**63) <= balance < 2**63:
+            raise ValueError(f"{identifier}: invoice balance exceeds the integer cent range")
+        balances[identifier] = balance
+    return balances
+
+
+def load_source(path: Path) -> tuple[dict, str, dict[str, str], dict[str, int | None]]:
     raw = path.read_bytes()
     data = json.loads(raw)
     required = {"metadata", "contracts", "obligations", "compliance_calendar"}
@@ -71,7 +105,27 @@ def load_source(path: Path) -> tuple[dict, str]:
                 if key in MONEY_FIELDS and value is not None:
                     if isinstance(value, bool) or not isinstance(value, (int, float)):
                         raise ValueError(f"Money must be a JSON number or null, not {value!r}")
-    return data, sha256_bytes(raw)
+    # Check the JSON types before binding values to SQLite. In Python, bool
+    # is a subclass of int. Only an explicit integer zero is a zero-day term.
+    for table, key, fields in [
+        ("contracts", "contract_id", ("notice_days", "notice_method")),
+        ("obligations", "obligation_id", ("invoice_number",)),
+    ]:
+        for row in data[table]:
+            for field in fields:
+                if field not in row:
+                    raise ValueError(f"{row.get(key, table)}: missing {field}. Use null for an unknown value.")
+    exceptions = {}
+    for row in data["contracts"]:
+        days = row["notice_days"]
+        renewal = row["renewal_date"]
+        latest = dt.date.fromisoformat(renewal) if renewal else dt.date.max
+        if days is not None and (type(days) is not int or not 0 <= days <= (latest - dt.date.min).days):
+            try:
+                exceptions[row["contract_id"]] = json.dumps(days, allow_nan=False)
+            except ValueError as exc:
+                raise ValueError(f"{row['contract_id']}: invalid JSON value for notice_days") from exc
+    return data, sha256_bytes(raw), exceptions, invoice_balances(raw, data["obligations"])
 
 
 def insert_rows(connection: sqlite3.Connection, table: str, columns: list[str], rows: list[dict]) -> None:
@@ -137,7 +191,8 @@ def write_share_copies(output: Path, results: dict, as_of: str) -> list[str]:
     return names
 
 
-def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_checks: bool, as_of: str) -> dict:
+def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_checks: bool,
+           as_of: str, balances: dict[str, int | None]) -> dict:
     checks = []
 
     def check(name: str, condition: bool, actual, expected) -> None:
@@ -161,6 +216,14 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
         ("compliance_calendar", CALENDAR_COLUMNS, "compliance_id"),
     ]:
         actual_rows = {row[key]: dict(row) for row in connection.execute(f"SELECT * FROM {table}")}
+        # Include quarantined source values in the exact-value comparison.
+        if table == "contracts":
+            for identifier, original in connection.execute(
+                "SELECT contract_id, original_json FROM notice_day_exceptions"
+            ):
+                if actual_rows[identifier]["notice_days"] is not None:
+                    raise ValueError(f"{identifier}: unverified notice_days entered the calculation")
+                actual_rows[identifier]["notice_days"] = json.loads(original)
         expected_rows = {}
         for raw in data[table]:
             mapped = dict(raw)
@@ -169,6 +232,23 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
             expected_rows[mapped[key]] = mapped
         check(f"exact_source_values_{table}", actual_rows == expected_rows,
               "all source values preserved" if actual_rows == expected_rows else "mismatch", "all source values preserved")
+
+    # q06 reports exceptions only. A missing input or an overpayment must be
+    # present. Any other reported row must still carry the correct signed balance.
+    reported = {row["obligation_id"]: row for row in results["q06_budget_invoice_exceptions"]["rows"]}
+    balance_errors = []
+    for identifier, expected in balances.items():
+        row = reported.get(identifier)
+        if row is None:
+            if expected is None or expected < 0:
+                balance_errors.append(identifier)
+            continue
+        amount = row["invoiced_less_paid_usd"]
+        actual = None if amount is None else Decimal(str(amount)) * 100
+        flagged = "PAYMENT ABOVE INVOICE" in row["exception_reasons"]
+        if actual != expected or flagged != (expected is not None and expected < 0):
+            balance_errors.append(identifier)
+    check("q06_invoice_balances_and_payment_flags", not balance_errors, balance_errors, [])
 
     computed_counts = dict(connection.execute("SELECT computed_rag, count(*) FROM v_contract_risk GROUP BY computed_rag"))
     mismatches = [dict(row) for row in connection.execute(
@@ -332,28 +412,13 @@ def verify(connection: sqlite3.Connection, data: dict, results: dict, frozen_che
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input",type=Path,default=HERE.parent/"synthetic_data.json")
-    parser.add_argument("--output-dir",type=Path,default=HERE)
-    parser.add_argument("--as-of",default=None,help="ISO reporting date; defaults to source metadata")
-    parser.add_argument("--audit-dir",type=Path,default=None,help="Optional directory for verification details")
-    parser.add_argument("--accept-custom-dataset",action="store_true",help="Do not enforce frozen fixture counts and boundary records")
-    parser.add_argument("--share-copies",action="store_true",
-        help="Also write <query>_as_of_<date>.csv copies with an as_of_date column for forwarding; standard CSVs are unchanged")
-    args = parser.parse_args()
-    source = args.input.expanduser().resolve()
-    output = args.output_dir.expanduser().resolve()
-    output.mkdir(parents=True,exist_ok=True)
-    data, source_hash = load_source(source)
+def build(args, stage: Path, verification: dict) -> list[str]:
+    data, source_hash, exceptions, balances = load_source(args.input.expanduser().resolve())
     metadata = data["metadata"]
     as_of = args.as_of or metadata["as_of"]
     if dt.date.fromisoformat(as_of).isoformat() != as_of:
         raise ValueError("--as-of must be YYYY-MM-DD")
-    db = output / "contracts_demo.sqlite"
-    temporary = output / "contracts_demo.sqlite.tmp"
-    temporary.unlink(missing_ok=True)
-    connection = sqlite3.connect(temporary)
+    connection = sqlite3.connect(stage / "contracts_demo.sqlite")
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys=ON")
     try:
@@ -364,31 +429,127 @@ def main() -> int:
              metadata["threshold_red_usd"], metadata["near_term_days"], source_hash, metadata["notes"],
              json.dumps(metadata,sort_keys=True,ensure_ascii=False)),
         )
-        insert_rows(connection,"contracts",CONTRACT_COLUMNS,data["contracts"])
+        contracts = [dict(row, notice_days=None) if row["contract_id"] in exceptions else row
+                     for row in data["contracts"]]
+        insert_rows(connection,"contracts",CONTRACT_COLUMNS,contracts)
+        connection.executemany("INSERT INTO notice_day_exceptions VALUES (?,?)", exceptions.items())
         insert_rows(connection,"obligations",OBLIGATION_COLUMNS,data["obligations"])
         insert_rows(connection,"compliance_calendar",CALENDAR_COLUMNS,data["compliance_calendar"])
         connection.commit()
         queries = named_queries(HERE/"queries.sql")
-        results = run_queries(connection,output,queries)
-        verification = verify(connection,data,results,not args.accept_custom_dataset,as_of)
+        results = run_queries(connection,stage,queries)
+        verification.update(verify(connection, data, results, not args.accept_custom_dataset, as_of, balances))
         verification.update({
             "as_of_date":as_of,"source_sha256":source_hash,"sqlite_version":sqlite3.sqlite_version,
             "executed_at_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "null_csv_sentinel":NULL_CSV,
         })
-        if args.audit_dir:
-            args.audit_dir.mkdir(parents=True,exist_ok=True)
-            (args.audit_dir/"verification_results.json").write_text(json.dumps(verification,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        if exceptions:
+            verification["notice_days_for_review"] = sorted(exceptions)
         if not verification["all_passed"]:
-            raise AssertionError("Database checks failed")
-        share_copies = write_share_copies(output,results,as_of) if args.share_copies else []
+            failures = [item["name"] for item in verification["checks"] if not item["passed"]]
+            problems = ["Failed checks: " + ", ".join(failures)]
+            for row in results["q05_nonrenewal_notice_review"]["rows"]:
+                gate = row["notice_gate"]
+                if "NOTICE DAYS" in gate or "NOTICE METHOD" in gate:
+                    field = "notice_days" if "NOTICE DAYS" in gate else "notice_method"
+                    problems.append(f"{row['contract_id']}.{field}: {gate}")
+            raise ValueError("\n".join(problems))
+        copies = write_share_copies(stage,results,as_of) if args.share_copies else []
         connection.commit()
+        return copies
     finally:
         connection.close()
-    temporary.replace(db)
+
+
+def publish(files: list[tuple[Path, Path]]) -> None:
+    """Prepare all backups before replacing anything. Roll back a failed rename."""
+    backups = {}
+    for staged, target in files:
+        if target.is_symlink() or (target.exists() and not target.is_file()):
+            raise OSError(f"Expected a regular output file at {target}")
+        if target.exists():
+            backup = staged.with_name(staged.name + ".previous")
+            shutil.copy2(target, backup)
+            backups[target] = backup
+    changed = []
+    try:
+        for staged, target in files:
+            staged.replace(target)
+            changed.append(target)
+    except BaseException:
+        for target in reversed(changed):
+            if target in backups:
+                backups[target].replace(target)
+            else:
+                target.unlink(missing_ok=True)
+        raise
+
+
+def run_batch(args, output: Path, audit: Path | None, verification: dict) -> list[str]:
+    """Stage each file on its destination filesystem, including the success audit."""
+    output.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as stack:
+        stage = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=output, prefix=".build-")))
+        copies = build(args, stage, verification)
+        names = ["contracts_demo.sqlite"] + [f"{name}.csv" for name in verification["query_row_counts"]] + copies
+        files = [(stage / name, output / name) for name in names]
+        if audit:
+            audit.mkdir(parents=True, exist_ok=True)
+            location = stage if audit == output else Path(stack.enter_context(
+                tempfile.TemporaryDirectory(dir=audit, prefix=".audit-")))
+            record = location / "verification_results.json"
+            record.write_text(json.dumps(verification, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            files.append((record, audit / record.name))
+        # Concurrent writers to one directory must not interleave their batches.
+        for folder in sorted({output, audit} if audit else {output}):
+            lock = folder / ".contracts-publishing"
+            lock.mkdir()
+            stack.callback(lock.rmdir)
+        publish(files)
+        return copies
+
+
+def log_failure(audit: Path | None, verification: dict, error: Exception) -> None:
+    failure = dict(verification, all_passed=False, published=False, error=str(error))
+    print(f"Build failed. Do not share reports from this run. {error}", file=sys.stderr)
+    if audit:
+        try:
+            audit.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", dir=audit, encoding="utf-8", delete=False,
+                                             prefix="verification_failed_", suffix=".json") as log:
+                json.dump(failure, log, indent=2, ensure_ascii=False)
+                log.write("\n")
+            print(f"Error log: {log.name}", file=sys.stderr)
+        except OSError as exc:
+            print(f"Could not save error log: {exc}", file=sys.stderr)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input",type=Path,default=HERE.parent/"synthetic_data.json")
+    parser.add_argument("--output-dir",type=Path,default=HERE)
+    parser.add_argument("--as-of",default=None,help="ISO reporting date; defaults to source metadata")
+    parser.add_argument("--audit-dir",type=Path,default=None,help="Optional directory for verification details")
+    parser.add_argument("--accept-custom-dataset",action="store_true",help="Do not enforce frozen fixture counts and boundary records")
+    parser.add_argument("--share-copies",action="store_true",
+        help="Also write <query>_as_of_<date>.csv copies with an as_of_date column for forwarding; standard CSVs are unchanged")
+    args = parser.parse_args()
+    output = args.output_dir.expanduser().resolve()
+    audit = args.audit_dir.expanduser().resolve() if args.audit_dir else None
+    verification = {}
+    try:
+        share_copies = run_batch(args, output, audit, verification)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, sqlite3.Error, csv.Error) as exc:
+        log_failure(audit, verification, exc)
+        return 1
+    db = output / "contracts_demo.sqlite"
+    as_of = verification["as_of_date"]
     print(json.dumps({"database":str(db),"counts":verification["source_counts"],
         "rag":verification["computed_rag_counts"],"known_value":verification["known_value_summary"],
         "query_rows":verification["query_row_counts"],"checks_passed":len(verification["checks"]),
+        **({"notice_days_for_review":verification["notice_days_for_review"]}
+           if "notice_days_for_review" in verification else {}),
         **({"as_of_date":as_of,"share_copies":share_copies} if share_copies else {})},indent=2))
     return 0
 

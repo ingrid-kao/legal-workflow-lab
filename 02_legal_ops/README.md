@@ -61,6 +61,14 @@ python3 database/build_database.py --as-of 2026-12-01 --output-dir reports/2026-
 
 After the checks pass, `--share-copies` writes a copy of each result named with its reporting date, such as `q04_overdue_acceptance_payment_milestones_as_of_2026-12-01.csv`, with the date repeated in a first column, `as_of_date`. The date is a calendar day, as in the rest of the database. The six standard CSV files keep their names and columns, and a copy with no rows still shows its date in the file name.
 
+The database, six reports and any dated copies are prepared together. If validation fails, the previous files stay in place. Check the error shown in the terminal. With `--audit-dir`, each failure also has its own log in that folder.
+
+In q01 and q05, a missing or invalid notice period leaves the date open for manual review. Check the original agreement for the number of calendar days and the method of notice. The period must be a nonnegative integer and the method cannot be blank. In q06, an invoice number consisting only of whitespace counts as missing when the invoiced amount is positive. The database preserves the original entries, including tabs, nonbreaking spaces and full-width spaces.
+
+**Invoice balances in q06**
+
+For a $48,000 invoice and a payment of $48,000.01, q06 flags an overpayment and shows a balance of −$0.01. If either amount is missing, the balance remains unknown. Enter both totals in dollars. The query subtracts the payment from the invoice in integer cents. The builder checks the result against the original amounts and stops for review if either total includes a fraction of a cent.
+
 ## Run the local intake example
 
 Use Node.js 18 or later. No package installation is needed.
