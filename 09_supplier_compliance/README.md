@@ -27,7 +27,7 @@ Until the first issue, these tools elsewhere in this repository are the ones a s
 
 ## On the website
 
-The website has plain-language guides for the same readers. The newest, [Seal or signature? What changes when a Taiwanese company sets up in the U.S.](https://ingridkao.com/suppliers/seal-or-signature/), follows a fictional U.S. subsidiary, formed in Delaware with offices in California and New York and a warehouse in Arizona, from the parent's investment approval or filing in Taiwan to the subsidiary's first lease, bank account and check, with a Chinese summary and a PDF. The other guides are on the [U.S. guides](https://ingridkao.com/suppliers/) page.
+The website has plain-language guides for the same readers. The newest, [Seal or signature? What changes when a Taiwanese company sets up in the U.S.](https://ingridkao.com/suppliers/seal-or-signature/), follows a fictional U.S. subsidiary, formed in Delaware with offices in California and New York and a warehouse in Arizona, from the parent's investment approval or filing in Taiwan to the subsidiary's first lease, bank account and check, with a Chinese summary and a PDF. The other guides are on the [U.S. expansion guides](https://ingridkao.com/suppliers/) page.
 
 ## What an issue contains
 
