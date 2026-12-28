@@ -59,6 +59,27 @@ def ids_to_check(records):
 def quoted(ids):
     return ', '.join(json.dumps(i) for i in ids)
 
+def shown_id(value):
+    """The ID with each space or hidden character written out, as in SC-104[U+00A0], so that a forwarded copy shows the difference."""
+    return ''.join('[U+%04X]' % ord(ch) if ch in ID_BLANKS else ch for ch in value)
+
+ID_DUPLICATE_STEP = 'Possible duplicate request ID. Check the original review record before routing the contract for signature.'
+ID_SINGLE_STEP = 'Check the request ID against the original review record.'
+
+def id_checks(records):
+    """One note per stored ID that needs a look. The JSON report, the text summary and the share copy all use these notes."""
+    notes = []
+    for record_id in ids_to_check(records):
+        near = similar_ids(records, record_id)
+        odd = bare_id(record_id) != record_id
+        if near:
+            why = ('Holds a space or hidden character. ' if odd else '')+'Same as '+', '.join(shown_id(i) for i in near)+' apart from a space or hidden character'
+        else:
+            why = 'Holds a space or hidden character. No other stored ID matches it'
+        notes.append({'id':record_id, 'id_as_stored':shown_id(record_id), 'check':why,
+                      'next_step':ID_DUPLICATE_STEP if near else ID_SINGLE_STEP, 'similar_ids':near})
+    return notes
+
 def find_record(records, record_id):
     """Exact lookup. It stops when another stored ID is the same apart from spaces or hidden characters; no ID is corrected or merged."""
     near = similar_ids(records, record_id)
@@ -506,12 +527,14 @@ def report(events, as_of):
               'insurance_alert_counts':insurance_counts,
               'insurance_note':'The report checks proof of insurance. It does not verify coverage.',
               'rows':rows}
-    suspect = ids_to_check(records)
-    if suspect:  # present only when there is something to check, so reports of other stores stay as they were
-        result['request_ids_to_check'] = suspect
+    notes = id_checks(records)
+    if notes:  # present only when there is something to check, so reports of other stores stay as they were
+        result['request_ids_to_check'] = [note['id'] for note in notes]
+        result['request_id_checks'] = notes
     return result
 
 SHARE_COLUMNS = ('as_of_date_utc','log_last_event','log_last_event_sha256','events_counted','exported_at_utc')
+SHARE_ID_COLUMNS = ('id_as_stored','id_check','id_next_step')
 
 def write_share_copy(out, events, result):
     """Write a copy of the weekly register that keeps its UTC report date and its source when forwarded.
@@ -519,7 +542,8 @@ def write_share_copy(out, events, result):
     The file name carries the report date and the number of the last event in the log, so copies made on the same
     day after further actions sit side by side, and a copy with no rows still shows both. The first columns repeat
     the report date, the last event and its hash, the number of events dated on or before the report date, and the
-    export time (UTC). weekly_register.csv is left unchanged.
+    export time (UTC). Next to id, three columns carry the report's request ID notes: the ID with any space or hidden
+    character written out, why it needs a look and what to do first. weekly_register.csv is left unchanged.
     """
     last = events[-1] if events else None
     cutoff = datetime.combine(day(result['as_of'])+timedelta(days=1), time(), timezone.utc)
@@ -527,10 +551,15 @@ def write_share_copy(out, events, result):
               'log_last_event_sha256':last['hash'] if last else '',
               'events_counted':sum(iso(e['at']) < cutoff for e in events), 'exported_at_utc':utcstamp()}
     path = Path(out)/('weekly_register_as_of_'+result['as_of']+'_UTC_event_'+str(source['log_last_event'])+'.csv')
+    notes = {note['id']:note for note in result.get('request_id_checks',[])}
+    def noted(row):
+        note = notes.get(row['id'])
+        return {**source, **row, 'id_as_stored':shown_id(row['id']),
+                'id_check':note['check'] if note else '', 'id_next_step':note['next_step'] if note else ''}
     with path.open('w',newline='',encoding='utf-8') as stream:
-        writer = csv.DictWriter(stream,fieldnames=SHARE_COLUMNS+tuple(WEEKLY_COLUMNS))
+        writer = csv.DictWriter(stream,fieldnames=SHARE_COLUMNS+tuple(WEEKLY_COLUMNS[:1])+SHARE_ID_COLUMNS+tuple(WEEKLY_COLUMNS[1:]))
         writer.writeheader()
-        writer.writerows({**source,**row} for row in result['rows'])
+        writer.writerows(noted(row) for row in result['rows'])
     return path
 
 def slack_text(result):
@@ -551,7 +580,8 @@ def slack_text(result):
       'Period: '+result['week_start']+' to '+result['as_of']+' (UTC; Monday to as-of date)',
       f"Volume: {result['submitted_this_week']} submitted; {result['executed_this_week']} executed this week; {result['open_count']} open / {result['total_records']} total.",
       'Queue by stage: '+stage, 'Queue by owner: '+owners,
-      *(['Request IDs to check (a space or hidden character, or the same apart from one): '+quoted(result['request_ids_to_check'])]
+      *(['Request IDs to check (a space or hidden character, or the same apart from one): '+quoted(result['request_ids_to_check']),
+         *('  '+note['id_as_stored']+': '+note['check']+'. '+note['next_step'] for note in result.get('request_id_checks',[]))]
         if result.get('request_ids_to_check') else []),
       'Overdue needed-by (active only): '+(', '.join(result['overdue_ids']) or 'None'),
       'Open aging (calendar days since intake): '+(ages or 'None'),
@@ -654,7 +684,7 @@ def parser():
             cmd.add_argument('--role',required=True); cmd.add_argument('--reviewer-id',required=True)
     rep=subs.add_parser('report'); rep.add_argument('--as-of',default='2026-11-11'); rep.add_argument('--out-dir',default=str(ROOT/'exports'))
     rep.add_argument('--share-copy',action='store_true',
-        help='Also write weekly_register_as_of_<date>_UTC_event_<n>.csv, which names its report date and the last event in the log; weekly_register.csv is unchanged')
+        help='Also write weekly_register_as_of_<date>_UTC_event_<n>.csv, which names its report date and the last event in the log and shows request IDs to check; weekly_register.csv is unchanged')
     reg=subs.add_parser('export-register'); reg.add_argument('--as-of',default='2026-11-11'); reg.add_argument('--file',default=str(ROOT/'live_register.json'))
     return p
 
@@ -701,6 +731,10 @@ def main(argv=None):
             share=write_share_copy(out,events,result) if args.share_copy else None
             print(slack_text(result),end=''); print('Exports: '+str(out.resolve()))
             if share: print('Share copy: '+share.name)
+            if result.get('request_id_checks'):
+                print('Request ID notes are in weekly_report.json and slack_ready.txt'+(' and in the share copy' if share else '')
+                      +'. weekly_register.csv keeps its fixed columns for import and has no column for them'
+                      +('.' if share else '; add --share-copy for a copy to forward.'))
         return 0
     except (WorkflowError,OSError,json.JSONDecodeError) as exc:
         print('ERROR: '+str(exc),file=sys.stderr); return 2

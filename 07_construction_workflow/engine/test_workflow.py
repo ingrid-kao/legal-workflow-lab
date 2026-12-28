@@ -442,6 +442,52 @@ class StoreAndReportTests(unittest.TestCase):
             if entry['next_step']:
                 self.assertIn(entry['owner']+': '+entry['next_step'],text)
 
+    def test_share_copy_shows_request_ids_to_check_from_the_same_notes_as_the_report(self):
+        self.legacy('SC-104','SC-104\u00a0','SC-200'); before=self.path.read_bytes()
+        out=self.path.parent/'shared'
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-12-02','--out-dir',str(out),'--share-copy']),0)
+        self.assertEqual(self.path.read_bytes(),before)   # the report writes nothing to the store
+        result=json.loads((out/'weekly_report.json').read_text(encoding='utf-8'))
+        notes={n['id']:n for n in result['request_id_checks']}
+        self.assertEqual(result['request_ids_to_check'],['SC-104','SC-104\u00a0']); self.assertEqual(sorted(notes),['SC-104','SC-104\u00a0'])
+        self.assertEqual(notes['SC-104\u00a0']['id_as_stored'],'SC-104[U+00A0]')
+        self.assertEqual(notes['SC-104']['check'],'Same as SC-104[U+00A0] apart from a space or hidden character')
+        self.assertEqual(notes['SC-104\u00a0']['check'],'Holds a space or hidden character. Same as SC-104 apart from a space or hidden character')
+        self.assertEqual({n['next_step'] for n in notes.values()},{w.ID_DUPLICATE_STEP})
+        with next(out.glob('weekly_register_as_of_*')).open(encoding='utf-8',newline='') as source:
+            rows={r['id']:r for r in csv.DictReader(source)}
+        self.assertEqual(sorted(rows),['SC-104','SC-104\u00a0','SC-200'])   # the ID itself stays as stored
+        for key,note in notes.items():
+            self.assertEqual((rows[key]['id_as_stored'],rows[key]['id_check'],rows[key]['id_next_step']),(note['id_as_stored'],note['check'],note['next_step']))
+            self.assertEqual(rows[key]['status'],'Intake')   # the stored status is not rewritten
+        self.assertEqual((rows['SC-200']['id_as_stored'],rows['SC-200']['id_check'],rows['SC-200']['id_next_step']),('SC-200','',''))
+        text=(out/'slack_ready.txt').read_text(encoding='utf-8')
+        self.assertIn('  SC-104[U+00A0]: '+notes['SC-104\u00a0']['check']+'. '+w.ID_DUPLICATE_STEP,text)
+        with (out/'weekly_register.csv').open(encoding='utf-8',newline='') as source:
+            self.assertEqual(csv.DictReader(source).fieldnames,list(w.WEEKLY_COLUMNS))   # the import file keeps its columns
+        self.assertIn('Request ID notes are in weekly_report.json and slack_ready.txt and in the share copy. weekly_register.csv keeps its fixed columns for import',printed.getvalue())
+
+    def test_several_look_alike_ids_each_name_the_others_and_a_separate_id_is_left_alone(self):
+        self.legacy('SC-104','SC-104 ','SC-104\u00a0','SC-104\u3000','SC-105')
+        result=w.report(self.store.read()[0],date(2026,12,2)); notes={n['id']:n for n in result['request_id_checks']}
+        self.assertEqual(sorted(notes),['SC-104','SC-104 ','SC-104\u00a0','SC-104\u3000'])
+        self.assertEqual(notes['SC-104']['check'],'Same as SC-104[U+0020], SC-104[U+00A0], SC-104[U+3000] apart from a space or hidden character')
+        self.assertEqual(notes['SC-104\u3000']['similar_ids'],['SC-104','SC-104 ','SC-104\u00a0'])
+        self.assertNotIn('SC-105',notes)
+
+    def test_a_single_id_with_a_hidden_character_is_worded_apart_from_a_possible_duplicate(self):
+        self.legacy('SC-104\u00a0','SC-200')
+        result=w.report(self.store.read()[0],date(2026,12,2))
+        self.assertEqual(result['request_id_checks'],[{'id':'SC-104\u00a0','id_as_stored':'SC-104[U+00A0]',
+            'check':'Holds a space or hidden character. No other stored ID matches it','next_step':w.ID_SINGLE_STEP,'similar_ids':[]}])
+        self.assertNotIn('duplicate',w.slack_text(result).split('Request IDs to check')[1].split('Overdue')[0])
+        out=self.path.parent/'plain'
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(w.main(['--db',str(self.path),'report','--as-of','2026-12-02','--out-dir',str(out)]),0)
+        self.assertIn('has no column for them; add --share-copy for a copy to forward.',printed.getvalue())
+        self.assertEqual(sorted(p.name for p in out.iterdir()),['slack_ready.txt','weekly_register.csv','weekly_report.json'])
+
     def test_empty_weekly_csv_has_insurance_columns(self):
         out=self.path.parent/'exports'
         with redirect_stdout(io.StringIO()):
@@ -466,12 +512,13 @@ class StoreAndReportTests(unittest.TestCase):
             register=list(csv.DictReader(source))
         with copy.open(encoding='utf-8',newline='') as source:
             reader=csv.DictReader(source); rows=list(reader)
-        self.assertEqual(reader.fieldnames,list(w.SHARE_COLUMNS)+list(w.WEEKLY_COLUMNS))
+        self.assertEqual(reader.fieldnames,list(w.SHARE_COLUMNS)+['id']+list(w.SHARE_ID_COLUMNS)+list(w.WEEKLY_COLUMNS[1:]))
         last=w.EventStore(self.path).read()[0][-1]
         self.assertEqual({(r['as_of_date_utc'],r['log_last_event'],r['log_last_event_sha256'],r['events_counted']) for r in rows},
                          {('2026-11-11','38',last['hash'],'38')})
         for r in rows: self.assertRegex(r['exported_at_utc'],r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
-        self.assertEqual([{k:v for k,v in r.items() if k not in w.SHARE_COLUMNS} for r in rows],register)
+        self.assertEqual([{k:v for k,v in r.items() if k not in w.SHARE_COLUMNS+w.SHARE_ID_COLUMNS} for r in rows],register)
+        self.assertEqual({(r['id_as_stored']==r['id'],r['id_check'],r['id_next_step']) for r in rows},{(True,'','')})
 
     def test_same_day_share_copies_name_their_source_and_sit_side_by_side(self):
         shutil.copyfile(w.ROOT/'demo_events.jsonl',self.path)
