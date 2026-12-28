@@ -29,7 +29,7 @@ On Windows, use `py` in place of `python3`. [Step-by-step walkthroughs](START_HE
 
 ## Verified baseline
 
-The Python engine passes 48 tests (checked December 20, 2026, Python 3.13). Regenerated JSON, CSV and Slack-ready exports match the saved outputs. The unchanged fixture produces these figures as of November 11, 2026:
+The Python engine passes 53 tests (checked December 28, 2026, Python 3.13). Regenerated JSON, CSV and Slack-ready exports match the saved outputs. The unchanged fixture produces these figures as of November 11, 2026:
 
 | Measure | Result |
 |---|---:|
@@ -46,7 +46,7 @@ At the default thresholds, Finance joins above $50,000 and Executive joins above
 
 In a copy of the tracker, reduce SC-004 to $250,000 in Intake Register F10. Executive approval drops off the route in AF10, but AK10 reads Recheck draft. Open a new request. Leave the original approval history intact and document why the price dropped to the threshold.
 
-In Approval Rules rows 35 to 54, record the reviewed ID, scope, counterparty, amount, nonstandard terms flag, guarantee requirement and insurance requirement as values. Use a fresh row for each request and the same ID in Intake Register. The workbook compares those seven fields and flags duplicate IDs. Verify the full redline and approval evidence separately. These editable records cannot authenticate a document or detect every change.
+In Approval Rules rows 35 to 54, record the reviewed ID, scope, counterparty, amount, nonstandard terms flag, guarantee requirement and insurance requirement as values. Use a fresh row for each request and the same ID in Intake Register. The workbook compares those seven fields and flags duplicate IDs. A row with data reads Check request ID and is held when its ID is missing, when the ID holds a space or hidden character or when another entry matches it apart from such a character. Verify the full redline and approval evidence separately. These editable records cannot authenticate a document or detect every change.
 
 ### SC-006 / Guarantee or evidence
 

@@ -16,7 +16,7 @@ Read [Transit Terms](Ingrid_Kao_Transit_Terms.pdf) for three clauses reviewed fo
 
 Open **Contract_Operations_Tracker.xlsx** and start with the Dashboard. Blue text marks editable inputs. Dark text marks calculated results. In Controls, change the As-of date, the review thresholds or the near-term window; the status words and Dashboard labels follow the window. If a threshold is missing, or RED is not above YELLOW, Controls B8 says so, and routing by contract value pauses until it is fixed. Controls C4 checks the As-of date, and C7 checks that the near-term window is a whole number of days, 0 or more. While either check fails, the statuses and Dashboard counts that need that input name the cell to fix instead of showing zero. A contract with a known RED trigger, such as a sanctions alert, still reads RED and goes to Senior Legal / Finance / Owner; the others read CHECK THRESHOLDS. A milestone or task completed after the As-of date shows as still open on it, as in the SQL reports. Each contract has a Budget check that compares its allocated obligation budget with its value, so an obligation filed under the wrong contract shows on both contracts even when the totals still agree. Notice days must be a whole number, zero or more. Maintain the Contracts, Obligations and Compliance tables as work progresses. The Dashboard prints on one landscape page, and the three tables repeat their header row and ID column on each printed page.
 
-**Can one payment need two follow-ups?** For a payment with both amounts entered, the row shows one status at a time. If required acceptance evidence is unverified and money has gone out, the row reads “Paid exception review”. If the evidence is unverified and the Acceptance required entry is blank or is neither Yes nor No, the row reads “Confirm acceptance requirement”. Otherwise a payment against a zero invoice reads “Paid without invoice: review”. An excess over a positive invoice reads “Overpaid by $N: review”. The Dashboard counts overpayments independently. If either amount is blank, the row reads “Missing amount” and the overpayment check skips that line. The Dashboard counts it as a missing amount. While acceptance evidence is unverified, a line with either amount entered also stays in the acceptance holds unless its Acceptance required entry is No. For this status and the acceptance holds, Yes, No, Verified and Payment are read without regard to spaces around the entry or its letter case.
+**Can one payment need two follow-ups?** For a payment with both amounts entered, the row shows one status at a time. If required acceptance evidence is unverified and money has gone out, the row reads “Paid exception review”. If the Acceptance required entry is blank or is neither Yes nor No, the row reads “Confirm acceptance requirement”, even when the evidence is marked Verified. Otherwise a payment against a zero invoice reads “Paid without invoice: review”. An excess over a positive invoice reads “Overpaid by $N: review”. The Dashboard counts overpayments independently. If either amount is blank, the row reads “Missing amount” and the overpayment check skips that line. The Dashboard counts it as a missing amount. A payment line with either amount entered also stays in the acceptance holds until its Acceptance required entry is No, or is Yes with verified evidence. For this status and the acceptance holds, Yes, No, Verified and the milestone type are read without regard to letter case or to spaces around the entry, including non-breaking, full-width and zero-width spaces. A line whose Milestone is blank or is not Payment, Invoice, Delivery or Acceptance reads “Confirm milestone type”, and the Dashboard names it beside the acceptance holds.
 
 In a copy of the fictional example OB006, change the payment to $32,001. Leave the $32,000 invoice and missing acceptance evidence as they are. The row flags acceptance. With the same inputs in the database, SQL query q06 lists both exceptions. I’d check who can locate the acceptance record and who can reconcile the extra dollar. A signed acceptance record would still leave that dollar unexplained.
 
@@ -75,21 +75,30 @@ For a $48,000 invoice and a payment of $48,000.01, q06 flags an overpayment and 
 
 ## Run the local intake example
 
-Use Node.js 18 or later. No package installation is needed.
+Use Node.js 18 or later. No packages are required. Open the `automation` folder inside `02_legal_ops` and run these commands there. The bundled example assumes the reference policy has been validated.
 
 ```bash
-node automation/run_demo.js
-node automation/test_triage.js
+node run_demo.js
+node test_triage.js
+node test_normalize_conflicts.js
+node test_import_headers.js
 ```
 
-To route another structured request, copy `automation/demo_request.json`, edit its fields and pass its path:
+In the same folder, copy `demo_request.json` to `my_request.json` and edit the copy. The first command below uses the default for imported files. Use the second only after independently confirming the applicable policy.
 
 ```bash
-node automation/run_demo.js my_request.json
+node run_demo.js my_request.json
+node run_demo.js --policy-validated my_request.json
 ```
 
-`automation/normalize_request.js` converts plain-text input into the typed request accepted by `triage.js`. It rejects ambiguous currency formats rather than guessing. The policy-validation gate comes from explicit configuration, not an incoming answer.
+The importer reads the field ID before the first vertical bar. Spaces around the ID or bar do not change the field. If two columns name the same field, or one field has multiple answers, the reviewer must resolve the conflict. The output preserves the original column positions, labels and values in `conflict_sources`. Check unfamiliar columns in `unmapped_inputs` before completing intake.
 
-The route reports the reviewer group and missing facts. Every non-NDA goes to Legal review. A routine unchanged NDA can be eligible for an approved workflow only after its policy, identity, authority and risk gates are satisfied. Signing approval remains a separate recorded decision.
+If `personal_data` says No and `personal_data | Current` says Yes, the request stays on hold even with an extra space before the bar. A separate critical risk still routes the request to RED. The conflict remains open in either column order.
+
+The `legal_reference_policy_validated` field in an imported file cannot validate the policy. The command-line flag sets `policyValidated` for that run only. Without it, an otherwise eligible imported NDA goes to Legal and Finance. The importer also flags ambiguous currency formats for review.
+
+For a full local record, run `node run_demo.js --audit my_request.json`. The audit pairs each original column with its field ID and lists the values used for routing. It includes the entire form. Limit access to the reviewers who need it.
+
+The route identifies reviewers and outstanding information. Only a routine, unchanged NDA that satisfies the policy, identity, authority and risk checks can enter the approved self-service workflow. Signature authority remains a separate decision.
 
 The flow diagram shows how intake connects to that review and then to contract obligations. The scripts run locally and make no external service calls.
