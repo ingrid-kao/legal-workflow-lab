@@ -54,5 +54,18 @@ for(const [field,value] of [['business_owner','\u675c\u200d\u5a01'],['business_o
 }
 for(const value of ['-','?','\u3164','\u2800'])assert.equal(triage({...base,business_owner:value}).route,'NEEDS INPUT',value),count++;
 assert.equal(triage(base).unreadable_fields,undefined);count++;
+// The result gives no request ID when none can be read. What was typed stays in unreadable_fields.
+for(const [value,entered] of [['\u200b','U+200B'],[' ','U+0020'],['?','U+003F']]){
+  const r=triage({...base,request_id:value});assert.equal(r.request_id,null);assert.deepEqual(r.unreadable_fields,[{field:'request_id',entered}]);count++;
+}
+// Two answers for the ID or the owner are a conflict to settle, not an unreadable entry.
+for(const [field,answers] of [['request_id',['REQ-001','REQ-002']],['request_id',['REQ-001','REQ-001']],['request_id',['REQ-001','\u200b']],['business_owner',['Maya Chen','Lena Ortiz']]]){
+  const r=triage(normalizeRequest({...base,[field]:answers},{policyValidated:true}));
+  assert.equal(r.route,'NEEDS INPUT',field);assert.equal(r.hold,true);assert.deepEqual(r.conflicting_fields,[field]);assert(r.missing_inputs.includes(field));
+  assert.match(r.conflict_notice.en,/^A field appears more than once/);assert.equal(r.unreadable_fields,undefined);assert.equal(r.identity_notice,undefined);count++;
+}
+// The other field is still named when it cannot be read.
+{const r=triage(normalizeRequest({...base,request_id:['REQ-001','REQ-002'],business_owner:'\u200b'},{policyValidated:true}));assert.deepEqual(r.conflicting_fields,['request_id']);
+ assert.deepEqual(r.unreadable_fields,[{field:'business_owner',entered:'U+200B'}]);assert.match(r.identity_notice.en,/^Enter the name of the business owner in readable form/);count++;}
 console.log(`${routing} tests passed.`);
 console.log(`${count-routing} unreadable-field checks passed.`);
