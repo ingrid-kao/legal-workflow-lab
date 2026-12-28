@@ -39,6 +39,36 @@ WEEKLY_COLUMNS = ('id', 'project_name', 'amount_usd', 'status', 'current_owner',
 class WorkflowError(ValueError):
     pass
 
+# Characters that can hide in a typed or pasted request ID: the 38 code points the workbook also counts.
+ID_BLANKS = frozenset(map(chr, (9, 10, 13, 32, 160, 173, *range(8192, 8208), *range(8232, 8240),
+                                8287, 8288, *range(8294, 8298), 12288, 65279)))
+ID_CHECK = 'Check the review record before routing the contract for signature.'
+
+def bare_id(value):
+    """The ID without spaces or hidden characters. It only helps find a possible duplicate; records keep the ID as entered."""
+    return ''.join(ch for ch in value if ch not in ID_BLANKS)
+
+def similar_ids(records, record_id):
+    """Stored IDs that match record_id apart from spaces or hidden characters, record_id itself excluded."""
+    return sorted(i for i in records if i != record_id and bare_id(i) == bare_id(record_id))
+
+def ids_to_check(records):
+    """Stored IDs that hold a space or hidden character, or that another stored ID matches apart from one."""
+    return sorted(i for i in records if bare_id(i) != i or similar_ids(records, i))
+
+def quoted(ids):
+    return ', '.join(json.dumps(i) for i in ids)
+
+def find_record(records, record_id):
+    """Exact lookup. It stops when another stored ID is the same apart from spaces or hidden characters; no ID is corrected or merged."""
+    near = similar_ids(records, record_id)
+    if record_id not in records:
+        raise WorkflowError('Unknown record: '+record_id+('. A stored ID differs only by a space or hidden character: '+quoted(near)+'.' if near else ''))
+    if near:
+        raise WorkflowError('The request ID may be a duplicate: '+quoted([record_id]+near)+' differ only by a space or hidden character. '
+                            'Nothing was written. '+ID_CHECK)
+    return records[record_id]
+
 def iso(value):
     if not isinstance(value, str):
         raise WorkflowError('Timestamp must be an ISO string with explicit UTC timezone.')
@@ -118,6 +148,9 @@ def validate_intake(data):
     for field in INTAKE_FIELDS:
         if field not in ('amount_usd','guarantee_required','insurance_required','exceptional_terms') and not isinstance(data[field], str):
             raise WorkflowError(field+' must be text.')
+    if bare_id(data['id']) != data['id']:
+        raise WorkflowError('The request ID has a space or hidden character: '+json.dumps(data['id'])+'. '
+                            'Check it against the review record and enter it as issued.')
     for field in ('guarantee_required', 'insurance_required', 'exceptional_terms'):
         if type(data[field]) is not bool:
             raise WorkflowError(field+' must be true or false.')
@@ -388,14 +421,16 @@ class EventStore:
         def build(records):
             if set(records) & {r['id'] for r in prepared}:
                 raise WorkflowError('A record ID already exists; no import written.')
+            near = sorted({old for r in prepared for old in similar_ids(records, r['id'])})
+            if near:
+                raise WorkflowError('The request ID may be a duplicate: the stored '+quoted(near)+' differs only by a space or hidden character. '
+                                    'No import written. '+ID_CHECK)
             return [('intake', actor, r['submitted_at'], r, {'source':'guided or JSON intake'}) for r in prepared]
         return self.mutate(build)
 
     def act(self, record_id, action, actor, at, **kwargs):
         def build(records):
-            if record_id not in records:
-                raise WorkflowError('Unknown record: '+record_id)
-            updated = transition(records[record_id], action, actor, at, **kwargs)
+            updated = transition(find_record(records, record_id), action, actor, at, **kwargs)
             details = {k:v for k,v in kwargs.items() if k != 'admin_id'}
             if action == 'sign' and updated['status'] == 'Hold':
                 details['blocked_reasons'] = updated['hold_reasons']
@@ -471,6 +506,9 @@ def report(events, as_of):
               'insurance_alert_counts':insurance_counts,
               'insurance_note':'The report checks proof of insurance. It does not verify coverage.',
               'rows':rows}
+    suspect = ids_to_check(records)
+    if suspect:  # present only when there is something to check, so reports of other stores stay as they were
+        result['request_ids_to_check'] = suspect
     return result
 
 SHARE_COLUMNS = ('as_of_date_utc','log_last_event','log_last_event_sha256','events_counted','exported_at_utc')
@@ -513,6 +551,8 @@ def slack_text(result):
       'Period: '+result['week_start']+' to '+result['as_of']+' (UTC; Monday to as-of date)',
       f"Volume: {result['submitted_this_week']} submitted; {result['executed_this_week']} executed this week; {result['open_count']} open / {result['total_records']} total.",
       'Queue by stage: '+stage, 'Queue by owner: '+owners,
+      *(['Request IDs to check (a space or hidden character, or the same apart from one): '+quoted(result['request_ids_to_check'])]
+        if result.get('request_ids_to_check') else []),
       'Overdue needed-by (active only): '+(', '.join(result['overdue_ids']) or 'None'),
       'Open aging (calendar days since intake): '+(ages or 'None'),
       f"Historical execution turnaround: {result['mean_execution_turnaround_days']} days mean (n={result['execution_turnaround_sample_size']}; UTC elapsed time).",
@@ -637,9 +677,11 @@ def main(argv=None):
             print(json.dumps({'id':record['id'],'status':record['status'],'current_owner':current_owner(record),'hold_reasons':record['hold_reasons']},indent=2))
         elif command=='verify':
             events,records=store.read(); print(f'PASS: {len(events)} events; {len(records)} records; SHA-256 sequence/hash chain valid.')
+            suspect=ids_to_check(records)
+            if suspect: print('CHECK: request IDs with a space or hidden character, or the same apart from one: '+quoted(suspect)+'. '+ID_CHECK)
         elif command=='show':
             events,records=store.read()
-            if args.id not in records: raise WorkflowError('Unknown record: '+args.id)
+            if args.id not in records: find_record(records,args.id)
             print(json.dumps(records[args.id],indent=2))
         elif command=='list':
             print(json.dumps([flatten(r,rules) for r in store.read()[1].values()],indent=2))

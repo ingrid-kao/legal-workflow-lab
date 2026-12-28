@@ -182,6 +182,17 @@ class WorkflowTests(unittest.TestCase):
         r=w.transition(r,'approve','new_legal','2026-11-02T12:00:00Z',note='Independent review')
         self.assertEqual(r['status'],'Business Approval')
 
+    def test_request_id_with_space_or_hidden_character_is_refused(self):
+        for mark in (' ', '\u00a0', '\u3000', '\t', '\u200b', '\ufeff'):
+            for value in ('SC-104'+mark, mark+'SC-104', 'SC-'+mark+'104'):
+                with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,'space or hidden character'):
+                    w.make_record({**self.input,'id':value},self.rules)
+        for value in ('   ', '\u00a0', '\u3000', ''):
+            with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,'Missing required fields: id'):
+                w.make_record({**self.input,'id':value},self.rules)
+        self.assertEqual(w.make_record({**self.input,'id':'SC-104'},self.rules)['id'],'SC-104')
+        self.assertEqual(len(w.ID_BLANKS),38)
+
 class StoreAndReportTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
@@ -255,6 +266,61 @@ class StoreAndReportTests(unittest.TestCase):
         self.store.import_intakes(data,self.rules,'demo_loader'); before=self.path.read_bytes()
         with self.assertRaises(w.WorkflowError): self.store.import_intakes(data,self.rules,'demo_loader')
         self.assertEqual(self.path.read_bytes(),before)
+
+    def legacy(self, *ids):
+        """A store written before the ID check: records whose IDs differ only by a space or hidden character."""
+        data=json.loads((w.ROOT/'example_intakes.json').read_text(encoding='utf-8'))[0]
+        def build(records):
+            rows=[]
+            for value in ids:
+                record=w.make_record({**data,'id':'TEMP'},self.rules); record['id']=value
+                rows.append(('intake','demo_loader',record['submitted_at'],record,{'source':'test'}))
+            return rows
+        self.store.mutate(build); return data
+
+    def test_ids_that_differ_only_by_a_space_do_not_become_separate_requests(self):
+        data=json.loads((w.ROOT/'example_intakes.json').read_text(encoding='utf-8'))[0]
+        self.store.import_intakes({**data,'id':'SC-104'},self.rules,'demo_loader'); before=self.path.read_bytes()
+        for value in ('SC-104 ','SC-104\u00a0','SC-104\u3000'):
+            with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,'space or hidden character'):
+                self.store.import_intakes({**data,'id':value},self.rules,'demo_loader')
+        with self.assertRaisesRegex(w.WorkflowError,'space or hidden character'):
+            self.store.import_intakes([{**data,'id':'SC-105'},{**data,'id':'SC-106 '}],self.rules,'demo_loader')
+        self.assertEqual(self.path.read_bytes(),before); self.assertEqual(list(self.store.read()[1]),['SC-104'])
+
+    def test_import_stops_when_a_stored_id_matches_apart_from_a_space(self):
+        data=self.legacy('SC-104\u00a0'); before=self.path.read_bytes()
+        with self.assertRaisesRegex(w.WorkflowError,r'may be a duplicate: the stored "SC-104\\u00a0".*No import written'):
+            self.store.import_intakes({**data,'id':'SC-104'},self.rules,'demo_loader')
+        self.assertEqual(self.path.read_bytes(),before)
+        self.store.import_intakes({**data,'id':'SC-105'},self.rules,'demo_loader'); self.assertEqual(len(self.store.read()[1]),2)
+
+    def test_steps_stop_when_two_stored_ids_differ_only_by_a_space(self):
+        data=self.legacy('SC-104','SC-104 ','SC-200'); before=self.path.read_bytes()
+        for value in ('SC-104','SC-104 '):
+            with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,'may be a duplicate.*Nothing was written'):
+                self.store.act(value,'start',data['requestor_id'],'2026-12-01T10:00:00Z')
+        with self.assertRaisesRegex(w.WorkflowError,r'Unknown record: SC-104\u3000\. A stored ID differs only by'):
+            self.store.act('SC-104\u3000','start',data['requestor_id'],'2026-12-01T10:00:00Z')
+        with self.assertRaisesRegex(w.WorkflowError,r'^Unknown record: SC-999$'):
+            self.store.act('SC-999','start',data['requestor_id'],'2026-12-01T10:00:00Z')
+        self.assertEqual(self.path.read_bytes(),before)
+        self.assertEqual(self.store.act('SC-200','start',data['requestor_id'],'2026-12-01T10:00:00Z')['status'],'Legal Review')
+
+    def test_verify_and_report_name_ids_to_check_and_leave_other_stores_unchanged(self):
+        self.legacy('SC-104','SC-104 ','SC-200')
+        result=w.report(self.store.read()[0],date(2026,11,11))
+        self.assertEqual(result['request_ids_to_check'],['SC-104','SC-104 ']); self.assertEqual(result['total_records'],3)
+        self.assertIn('Request IDs to check',w.slack_text(result)); self.assertIn('"SC-104 "',w.slack_text(result))
+        out=io.StringIO()
+        with redirect_stdout(out): self.assertEqual(w.main(['--db',str(self.path),'verify']),0)
+        self.assertIn('PASS: 3 events; 3 records',out.getvalue()); self.assertIn('CHECK: request IDs',out.getvalue())
+        clean=w.EventStore(Path(self.temp.name)/'clean.jsonl'); w.build_demo(clean,self.rules)
+        result=w.report(clean.read()[0],date(2026,11,11))
+        self.assertNotIn('request_ids_to_check',result); self.assertNotIn('Request IDs to check',w.slack_text(result))
+        out=io.StringIO()
+        with redirect_stdout(out): self.assertEqual(w.main(['--db',str(clean.path),'verify']),0)
+        self.assertNotIn('CHECK',out.getvalue())
 
     def test_report_counts_and_definitions(self):
         w.build_demo(self.store,self.rules); r=w.report(self.store.read()[0],date(2026,11,11))
