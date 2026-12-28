@@ -35,7 +35,7 @@ python workflow.py --db imported_intakes.jsonl import example_intakes.json --act
 python workflow.py --db imported_intakes.jsonl start SC-001 --actor requester_001 --at 2026-11-09T10:00:00Z
 ```
 
-Use a different unused database file for each independent run. IDs are unique within a store. Duplicate-ID or invalid-field imports write no partial batch. An ID that holds a space or hidden character is refused. If a stored ID matches another apart from such a character, an import or a step stops and names both; `verify` and the weekly report list them. The engine does not merge or correct IDs.
+Use a different unused database file for each independent run. IDs are unique within a store. Duplicate-ID or invalid-field imports write no partial batch. An ID that holds a space or hidden character is refused, and a step for a stored ID that holds one stops. If a stored ID matches another apart from such a character or letter case, an import or a step stops and names both; `verify` and the weekly report list them. `show` still reads the record. The engine does not merge or correct IDs.
 
 | Field | Format / check |
 |---|---|
@@ -112,7 +112,7 @@ To forward the register, add `--share-copy` and give each report date its own `-
 python workflow.py report --as-of 2026-11-11 --out-dir shared/2026-11-11 --share-copy
 ```
 
-This also writes `weekly_register_as_of_2026-11-11_UTC_event_38.csv`. The file name gives the report date, a UTC calendar day, and the number of the last event in the log when the copy was made. Copies made on the same day after further actions therefore sit side by side, and a copy with no rows still shows both in its name. The first columns repeat the report date (`as_of_date_utc`), the last event and its SHA-256 hash (`log_last_event`, `log_last_event_sha256`), the number of events dated on or before the report date (`events_counted`) and the export time (`exported_at_utc`). The three standard files are unchanged.
+This also writes `weekly_register_as_of_2026-11-11_UTC_event_38.csv`. The file name gives the report date, a UTC calendar day, and the number of the last event in the log when the copy was made. Copies made on the same day after further actions therefore sit side by side, and a copy with no rows still shows both in its name. The first columns repeat the report date (`as_of_date_utc`), the last event and its SHA-256 hash (`log_last_event`, `log_last_event_sha256`), the number of events dated on or before the report date (`events_counted`) and the export time (`exported_at_utc`). After `id`, three columns carry the request ID notes: `id_as_stored` writes a space or hidden character as its code point (`SC-104[U+00A0]`), and `id_check` and `id_next_step` are filled for each ID to check, as in `weekly_report.json`. `weekly_register.csv` keeps its fixed columns for import and has no column for these notes. The three standard files are unchanged.
 
 For the included fixture as of November 11, 2026:
 
@@ -148,7 +148,7 @@ This is not a production authorization system. Actor IDs are typed by the operat
 
 ## Validation
 
-`python -m unittest -v test_workflow.py` passed **53 tests** on December 28, 2026 (Python 3.13), including portable-locking and UTF-8 checks. Coverage includes threshold boundaries, exception escalation, required fields and UTC dates, self-approval, order/actor checks, premature signatures, document Hold/release, expiry between the two signatures, immutable terminal states, audit integrity, portable lock contention/release, UTF-8 audit round trips, atomic duplicate import, request IDs that differ only by a space or hidden character, historical snapshots, guarantee and insurance date boundaries, and reconciliation of all three weekly exports against a copy of the event history. No external network or service is used by tests.
+`python -m unittest -v test_workflow.py` passed **62 tests** on December 28, 2026 (Python 3.13), including portable-locking and UTF-8 checks. Coverage includes threshold boundaries, exception escalation, required fields and UTC dates, self-approval, order/actor checks, premature signatures, document Hold/release, expiry between the two signatures, immutable terminal states, audit integrity, portable lock contention/release, UTF-8 audit round trips, atomic duplicate import, request IDs that differ only by a space, a hidden character or letter case, a stored ID that holds one, their notes in the share copy, historical snapshots, guarantee and insurance date boundaries, and reconciliation of all three weekly exports against a copy of the event history. No external network or service is used by tests.
 
 `make_sample.py` regenerates the fictional input/final-register JSON fixtures; it does not build the audited event store. `demo` builds the event store through workflow transitions. Keep fixtures unchanged when comparing the included workbook and report.
 

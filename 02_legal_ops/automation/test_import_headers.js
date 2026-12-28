@@ -104,4 +104,40 @@ assert.equal(traced.audit.normalized.personal_data,null);
 assert.equal(traced.audit.normalized.legal_reference_policy_validated,false);
 assert.equal(normalizeColumns(auditInput).audit,undefined);
 assert.equal(triage(traced).audit,undefined);
+// Audit R13-03: the command line compares the amount as written, as the page does with the typed text.
+{
+  const {enteredUSD}=require('./normalize_request');
+  const sample=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'demo_request.json'),'utf8'));
+  const route=(amount,asText,patch={})=>{
+    const text=JSON.stringify({...sample,...patch,value_usd:'@@'}).replace('"@@"',asText?JSON.stringify(amount):amount);
+    const literals=[];const cols=readColumns(text,literals);
+    const req=normalizeColumns(cols,{policyValidated:true});
+    return triage(req,enteredUSD(cols,literals));
+  };
+  for(const asText of [true,false]){
+    assert.equal(route('99999.99',asText).route,'GREEN');
+    assert.equal(route('99999.999999999999',asText).route,'GREEN');
+    assert.equal(route('99999.999999999999',asText).value_threshold_usd,null);
+    assert.equal(route('100000',asText).route,'YELLOW');
+    assert.equal(route('100000.00',asText).route,'YELLOW');
+    assert.equal(route('100000.000000000001',asText).route,'YELLOW');
+    assert.equal(route('249999.99999999999',asText).route,'YELLOW');
+    assert.equal(route('249999.99999999999',asText).value_threshold_usd,100000);
+    assert.equal(route('249999.99999999999',asText,{entity_verified:false}).route,'NEEDS INPUT');
+    assert.equal(route('250000',asText).route,'RED');
+    assert.equal(route('250000.0',asText).route,'RED');
+    assert.equal(route('8000',asText).route,'GREEN');
+  }
+  // The reader's pairs keep their shape; a number's digits travel beside them.
+  const literals=[];const cols=readColumns('{"request_id":"REQ-1","value_usd": 99999.999999999999 ,"note":"a: 12"}',literals);
+  assert.deepEqual(cols,[['request_id','REQ-1'],['value_usd',100000],['note','a: 12']]);
+  assert.deepEqual(literals,[,'99999.999999999999']);
+  assert.equal(enteredUSD(cols,literals),'99999.999999999999');
+  assert.equal(enteredUSD(cols),undefined);
+  assert.equal(enteredUSD([['value_usd','1e5']]),undefined);
+  assert.equal(enteredUSD([['value_usd','100'],['value_usd | Current','200']]),undefined);
+  assert.equal(enteredUSD([['value_usd',[' 250000.00 ']]]),'250000.00');
+  // A typed caller without the text keeps the numeric comparison.
+  assert.equal(triage({...sample,legal_reference_policy_validated:true,value_usd:Number('99999.999999999999')}).route,'YELLOW');
+}
 console.log('Column mapping, policy, audit and repeated JSON label checks passed.');

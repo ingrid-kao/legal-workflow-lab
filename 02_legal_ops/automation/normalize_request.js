@@ -78,10 +78,24 @@ function normalizeColumns(columns, config = {}) {
   return request;
 }
 
+// The amount as it was typed: the text of the one value_usd column, or the number literal that
+// run_demo.js read from the file. The route compares these digits with the thresholds, so a long
+// decimal just below a threshold is not rounded up to it. Nothing is rounded to cents here.
+function enteredUSD(columns, literals = []) {
+  const hits = [...columns.entries()].filter(([, [label]]) => fieldName(label) === 'value_usd');
+  if (hits.length !== 1) return undefined;
+  const [index, [, value]] = hits[0];
+  const values = Array.isArray(value) ? value : [value];
+  if (values.length !== 1) return undefined;
+  const text = typeof values[0] === 'string' ? values[0].trim()
+    : typeof values[0] === 'number' && typeof literals[index] === 'string' ? literals[index] : '';
+  return /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(text) ? text : undefined;
+}
+
 function normalizeRequest(answers, config = {}) {
   const columns = answers && typeof answers === 'object' && !Array.isArray(answers)
     ? Object.entries(answers) : [];
   return normalizeColumns(columns, config);
 }
 
-module.exports = {normalizeRequest, normalizeColumns, BOOL_KEYS};
+module.exports = {normalizeRequest, normalizeColumns, enteredUSD, BOOL_KEYS};
