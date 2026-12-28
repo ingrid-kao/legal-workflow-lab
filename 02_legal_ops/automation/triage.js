@@ -20,12 +20,24 @@ function reachesUSD(amount, threshold, entered) {
   return whole >= limit;
 }
 
+// What to ask for when the request ID or the business owner cannot be read.
+const IDENTITY_NOTICE = {
+  'request_id':{en:'Enter a readable request ID. Check it against the original request.','zh-Hant':'請填寫可辨識的案號，並核對原始收件紀錄。'},
+  'business_owner':{en:'Enter the name of the business owner in readable form. Check it against the original request.','zh-Hant':'請填寫可辨識的業務負責人姓名，並核對原始收件紀錄。'},
+  'request_id+business_owner':{en:'Enter a readable request ID and the name of the business owner. Check both against the original request.','zh-Hant':'請填寫可辨識的案號及業務負責人姓名，並核對原始收件紀錄。'}
+};
+// An unreadable entry as code points, so that a reviewer can see what was typed.
+const codePoints = v => typeof v === 'string' ? [...v].map(ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ') : '';
+
 function triage(r, enteredUSD) {
   r = r && typeof r === 'object' ? r : {};
-  const hasText = v => typeof v === 'string' && v.trim().length > 0;
+  // A field is filled when a reader can see a letter or a digit in it. Spaces, zero-width and other
+  // format characters and fillers that draw nothing do not count. The value stays as entered.
+  const hasText = v => typeof v === 'string' && /[\p{L}\p{N}]/u.test(v.replace(/[\u115F\u1160\u3164\uFFA0]/gu, ''));
+  const unreadable = ['request_id','business_owner'].filter(k => !hasText(r[k]));
   const red = RED_FIELDS.filter(k => YES(r[k]));
   const missing = [];
-  if (!hasText(r.request_id) || !hasText(r.business_owner) || !['NDA','SaaS','Hardware supply','Equipment','Lease','Subcontract','Supply','Services','Other'].includes(r.type)) missing.push('valid request identity/type/owner');
+  if (unreadable.length || !['NDA','SaaS','Hardware supply','Equipment','Lease','Subcontract','Supply','Services','Other'].includes(r.type)) missing.push('valid request identity/type/owner');
   if (typeof r.value_usd !== 'number' || !Number.isFinite(r.value_usd) || r.value_usd < 0) missing.push('valid USD value');
   for (const k of RED_FIELDS) if (!YES(r[k]) && !NO(r[k])) missing.push(k);
   for (const k of ['entity_verified','signature_authority']) if (!YES(r[k])) missing.push(k);
@@ -50,6 +62,7 @@ function triage(r, enteredUSD) {
       en:'A field appears more than once or has multiple answers. Check the original form and confirm the correct response before closing the request or signing the agreement.',
       'zh-Hant':'同一欄位重複出現或有多筆答案。請核對原始表單，確認正確內容後再結案或簽約。'
     }} : {}),
+    ...(unreadable.length ? {unreadable_fields:unreadable.map(field => ({field,entered:codePoints(r[field])})),identity_notice:IDENTITY_NOTICE[unreadable.join('+')]} : {}),
     missing_inputs:missing,hold:route !== 'GREEN',approval_granted:false,
     instruction:route === 'GREEN' ? 'Eligible for approved self-service workflow only; delegation and signature controls still apply.' : 'Hold routing completion/execution until the named reviewers resolve the gate.'};
 }
