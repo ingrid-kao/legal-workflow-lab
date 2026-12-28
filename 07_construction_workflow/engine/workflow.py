@@ -48,12 +48,16 @@ def bare_id(value):
     """The ID without spaces or hidden characters. It only helps find a possible duplicate; records keep the ID as entered."""
     return ''.join(ch for ch in value if ch not in ID_BLANKS)
 
+def id_key(value):
+    """What two IDs are compared by: no spaces or hidden characters, letter case ignored, as in the workbooks. Records keep the ID as entered."""
+    return bare_id(value).casefold()
+
 def similar_ids(records, record_id):
-    """Stored IDs that match record_id apart from spaces or hidden characters, record_id itself excluded."""
-    return sorted(i for i in records if i != record_id and bare_id(i) == bare_id(record_id))
+    """Stored IDs that match record_id apart from spaces, hidden characters or letter case, record_id itself excluded."""
+    return sorted(i for i in records if i != record_id and id_key(i) == id_key(record_id))
 
 def ids_to_check(records):
-    """Stored IDs that hold a space or hidden character, or that another stored ID matches apart from one."""
+    """Stored IDs that hold a space or hidden character, or that another stored ID matches apart from one or from letter case."""
     return sorted(i for i in records if bare_id(i) != i or similar_ids(records, i))
 
 def quoted(ids):
@@ -73,7 +77,7 @@ def id_checks(records):
         near = similar_ids(records, record_id)
         odd = bare_id(record_id) != record_id
         if near:
-            why = ('Holds a space or hidden character. ' if odd else '')+'Same as '+', '.join(shown_id(i) for i in near)+' apart from a space or hidden character'
+            why = ('Holds a space or hidden character. ' if odd else '')+'Same as '+', '.join(shown_id(i) for i in near)+' apart from a space, a hidden character or letter case'
         else:
             why = 'Holds a space or hidden character. No other stored ID matches it'
         notes.append({'id':record_id, 'id_as_stored':shown_id(record_id), 'check':why,
@@ -81,13 +85,17 @@ def id_checks(records):
     return notes
 
 def find_record(records, record_id):
-    """Exact lookup. It stops when another stored ID is the same apart from spaces or hidden characters; no ID is corrected or merged."""
+    """Exact lookup for a step. It stops when another stored ID is the same apart from spaces, hidden characters or letter case,
+    and when the ID itself holds a space or hidden character; no ID is corrected or merged."""
     near = similar_ids(records, record_id)
     if record_id not in records:
-        raise WorkflowError('Unknown record: '+record_id+('. A stored ID differs only by a space or hidden character: '+quoted(near)+'.' if near else ''))
+        raise WorkflowError('Unknown record: '+record_id+('. A stored ID differs only by a space, a hidden character or letter case: '+quoted(near)+'.' if near else ''))
     if near:
-        raise WorkflowError('The request ID may be a duplicate: '+quoted([record_id]+near)+' differ only by a space or hidden character. '
+        raise WorkflowError('The request ID may be a duplicate: '+quoted([record_id]+near)+' differ only by a space, a hidden character or letter case. '
                             'Nothing was written. '+ID_CHECK)
+    if bare_id(record_id) != record_id:
+        raise WorkflowError('The request ID holds a space or hidden character: '+json.dumps(record_id)+' ('+shown_id(record_id)+'). '
+                            'Nothing was written. '+ID_SINGLE_STEP)
     return records[record_id]
 
 def iso(value):
@@ -437,14 +445,14 @@ class EventStore:
         if not isinstance(data,list) or not data:
             raise WorkflowError('Import requires a nonempty JSON object/list.')
         prepared = [make_record(row, rules) for row in data]
-        if len({r['id'] for r in prepared}) != len(prepared):
+        if len({id_key(r['id']) for r in prepared}) != len(prepared):
             raise WorkflowError('Import contains duplicate IDs.')
         def build(records):
             if set(records) & {r['id'] for r in prepared}:
                 raise WorkflowError('A record ID already exists; no import written.')
             near = sorted({old for r in prepared for old in similar_ids(records, r['id'])})
             if near:
-                raise WorkflowError('The request ID may be a duplicate: the stored '+quoted(near)+' differs only by a space or hidden character. '
+                raise WorkflowError('The request ID may be a duplicate: the stored '+quoted(near)+' differs only by a space, a hidden character or letter case. '
                                     'No import written. '+ID_CHECK)
             return [('intake', actor, r['submitted_at'], r, {'source':'guided or JSON intake'}) for r in prepared]
         return self.mutate(build)
@@ -580,7 +588,7 @@ def slack_text(result):
       'Period: '+result['week_start']+' to '+result['as_of']+' (UTC; Monday to as-of date)',
       f"Volume: {result['submitted_this_week']} submitted; {result['executed_this_week']} executed this week; {result['open_count']} open / {result['total_records']} total.",
       'Queue by stage: '+stage, 'Queue by owner: '+owners,
-      *(['Request IDs to check (a space or hidden character, or the same apart from one): '+quoted(result['request_ids_to_check']),
+      *(['Request IDs to check (a space or hidden character, or the same as another apart from one or from letter case): '+quoted(result['request_ids_to_check']),
          *('  '+note['id_as_stored']+': '+note['check']+'. '+note['next_step'] for note in result.get('request_id_checks',[]))]
         if result.get('request_ids_to_check') else []),
       'Overdue needed-by (active only): '+(', '.join(result['overdue_ids']) or 'None'),
@@ -708,10 +716,10 @@ def main(argv=None):
         elif command=='verify':
             events,records=store.read(); print(f'PASS: {len(events)} events; {len(records)} records; SHA-256 sequence/hash chain valid.')
             suspect=ids_to_check(records)
-            if suspect: print('CHECK: request IDs with a space or hidden character, or the same apart from one: '+quoted(suspect)+'. '+ID_CHECK)
+            if suspect: print('CHECK: request IDs with a space or hidden character, or the same as another apart from one or from letter case: '+quoted(suspect)+'. '+ID_CHECK)
         elif command=='show':
             events,records=store.read()
-            if args.id not in records: find_record(records,args.id)
+            if args.id not in records: find_record(records,args.id)   # reading is allowed for any stored ID, so that it can be checked
             print(json.dumps(records[args.id],indent=2))
         elif command=='list':
             print(json.dumps([flatten(r,rules) for r in store.read()[1].values()],indent=2))

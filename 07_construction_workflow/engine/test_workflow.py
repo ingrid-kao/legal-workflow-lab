@@ -3,7 +3,7 @@ import copy
 import csv
 import io
 import shutil
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 import json
 import tempfile
 import unittest
@@ -307,6 +307,64 @@ class StoreAndReportTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(),before)
         self.assertEqual(self.store.act('SC-200','start',data['requestor_id'],'2026-12-01T10:00:00Z')['status'],'Legal Review')
 
+    def test_a_single_stored_id_with_a_hidden_character_stops_every_step_and_can_still_be_read(self):
+        data=self.legacy('SC-104\u00a0','SC-200'); before=self.path.read_bytes()
+        for action in ('start','sign'):
+            with self.subTest(action=action), self.assertRaisesRegex(w.WorkflowError,r'holds a space or hidden character: "SC-104\\u00a0" \(SC-104\[U\+00A0\]\)\. Nothing was written\. Check the request ID against the original review record\.'):
+                self.store.act('SC-104\u00a0',action,data['requestor_id'],'2026-12-01T10:00:00Z')
+        self.assertEqual(self.path.read_bytes(),before)
+        out=io.StringIO()
+        with redirect_stdout(out): self.assertEqual(w.main(['--db',str(self.path),'show','SC-104\u00a0']),0)
+        self.assertEqual(json.loads(out.getvalue())['id'],'SC-104\u00a0')
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err: code=w.main(['--db',str(self.path),'start','SC-104\u00a0','--actor',data['requestor_id'],'--at','2026-12-01T10:00:00Z'])
+        self.assertEqual(code,2); self.assertIn('Nothing was written',err.getvalue()); self.assertEqual(self.path.read_bytes(),before)
+        self.assertEqual(self.store.act('SC-200','start',data['requestor_id'],'2026-12-01T10:00:00Z')['status'],'Legal Review')
+
+    def test_a_hidden_character_inside_a_stored_id_stops_the_step_too(self):
+        data=self.legacy('SC-\u200b104','SC 105'); before=self.path.read_bytes()
+        for value in ('SC-\u200b104','SC 105'):
+            with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,'holds a space or hidden character.*Nothing was written'):
+                self.store.act(value,'start',data['requestor_id'],'2026-12-01T10:00:00Z')
+        self.assertEqual(self.path.read_bytes(),before)
+        self.assertEqual(w.ids_to_check(self.store.read()[1]),['SC 105','SC-\u200b104'])
+
+    def test_ids_that_differ_only_by_letter_case_are_not_separate_requests(self):
+        data=json.loads((w.ROOT/'example_intakes.json').read_text(encoding='utf-8'))[0]
+        self.store.import_intakes({**data,'id':'SC-104'},self.rules,'demo_loader'); before=self.path.read_bytes()
+        for value in ('sc-104','Sc-104'):
+            with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,r'may be a duplicate: the stored "SC-104" differs only by a space, a hidden character or letter case\. No import written'):
+                self.store.import_intakes({**data,'id':value},self.rules,'demo_loader')
+        with self.assertRaisesRegex(w.WorkflowError,'Import contains duplicate IDs'):
+            self.store.import_intakes([{**data,'id':'SC-300'},{**data,'id':'sc-300'}],self.rules,'demo_loader')
+        self.assertEqual(self.path.read_bytes(),before); self.assertEqual(list(self.store.read()[1]),['SC-104'])
+        self.store.import_intakes({**data,'id':'SC-105'},self.rules,'demo_loader'); self.assertEqual(len(self.store.read()[1]),2)
+
+    def test_steps_stop_when_two_stored_ids_differ_only_by_letter_case(self):
+        data=self.legacy('SC-104','sc-104','SC-200'); before=self.path.read_bytes()
+        for value in ('SC-104','sc-104'):
+            with self.subTest(value=value), self.assertRaisesRegex(w.WorkflowError,'may be a duplicate.*letter case.*Nothing was written'):
+                self.store.act(value,'start',data['requestor_id'],'2026-12-01T10:00:00Z')
+        with self.assertRaisesRegex(w.WorkflowError,r'Unknown record: Sc-104\. A stored ID differs only by a space, a hidden character or letter case: "SC-104", "sc-104"\.'):
+            self.store.act('Sc-104','start',data['requestor_id'],'2026-12-01T10:00:00Z')
+        self.assertEqual(self.path.read_bytes(),before)
+        self.assertEqual(self.store.act('SC-200','start',data['requestor_id'],'2026-12-01T10:00:00Z')['status'],'Legal Review')
+
+    def test_letter_case_look_alikes_are_listed_and_noted(self):
+        self.legacy('SC-104','sc-104','SC-200')
+        result=w.report(self.store.read()[0],date(2026,12,2))
+        self.assertEqual(result['request_ids_to_check'],['SC-104','sc-104'])
+        notes={n['id']:n for n in result['request_id_checks']}
+        self.assertEqual(notes['SC-104'],{'id':'SC-104','id_as_stored':'SC-104','check':'Same as sc-104 apart from a space, a hidden character or letter case','next_step':w.ID_DUPLICATE_STEP,'similar_ids':['sc-104']})
+        self.assertIn('or from letter case): "SC-104", "sc-104"',w.slack_text(result))
+        out=io.StringIO()
+        with redirect_stdout(out): self.assertEqual(w.main(['--db',str(self.path),'verify']),0)
+        self.assertIn('CHECK: request IDs with a space or hidden character, or the same as another apart from one or from letter case: "SC-104", "sc-104".',out.getvalue())
+
+    def test_a_clean_store_has_nothing_to_check_whatever_the_case_of_its_ids(self):
+        self.legacy('SC-104','sc-105','Sc-106')
+        self.assertEqual(w.ids_to_check(self.store.read()[1]),[])
+        self.assertNotIn('request_id_checks',w.report(self.store.read()[0],date(2026,12,2)))
+
     def test_verify_and_report_name_ids_to_check_and_leave_other_stores_unchanged(self):
         self.legacy('SC-104','SC-104 ','SC-200')
         result=w.report(self.store.read()[0],date(2026,11,11))
@@ -452,8 +510,8 @@ class StoreAndReportTests(unittest.TestCase):
         notes={n['id']:n for n in result['request_id_checks']}
         self.assertEqual(result['request_ids_to_check'],['SC-104','SC-104\u00a0']); self.assertEqual(sorted(notes),['SC-104','SC-104\u00a0'])
         self.assertEqual(notes['SC-104\u00a0']['id_as_stored'],'SC-104[U+00A0]')
-        self.assertEqual(notes['SC-104']['check'],'Same as SC-104[U+00A0] apart from a space or hidden character')
-        self.assertEqual(notes['SC-104\u00a0']['check'],'Holds a space or hidden character. Same as SC-104 apart from a space or hidden character')
+        self.assertEqual(notes['SC-104']['check'],'Same as SC-104[U+00A0] apart from a space, a hidden character or letter case')
+        self.assertEqual(notes['SC-104\u00a0']['check'],'Holds a space or hidden character. Same as SC-104 apart from a space, a hidden character or letter case')
         self.assertEqual({n['next_step'] for n in notes.values()},{w.ID_DUPLICATE_STEP})
         with next(out.glob('weekly_register_as_of_*')).open(encoding='utf-8',newline='') as source:
             rows={r['id']:r for r in csv.DictReader(source)}
@@ -472,7 +530,7 @@ class StoreAndReportTests(unittest.TestCase):
         self.legacy('SC-104','SC-104 ','SC-104\u00a0','SC-104\u3000','SC-105')
         result=w.report(self.store.read()[0],date(2026,12,2)); notes={n['id']:n for n in result['request_id_checks']}
         self.assertEqual(sorted(notes),['SC-104','SC-104 ','SC-104\u00a0','SC-104\u3000'])
-        self.assertEqual(notes['SC-104']['check'],'Same as SC-104[U+0020], SC-104[U+00A0], SC-104[U+3000] apart from a space or hidden character')
+        self.assertEqual(notes['SC-104']['check'],'Same as SC-104[U+0020], SC-104[U+00A0], SC-104[U+3000] apart from a space, a hidden character or letter case')
         self.assertEqual(notes['SC-104\u3000']['similar_ids'],['SC-104','SC-104 ','SC-104\u00a0'])
         self.assertNotIn('SC-105',notes)
 
