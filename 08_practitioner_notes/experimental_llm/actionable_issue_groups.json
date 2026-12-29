@@ -10,6 +10,7 @@
     "supported_rule_ids": [
       "TERM"
     ],
+    "missing_rule_ids": [],
     "group_supported": true,
     "all_rule_labels_supported": true
   },
@@ -24,6 +25,7 @@
     "supported_rule_ids": [
       "PURPOSE"
     ],
+    "missing_rule_ids": [],
     "group_supported": true,
     "all_rule_labels_supported": true
   },
@@ -40,6 +42,7 @@
       "PURPOSE",
       "RESIDUALS"
     ],
+    "missing_rule_ids": [],
     "group_supported": true,
     "all_rule_labels_supported": true
   },
@@ -54,6 +57,7 @@
     "supported_rule_ids": [
       "DELETION"
     ],
+    "missing_rule_ids": [],
     "group_supported": true,
     "all_rule_labels_supported": true
   },
@@ -68,6 +72,7 @@
     "supported_rule_ids": [
       "TERM"
     ],
+    "missing_rule_ids": [],
     "group_supported": true,
     "all_rule_labels_supported": true
   },
@@ -84,6 +89,7 @@
       "PURPOSE",
       "RESIDUALS"
     ],
+    "missing_rule_ids": [],
     "group_supported": true,
     "all_rule_labels_supported": true
   }

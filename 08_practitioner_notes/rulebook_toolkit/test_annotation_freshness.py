@@ -66,7 +66,7 @@ class AnnotationChecks(unittest.TestCase):
         self.case['facts']['purpose']['conflicting'] = True
         current = review_context(self.case, self.doc, self.v1)
         self.assertEqual(review_freshness(self.prior, current)['reason'],
-                         'policy_version_changed;annotation_sha256_changed')
+                         'policy_version_changed;policy_terms_sha256_changed;policy_basis_sha256_changed;annotation_sha256_changed')
 
 
 if __name__ == '__main__':
