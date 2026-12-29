@@ -7,6 +7,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 import tempfile
@@ -15,6 +16,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+ADAPTER_PREFIX = 'external-'  # added by the demonstration adapter; the rest of a ticket number stays in the case ID
+TIME_FORMAT = re.compile(r'\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d{3}(\d{3})?)?)?(?P<zone>Z|[+-]\d{2}:\d{2})?')
+TIME_HINT = ': enter the date and time with a UTC offset, such as 2026-11-08T10:00:00-07:00'
 REQUIRED_OUTPUT_FIELDS = {'document_id', 'source_version', 'source_sha256', 'rule_id', 'severity', 'clause_id', 'quote', 'proposed_action'}
 
 
@@ -30,12 +34,46 @@ def hash_value(value):
     return hashlib.sha256(stable_json(value).encode('utf-8')).hexdigest()
 
 
+class ProgramError(Exception):
+    pass
+
+
+def as_text(value):
+    """Text without spaces or hidden characters at either end. Another type, or nothing to read, gives ''."""
+    if not isinstance(value, str):
+        return ''
+    return value.strip(''.join({c for c in value if c.isspace() or not c.isprintable()}))
+
+
+def required(value, code):
+    """The text to record. Blank text or another type stops here, before the case changes."""
+    text = as_text(value)
+    if not text:
+        raise ProgramError(code)
+    return text
+
+
 def parse_time(value):
-    return datetime.fromisoformat(value.replace('Z', '+00:00'))
+    """A date and time with Z or a UTC offset. The time zone of the computer in use never stands in for a missing one."""
+    text = as_text(value)
+    form = TIME_FORMAT.fullmatch(text)
+    if not form:
+        raise ProgramError('TIME_FORMAT' + TIME_HINT)
+    if not form['zone']:
+        raise ProgramError('TIME_ZONE_REQUIRED' + TIME_HINT)
+    try:
+        return datetime.fromisoformat(text.replace('Z', '+00:00'))
+    except ValueError:  # a day or an hour that does not exist
+        raise ProgramError('TIME_FORMAT' + TIME_HINT) from None
 
 
 def format_time(value):
     return value.astimezone(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+
+
+def index_agrees(document):
+    """The numbered clauses put together are the full text. A quotation is looked up in the clauses."""
+    return document['text'] == '\n'.join(c['clause_id'] + '. ' + c['text'] for c in document['clauses'])
 
 
 def validate_output(raw, documents, config):
@@ -63,21 +101,19 @@ def validate_output(raw, documents, config):
         return {'gate': 'BLOCKED', 'code': 'SOURCE_VERSION_MISMATCH'}
     if output['source_sha256'] != source_hash or document['sha256'] != source_hash:
         return {'gate': 'BLOCKED', 'code': 'SOURCE_HASH_MISMATCH'}
+    if not index_agrees(document):
+        return {'gate': 'BLOCKED', 'code': 'SOURCE_INDEX_MISMATCH'}
     quote = output['quote']
-    if not quote.strip():
+    if not as_text(quote):
         return {'gate': 'BLOCKED', 'code': 'EMPTY_QUOTE'}
     if len(quote) > config['max_quote_characters']:
         return {'gate': 'BLOCKED', 'code': 'QUOTE_TOO_LONG'}
     clause = next((c for c in document['clauses'] if c['clause_id'] == output['clause_id']), None)
     if clause is None or quote not in clause['text']:
         return {'gate': 'BLOCKED', 'code': 'QUOTE_NOT_IN_CLAUSE'}
-    if not output['proposed_action'].strip():
+    if not as_text(output['proposed_action']):
         return {'gate': 'BLOCKED', 'code': 'EMPTY_PROPOSED_ACTION'}
     return {'gate': 'READY_FOR_HUMAN_REVIEW', 'code': 'SOURCE_LINKAGE_CHECKS_PASSED'}
-
-
-class ProgramError(Exception):
-    pass
 
 
 class ClosureBlocked(ProgramError):
@@ -166,8 +202,7 @@ class Program:
         self.require_role(actor, 'program_coordinator')
         if set(external) != set(self.mapping['required']):
             raise ProgramError('INTAKE_FIELDS')
-        if any(not isinstance(v, str) or not v.strip() for v in external.values()):
-            raise ProgramError('INTAKE_TYPES')
+        external = {source: required(value, 'INTAKE_TYPES') for source, value in external.items()}
         canonical = {target: external[source] for source, target in self.mapping['external_to_canonical'].items()}
         if len(canonical['summary']) > 140:
             raise ProgramError('SUMMARY_TOO_LONG')
@@ -175,8 +210,10 @@ class Program:
             raise ProgramError('UNKNOWN_ROUTING_VALUE')
         if canonical['evidence_visibility'] not in {'restricted', 'sanitized'}:
             raise ProgramError('UNKNOWN_VISIBILITY')
-        created = parse_time(canonical['created_at'])
-        payload_hash = hash_value(external)
+        # One moment has one stored form in UTC, whatever offset it arrived with. Another form is kept in the audit record.
+        reported, created = canonical['created_at'], parse_time(canonical['created_at'])
+        canonical['created_at'] = format_time(created)
+        payload_hash = hash_value({source: canonical[target] for source, target in self.mapping['external_to_canonical'].items()})
         existing = self.db.execute('SELECT case_id,payload_hash FROM cases WHERE external_key = ?', (canonical['external_key'],)).fetchone()
         if existing:
             if existing['payload_hash'] != payload_hash:
@@ -185,13 +222,19 @@ class Program:
             self.audit(existing['case_id'], actor, 'duplicate_reused', {'external_key': canonical['external_key']})
             return existing['case_id']
         policy = self.config['routing'][canonical['category']]
-        case_id = 'CASE-' + canonical['external_key'].rsplit('-', 1)[-1]
+        # The case ID keeps the whole ticket number: PHX-042 and TPE-042 are two cases.
+        case_id = 'CASE-' + canonical['external_key'].removeprefix(ADAPTER_PREFIX)
+        taken = self.db.execute('SELECT case_id,external_key FROM cases WHERE case_id = ? COLLATE NOCASE', (case_id,)).fetchone()
+        if taken:
+            self.audit(taken['case_id'], actor, 'case_id_conflict', {'external_key': canonical['external_key']})
+            raise ProgramError('CASE_ID_CONFLICT: ' + canonical['external_key'] + ' and ' + taken['external_key'] + ' would both be ' + taken['case_id'])
         due = created + timedelta(hours=self.config['illustrative_case_review_hours'][canonical['priority']])
         values = dict(canonical, case_id=case_id, payload_hash=payload_hash, decision_needed=int(policy['decision_needed']), decision_authority=policy['decision_authority'], state='new', due_at=format_time(due), next_review_at=format_time(due), last_action_at=self.config['as_of'], preservation_status='not_requested')
         keys = list(values)
         self.db.execute('INSERT INTO cases(' + ','.join(keys) + ') VALUES(' + ','.join('?' for _ in keys) + ')', [values[k] for k in keys])
         self.db.commit()
-        self.audit(case_id, actor, 'intake_created', {'source_version': canonical['source_version'], 'mapping_version': '1.0', 'visibility': canonical['evidence_visibility']})
+        as_received = {} if reported == canonical['created_at'] else {'reported_at': reported}
+        self.audit(case_id, actor, 'intake_created', {'source_version': canonical['source_version'], 'mapping_version': '1.0', 'visibility': canonical['evidence_visibility'], **as_received})
         return case_id
 
     @staticmethod
@@ -201,8 +244,7 @@ class Program:
 
     def assign(self, case_id, owner, actor='program_coordinator'):
         self.require_role(actor, 'program_coordinator')
-        if not isinstance(owner, str) or not owner:
-            raise ProgramError('OWNER_REQUIRED')
+        owner = required(owner, 'OWNER_REQUIRED')
         old = self.row(case_id)
         self.require_open(old)
         self.update(case_id, action_owner=owner, handoff_accepted=0, state='assigned')
@@ -223,9 +265,7 @@ class Program:
             raise ProgramError('ACTION_OWNER_REQUIRED')
         if not row['handoff_accepted']:
             raise ProgramError('HANDOFF_NOT_ACCEPTED')
-        if not isinstance(evidence_ref, str) or not evidence_ref.strip():
-            raise ProgramError('DECISION_REFERENCE_REQUIRED')
-        evidence_ref = evidence_ref.strip()
+        evidence_ref = required(evidence_ref, 'DECISION_REFERENCE_REQUIRED')
         if row['decision_evidence_ref'] == evidence_ref and row['approved_source_version'] == row['source_version']:
             return  # Retry of this exact decision. Revised instructions require a new reference.
         revision = row['decision_revision'] + 1
@@ -251,9 +291,7 @@ class Program:
         if decision_revision is not None or row['decision_revision'] > 1:
             if type(decision_revision) is not int or decision_revision != row['decision_revision']:
                 raise ProgramError('CURRENT_DECISION_REVISION_REQUIRED')
-        if not isinstance(receipt, str) or not receipt.strip():
-            raise ProgramError('RECEIPT_REQUIRED')
-        receipt = receipt.strip()
+        receipt = required(receipt, 'RECEIPT_REQUIRED')
         if (receipt == row['execution_receipt_ref']
                 and row['receipt_decision_revision'] == row['decision_revision']
                 and row['execution_source_version'] == row['source_version']):
@@ -281,11 +319,13 @@ class Program:
 
     def decide_preservation(self, case_id, status, decision_ref, owner=None, next_review=None, actor='counsel'):
         self.require_role(actor, 'counsel')
-        if status not in {'active', 'released'} or not decision_ref:
+        self.row(case_id)
+        if status not in {'active', 'released'}:
             raise ProgramError('PRESERVATION_DECISION_REQUIRED')
-        if next_review:
-            parse_time(next_review)
-        self.update(case_id, preservation_status=status, preservation_decision_ref=decision_ref, preservation_owner=owner, preservation_accepted=0, preservation_next_review=next_review)
+        decision_ref = required(decision_ref, 'PRESERVATION_DECISION_REQUIRED')
+        owner = None if owner is None else required(owner, 'PRESERVATION_OWNER_REQUIRED')
+        review_at = None if next_review is None else format_time(parse_time(next_review))
+        self.update(case_id, preservation_status=status, preservation_decision_ref=decision_ref, preservation_owner=owner, preservation_accepted=0, preservation_next_review=review_at)
         self.audit(case_id, actor, 'preservation_decision_recorded', {'status': status, 'decision_ref': decision_ref, 'owner': owner, 'next_review': next_review})
 
     def accept_preservation(self, case_id, actor):
@@ -297,29 +337,42 @@ class Program:
     def update_source(self, case_id, version, source_ref, actor='program_coordinator'):
         self.require_role(actor, 'program_coordinator')
         row = self.row(case_id)
-        if version == row['source_version']:
+        version = required(version, 'SOURCE_VERSION_REQUIRED')
+        source_ref = required(source_ref, 'SOURCE_REFERENCE_REQUIRED')
+        # The version already on file is recorded again only to supply a reference that an older record lacks.
+        if version.casefold() == as_text(row['source_version']).casefold() and as_text(row['source_ref']):
             raise ProgramError('NEW_SOURCE_VERSION_REQUIRED')
         self.update(case_id, source_version=version, source_ref=source_ref, decision_evidence_ref=None, approved_source_version=None, execution_receipt_ref=None, execution_source_version=None, receipt_decision_revision=None, state='awaiting_counsel', last_blockers='[]')
-        self.audit(case_id, actor, 'source_changed_reviews_invalidated', {'previous_version': row['source_version'], 'new_version': version})
+        self.audit(case_id, actor, 'source_changed_reviews_invalidated', {'previous_version': row['source_version'], 'new_version': version, 'previous_ref': row['source_ref'], 'new_ref': source_ref})
+
+    def review_due(self, value):
+        """Missing, unreadable or without a time zone counts as due."""
+        try:
+            return parse_time(value) <= self.clock
+        except ProgramError:
+            return True
 
     def close(self, case_id, actor='program_coordinator'):
         self.require_role(actor, 'program_coordinator')
         row = self.row(case_id)
         if row['state'] == 'closed':
             return
+        # A record made before these checks existed can still hold a gap, so closing looks at every reference again.
         reasons = []
-        if not row['action_owner']: reasons.append('action_owner_missing')
+        if not as_text(row['source_version']): reasons.append('source_version_missing')
+        if not as_text(row['source_ref']): reasons.append('source_reference_missing')
+        if not as_text(row['action_owner']): reasons.append('action_owner_missing')
         if not row['handoff_accepted']: reasons.append('handoff_not_accepted')
-        if row['decision_needed'] and (not row['decision_evidence_ref'] or row['approved_source_version'] != row['source_version']): reasons.append('current_counsel_decision_missing')
-        if (not row['execution_receipt_ref']
+        if row['decision_needed'] and (not as_text(row['decision_evidence_ref']) or row['approved_source_version'] != row['source_version']): reasons.append('current_counsel_decision_missing')
+        if (not as_text(row['execution_receipt_ref'])
                 or row['execution_source_version'] != row['source_version']
                 or row['receipt_decision_revision'] != row['decision_revision']):
             reasons.append('current_execution_receipt_missing')
         if row['preservation_status'] == 'pending': reasons.append('preservation_decision_pending')
         if row['preservation_status'] == 'active':
-            if not row['preservation_owner'] or not row['preservation_accepted']: reasons.append('preservation_custodian_not_accepted')
-            if not row['preservation_next_review'] or parse_time(row['preservation_next_review']) <= self.clock: reasons.append('preservation_next_review_missing_or_due')
-            if not row['preservation_decision_ref']: reasons.append('preservation_decision_reference_missing')
+            if not as_text(row['preservation_owner']) or not row['preservation_accepted']: reasons.append('preservation_custodian_not_accepted')
+            if self.review_due(row['preservation_next_review']): reasons.append('preservation_next_review_missing_or_due')
+        if row['preservation_status'] in {'active', 'released'} and not as_text(row['preservation_decision_ref']): reasons.append('preservation_decision_reference_missing')
         if reasons:
             self.update(case_id, state='blocked', last_blockers=stable_json(reasons))
             self.audit(case_id, actor, 'closure_blocked', {'reasons': reasons})
@@ -340,7 +393,7 @@ class Program:
         required = {'state_counts', 'overdue_cases', 'cases_by_owner', 'preservation_commitments'}
         if set(queries) != required:
             raise ProgramError('REPORT_QUERY_SET_MISMATCH')
-        rows = {name: [dict(r) for r in self.db.execute(query, {'as_of': self.config['as_of']})] for name, query in queries.items()}
+        rows = {name: [dict(r) for r in self.db.execute(query, {'as_of': format_time(self.clock)})] for name, query in queries.items()}
         states = {r['state']: r['case_count'] for r in rows['state_counts']}
         return {'as_of': self.config['as_of'], 'total_cases': sum(states.values()), 'states': states,
                 'overdue_cases': rows['overdue_cases'], 'cases_by_owner': rows['cases_by_owner'],
@@ -488,8 +541,7 @@ def run(output_dir):
     if len(documents) != len(source_docs):
         raise AssertionError('Duplicate source document IDs')
     for document in source_docs:
-        canonical = '\n'.join(c['clause_id'] + '. ' + c['text'] for c in document['clauses'])
-        if document['text'] != canonical:
+        if not index_agrees(document):
             raise AssertionError('Source text and clause index disagree')
     validation_cases = load_json(ROOT / 'fixtures/output_cases.json')
     validation_results = []

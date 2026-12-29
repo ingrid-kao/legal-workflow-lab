@@ -47,6 +47,8 @@ Review fixture changes before changing expected outcomes. A changed answer key i
 | canonical_field_mapping.json | Explicit external JSON field names mapped to canonical case fields |
 | reporting.sql | The actual queries read and executed by the report generator |
 | make_fixtures.py | Reconstructs the deliberately authored fictional fixture files |
+| test_decision_revision.py | W13: a changed instruction needs its own receipt |
+| test_record_checks.py | Blank versions and references, times without a zone and ticket numbers that look alike |
 | fixtures/source_documents.json | One versioned four-clause source, canonical text and SHA-256 |
 | fixtures/output_cases.json | Sixteen candidate-output cases and expected mechanical gates |
 | fixtures/external_intake.json | Twelve fictional intake payloads in the external field format |
@@ -73,7 +75,7 @@ The gate expects exactly these string fields:
     quote
     proposed_action
 
-It rejects missing or additional fields, incorrect field types, unknown rules, unknown severity values, a missing source, a mismatched version or source hash, an empty or oversized quotation, and a quotation absent from the cited clause. The source-document index is checked against its canonical text before cases run. Source hashing identifies the pinned input; it does not prove the source is legally authoritative, complete or appropriate to the task.
+It rejects missing or additional fields, incorrect field types, unknown rules, unknown severity values, a missing source, a mismatched version or source hash, an empty or oversized quotation, and a quotation absent from the cited clause. The source-document index is checked against its canonical text before cases run and again inside the gate, so a copied clause cannot support a quotation when the gate is used on its own. Source hashing identifies the pinned input; it does not prove the source is legally authoritative, complete or appropriate to the task.
 
 The quote limit of 180 characters is a demonstration setting. The rules NDA_SCOPE, RETENTION and SOURCE_INSTRUCTION are illustrative review categories, not approved negotiation positions. Each rule has HUMAN as its configured decision authority.
 
@@ -91,9 +93,9 @@ Q16 is the essential negative semantic control. Its authentic quotation permits 
 
 ## Intake mapping and routing
 
-The external JSON adapter maps nine allowed fields to canonical names. Unexpected or missing input keys are rejected. Input types, category, priority, visibility, time format and the short-summary length are checked. The short-summary field is not a de-identification system: real deployment would need appropriate data access, retention, redaction and incident procedures.
+The external JSON adapter maps nine allowed fields to canonical names. Unexpected or missing input keys are rejected. Input types, category, priority, visibility, time format and the short-summary length are checked. The reported time needs Z or a UTC offset. The short-summary field is not a de-identification system: real deployment would need appropriate data access, retention, redaction and incident procedures.
 
-Each accepted request receives a stable case ID. An identical payload under the same idempotency key returns the existing case, without duplicating it or overwriting current work. A changed payload under that key raises IDEMPOTENCY_CONFLICT and records a conflict event. A source update uses a separate explicit method.
+Each accepted request receives a stable case ID made from its whole ticket number, so PHX-042 and TPE-042 are two cases. Two ticket numbers that would share an ID are returned with both numbers named. An identical payload under the same idempotency key returns the existing case, without duplicating it or overwriting current work. A changed payload under that key raises IDEMPOTENCY_CONFLICT and records a conflict event. A source update uses a separate explicit method.
 
 Routing configuration suggests an operational owner. The coordinator still assigns that owner, and the named owner accepts the handoff. The program rejects a recorded legal decision until both are present. The case coordinator cannot record a counsel decision by supplying the coordinator role name.
 
@@ -107,6 +109,7 @@ The fixed simulation clock is 2026-11-10T12:00:00Z. Configured 48-hour normal an
 | Accept operational handoff | Named action owner | Exact configured owner string |
 | Record legal decision | counsel | Accepted operational owner, decision reference and current source version |
 | Record execution receipt | Named action owner | Accepted handoff, current decision if required, and explicit revision number for a replacement instruction |
+| Record a new document version | program_coordinator | A version that differs from the one on file, with its source reference |
 | Request preservation review | program_coordinator | Marks a request pending; does not make a legal determination |
 | Decide preservation status | counsel | Decision reference; active or released disposition |
 | Accept ongoing preservation follow-up | Named preservation custodian | Accepted owner and a future next-review date for closure |
@@ -128,6 +131,18 @@ Give every changed instruction a new reference. Repeating the current reference 
 Run the separate W13 test from the toolkit folder. Four checks cover replacement, duplicate entry, a return to an earlier instruction and a stale receipt revision. They use fresh in-memory databases and leave the twelve original scenarios and their counts intact.
 
     python3 test_decision_revision.py
+
+## Blank references, time zones and similar ticket numbers (December 29, 2026)
+
+Intake always refused a blank field. Two later steps did not. A new document version or a preservation decision could be recorded with only spaces as its reference, and the case still closed. Both steps now stop before the record changes, so the earlier version, decision and receipt stay on file. Closing reads every reference again and names any gap left in an older record.
+
+A reported time without a zone used to take the zone of the computer in use. For 10:00 on November 8, the 48-hour target fell at 10:00 UTC on November 10 on a computer set to UTC, at 17:00 UTC in Arizona and at 02:00 UTC in Taiwan. The reported time, the report clock and the next preservation review now need Z or a UTC offset. Each moment is stored in UTC. If it arrived in another form, the audit record keeps that form. The boundary has not moved: a case due exactly at the report time is not overdue.
+
+Case IDs used to keep only the end of a ticket number, so PHX-042 and TPE-042 collided. They now keep the whole number.
+
+    python3 test_record_checks.py
+
+Ten checks cover these rules with records in memory. The twelve scenarios and their counts are unchanged.
 
 ## Executed workflow scenarios
 
