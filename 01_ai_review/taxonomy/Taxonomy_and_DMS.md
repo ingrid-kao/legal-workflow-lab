@@ -1,6 +1,6 @@
 # NDA review rules and SALI classification
 
-English / Revised December 22, 2026 / 繁體中文見下半部
+English / Revised December 29, 2026 / 繁體中文見下半部
 
 **Ingrid Kao / November 11, 2026**
 
@@ -66,7 +66,7 @@ python3 validate_taxonomy.py
 python3 validate_taxonomy.py --verify-upstream
 ```
 
-The first command checks rule and issue links, labels, IRIs, source hashes and document management boundaries against the local files. The second also downloads the pinned OWL file and verifies the full hash and all selected concepts. Neither command connects to a document management system or calls a language model.
+The first command checks rule and issue links, labels, IRIs, source hashes and document management boundaries against the local files. It also matches the metadata record with its own document: source ID, path, text and hash belong together, every finding of that document is listed once, no finding of another document is listed, and the policy and SALI revision agree. The second also downloads the pinned OWL file and verifies the full hash and all selected concepts. Neither command connects to a document management system or calls a language model.
 
 The package includes [source records](sources/selected_sali_concepts.json) and the [repository license](sources/SALI_LICENSE.txt). SALI's [standards page](https://sali.org/explore-the-standard/) describes versioned exports and the website's CC BY-ND terms. The pinned repository contains the MIT notice reproduced here.
 
@@ -76,7 +76,7 @@ Fictional or anonymized examples for professional reference only. No legal advic
 
 # 保密協議審閱規則與 SALI 分類
 
-繁體中文／2026 年 12 月 22 日修訂
+繁體中文／2026 年 12 月 29 日修訂
 
 **高英瑋律師／2026 年 11 月 11 日**
 
@@ -142,7 +142,7 @@ python3 validate_taxonomy.py
 python3 validate_taxonomy.py --verify-upstream
 ```
 
-第一道指令可離線執行，核對規則及個案的連結、標籤、IRI、來源雜湊值與文件管理系統的設計範圍；第二道另下載指定版本的 OWL 檔案，核對全檔雜湊值及選用的概念。兩者均不連接文件管理系統，也不呼叫語言模型。
+第一道指令可離線執行，核對規則及個案的連結、標籤、IRI、來源雜湊值與文件管理系統的設計範圍；並確認文件管理紀錄的來源編號、路徑、原文及雜湊值出自同一份文件，該文件的審閱意見逐筆列入、不重複，也未混入其他文件的意見，政策編號與 SALI 版本均與來源一致。第二道另下載指定版本的 OWL 檔案，核對全檔雜湊值及選用的概念。兩者均不連接文件管理系統，也不呼叫語言模型。
 
 資料包內附[來源紀錄](sources/selected_sali_concepts.json)及[程式庫原始授權條款](sources/SALI_LICENSE.txt)。SALI 的[官方標準說明頁](https://sali.org/explore-the-standard/)分別說明各版本的匯出方式及網站的 CC BY-ND 授權；指定版本的程式庫另載有本包所附的 MIT 授權聲明。
 

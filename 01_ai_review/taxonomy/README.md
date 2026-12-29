@@ -11,4 +11,4 @@ python3 validate_taxonomy.py
 python3 validate_taxonomy.py --verify-upstream
 ```
 
-The default check is offline. The second verifies the pinned official ontology. SALI topics support classification; local policies, permissions, retention and approval remain separate controls.
+The first command runs 165 checks offline. The second runs them again and adds 81 checks against the pinned official ontology, 246 in all. The metadata record has to list every finding of its own document once and no finding of another document, whatever the order. SALI topics support classification; local policies, permissions, retention and approval remain separate controls.
