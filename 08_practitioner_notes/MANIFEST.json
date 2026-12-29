@@ -1,12 +1,12 @@
 {
-  "collection_version": "3.3-web.2",
-  "date": "2026-12-15",
+  "collection_version": "3.3-web.3",
+  "date": "2026-12-29",
   "author": "Ingrid Kao",
   "files": [
     {
       "path": "README.md",
-      "bytes": 6323,
-      "sha256": "4dbbc1f98ab4fb2fc8c8ef080dd41a2591ac604ef653a93fdd836c0b8fb173f4"
+      "bytes": 7612,
+      "sha256": "43ded2732f2632244725ba3cee50ef9e122a899c1be0a322686b6b2a9eb3a0e9"
     },
     {
       "path": "articles/From_Counsel_Guidance_to_Executable_Review_Rules.md",
@@ -55,13 +55,13 @@
     },
     {
       "path": "experimental_llm/README.md",
-      "bytes": 5509,
-      "sha256": "ca9515c1d07816b01ddc0a70d9a9bf88fb7d321f680987ec1162d676dc3bd350"
+      "bytes": 5789,
+      "sha256": "da8b8b005a44ccb48114626678e87da79c9f0fa813fd7ab746fe21d772065dbe"
     },
     {
       "path": "experimental_llm/actionable_issue_groups.json",
-      "bytes": 1849,
-      "sha256": "5901a2297e9900dcb6b97aa9d518c2872eaeeab411d9739b180f0c0e39af3494"
+      "bytes": 2017,
+      "sha256": "ab9d4f57b0fe7081a2e2a4d00bfae51b33b575388744f3873599aa50e8ab2dc9"
     },
     {
       "path": "experimental_llm/adjudicated_answer_key.json",
@@ -85,8 +85,8 @@
     },
     {
       "path": "experimental_llm/evaluate_exploration.py",
-      "bytes": 13827,
-      "sha256": "0cba8630ec8e75b82ac28ca86c707af94f87d5329a243052335c784906a6229a"
+      "bytes": 14137,
+      "sha256": "14f21647916665690f381bd3fa8f44577b93dcd1643249e3e35e972ee9d27be3"
     },
     {
       "path": "experimental_llm/exploration_metrics.json",
@@ -124,9 +124,14 @@
       "sha256": "100ca21fa91c0c584ba6f22a0e72cb929bcdfb7962a13c0524860567a0f35b25"
     },
     {
+      "path": "experimental_llm/test_blank_evidence.py",
+      "bytes": 2865,
+      "sha256": "56a1b6fd5b6f491a50414a6dff7bcbed9a2232acf21b3a9e65f03e1f34605696"
+    },
+    {
       "path": "rulebook_toolkit/README.md",
-      "bytes": 9432,
-      "sha256": "5959a5dfbead0e37ecf17c454cfdf9f3b02c63be5dc0d5373d0287eddbbf4cac"
+      "bytes": 10893,
+      "sha256": "f3699723f61a9b6a16050a0df6e4eb38d0d4982068fdaafdd8f4efa3171fbaa0"
     },
     {
       "path": "rulebook_toolkit/fixtures/annotated_scenarios.json",
@@ -135,8 +140,8 @@
     },
     {
       "path": "rulebook_toolkit/fixtures/review_freshness.json",
-      "bytes": 4847,
-      "sha256": "acc47601665dd3452120bce9c2faa4171b21d4697105b61082efe2931b729f1e"
+      "bytes": 7287,
+      "sha256": "c20edfc98eb3d7c9ea10a37251abd58027486264b7b2a2818d641d06d63de202"
     },
     {
       "path": "rulebook_toolkit/fixtures/source_documents.json",
@@ -145,8 +150,8 @@
     },
     {
       "path": "rulebook_toolkit/make_fixtures.py",
-      "bytes": 10431,
-      "sha256": "6af23a5106984f0d6c45a28b5e91abf2062add18c24d39e8e73ff77b3e00c1fd"
+      "bytes": 10886,
+      "sha256": "24e3d73c8c7b80e4840b29ed2019922d240e92431b1c3bd0e6c262a9b4bf3202"
     },
     {
       "path": "rulebook_toolkit/outputs/case_evaluations.csv",
@@ -161,7 +166,7 @@
     {
       "path": "rulebook_toolkit/outputs/input_manifest.json",
       "bytes": 578,
-      "sha256": "bb79274dc1a8fe122fb24b575bc484b62d71bd3c190923cbfab8d998e27a8f73"
+      "sha256": "eac302a1fd4153cc1cbe5faafd15ccf6c40f2f19d56ea31ec8631d9c57e5a814"
     },
     {
       "path": "rulebook_toolkit/outputs/metrics.json",
@@ -175,8 +180,8 @@
     },
     {
       "path": "rulebook_toolkit/outputs/review_freshness.csv",
-      "bytes": 1888,
-      "sha256": "d4cc387da734b5ac72a519028ebf244e2d32fb58dba97f332739ab4aa3ee3df7"
+      "bytes": 2000,
+      "sha256": "d9b015714bb6c2100848204fd5dec30b7de6bf2d97722109942f041df62348a3"
     },
     {
       "path": "rulebook_toolkit/outputs/rule_evaluations.csv",
@@ -195,18 +200,23 @@
     },
     {
       "path": "rulebook_toolkit/run.py",
-      "bytes": 18943,
-      "sha256": "0cc646fbbb86afb62654fa92a4b4acf59f6ed8fa484a24eec4c31557be611568"
+      "bytes": 20048,
+      "sha256": "ba21dffe81e570f145fe661dc70c0d4a1dcb4fe2e0fb78202d7ecef04e9b2a67"
     },
     {
       "path": "rulebook_toolkit/test_annotation_freshness.py",
-      "bytes": 3873,
-      "sha256": "cd876c5085d3431447d072b28b961cfe0478331782e4ce461dfc447a46ab4d07"
+      "bytes": 3929,
+      "sha256": "ed9d5617f85508acf2c6fd105bfa4cb4531d52c535e33b7678f5ffe2120fb22b"
+    },
+    {
+      "path": "rulebook_toolkit/test_policy_changes.py",
+      "bytes": 5462,
+      "sha256": "82315b8302c420511830aef384625926b1dd0d1df7359e95afa8390ef3407911"
     },
     {
       "path": "toolkit/README.md",
-      "bytes": 13746,
-      "sha256": "09b18b55242dbb248a5136da4fe51da2e4e642b59bdd848e07b61045b118db0a"
+      "bytes": 15600,
+      "sha256": "a7aa786ffbe43e22d4d2f4e1ba0c4e9a18eaf6f6e29b90e78cf353e1aa0e8a09"
     },
     {
       "path": "toolkit/canonical_field_mapping.json",
@@ -246,7 +256,7 @@
     {
       "path": "toolkit/outputs/execution_manifest.json",
       "bytes": 265,
-      "sha256": "9801f5e01e7b53cdfb53bbac968609e8c29010fd9c91a55a720cb62f2ad63b30"
+      "sha256": "978f10ea2aee301736eb3f2453eb611cb0dd746403177d26cb95eef694e91963"
     },
     {
       "path": "toolkit/outputs/fixture_manifest.json",
@@ -261,7 +271,7 @@
     {
       "path": "toolkit/outputs/operations.db",
       "bytes": 45056,
-      "sha256": "89cf2763336b5eb881ec895f5adf5339a35d14865938c0c7fe889925e4d870cb"
+      "sha256": "ecbb311b12fad0d83a254699f1fbcf11b80dacf93ae228cc7a504422251158ae"
     },
     {
       "path": "toolkit/outputs/operations_report.json",
@@ -290,13 +300,18 @@
     },
     {
       "path": "toolkit/run.py",
-      "bytes": 33985,
-      "sha256": "c18666c381393a03d167b984b6896906809eff814f11df309c5156da55c928a1"
+      "bytes": 37323,
+      "sha256": "b4c5ff2190723acb0f7ea490bc9b178b5e269a084427a5bab0d714dd1c3b5064"
     },
     {
       "path": "toolkit/test_decision_revision.py",
       "bytes": 3784,
       "sha256": "6ace175ee54c592cab6f927ecfce3cf41a2350dae8a11d676aab05417d7bee55"
+    },
+    {
+      "path": "toolkit/test_record_checks.py",
+      "bytes": 9453,
+      "sha256": "ca67304774b68a8b3dd3f4df080a776391f4d334ca22acd8bda20f05481dc848"
     }
   ]
 }

@@ -6,13 +6,23 @@ Three practitioner articles connect legal judgment to inspectable implementation
 
 | Article | Best starting point | Companion implementation |
 | --- | --- | --- |
-| [Testing a legal AI review workflow](articles/Ingrid_Kao_Testing_Legal_AI.pdf) | Legal AI evaluation and evidence checks | [Saved NDA review and adjudication](experimental_llm/README.md); [output gate](toolkit/README.md) |
-| [When a legal escalation is ready to close](articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) | Legal operations, escalation ownership, and closure | [Workflow, scenarios, and SQL reporting](toolkit/README.md) |
-| [From counsel guidance to executable review rules](articles/Ingrid_Kao_Executable_Review_Rules.pdf) | Rule design, policy changes, and review freshness | [Versioned rulebook](rulebook_toolkit/README.md) |
+| [Testing a legal AI review workflow](https://ingridkao.com/publications/testing-legal-ai/) | Legal AI evaluation and evidence checks | [Saved NDA review and adjudication](experimental_llm/README.md); [output gate](toolkit/README.md) |
+| [When a legal escalation is ready to close](https://ingridkao.com/publications/legal-escalation-closure/) | Legal operations, escalation ownership, and closure | [Workflow, scenarios, and SQL reporting](toolkit/README.md) |
+| [From counsel guidance to executable review rules](https://ingridkao.com/publications/executable-review-rules/) | Rule design, policy changes, and review freshness | [Versioned rulebook](rulebook_toolkit/README.md) |
+
+### Two PDF editions
+
+Each article has a PDF on its page at ingridkao.com and a copy in this folder. The text is the same. The page breaks differ, and only the website edition links back to the page of the article. Name the edition and the section when you cite one. Method and references, for example, starts on these pages:
+
+| Article | Website edition | Lab edition |
+| --- | --- | --- |
+| Testing a legal AI review workflow | page 4 of 4 | [page 5 of 5](articles/Ingrid_Kao_Testing_Legal_AI.pdf) |
+| When a legal escalation is ready to close | page 5 of 5 | [page 5 of 5](articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) |
+| From counsel guidance to executable review rules | page 4 of 4 | [page 5 of 5](articles/Ingrid_Kao_Executable_Review_Rules.pdf) |
 
 ## Testing a legal AI review workflow
 
-The [article](articles/Ingrid_Kao_Testing_Legal_AI.pdf) separates authored software fixtures from a recorded model-review exercise:
+The [article](https://ingridkao.com/publications/testing-legal-ai/) separates authored software fixtures from a recorded model-review exercise:
 
 - **Software gate:** 16 authored output fixtures; 12 blocked, one refusal routed to manual review, and three outputs routed to human review.
 - **Recorded model exercise:** eight synthetic NDA fragments (A01–A08), one saved Codex agent batch, and eight source-supported document–rule findings.
@@ -23,13 +33,13 @@ Inspect the [sources](experimental_llm/documents.json), [policy](experimental_ll
 
 ## When a legal escalation is ready to close
 
-The [article](articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) defines completion evidence and continuing ownership. Its [Python/SQLite implementation](toolkit/README.md) exercises 12 workflow scenarios and records 62 audit events. A separate [follow-up (W13)](toolkit/README.md#when-the-instruction-changes-w13) checks what happens when counsel changes the instruction without changing the source file. It leaves the original counts intact. The final register has two closed, seven blocked, and three assigned cases; one open case is overdue at the fixed snapshot. A closed case retains an accepted active preservation follow-up.
+The [article](https://ingridkao.com/publications/legal-escalation-closure/) defines completion evidence and continuing ownership. Its [Python/SQLite implementation](toolkit/README.md) exercises 12 workflow scenarios and records 62 audit events. A separate [follow-up (W13)](toolkit/README.md#when-the-instruction-changes-w13) checks what happens when counsel changes the instruction without changing the source file. It leaves the original counts intact. Since December 29, 2026, a blank reference or a time without a zone is refused before the record changes. The final register has two closed, seven blocked, and three assigned cases; one open case is overdue at the fixed snapshot. A closed case retains an accepted active preservation follow-up.
 
 The 12 scenarios are not the 56 gate tests in the separate `06_knowledge_operations` project. They exercise different code and records. Here, pending preservation review blocks closure; pre-execution preservation enforcement remains a deployment requirement.
 
 ## From counsel guidance to executable review rules
 
-The [article](articles/Ingrid_Kao_Executable_Review_Rules.pdf) turns a legal instruction into an explicit policy record. Its [rulebook](rulebook_toolkit/README.md) evaluates 18 authored scenarios under two policy versions, producing 36 aggregate evaluations and 108 rule rows. Four cases change outcome; six change reasons. The four original freshness checks produced one CURRENT and three RECHECK_REQUIRED results. Two additional checks in the December 15 web edition flag disputed annotations for review, bringing the totals to one CURRENT and five RECHECK_REQUIRED.
+The [article](https://ingridkao.com/publications/executable-review-rules/) turns a legal instruction into an explicit policy record. Its [rulebook](rulebook_toolkit/README.md) evaluates 18 authored scenarios under two policy versions, producing 36 aggregate evaluations and 108 rule rows. Four cases change outcome; six change reasons. The four original freshness checks produced one CURRENT and three RECHECK_REQUIRED results. Two additional checks in the December 15 web edition flag disputed annotations for review, bringing the totals to one CURRENT and five RECHECK_REQUIRED. Since December 29, the comparison also covers the content of the policy and its approval.
 
 This deterministic prototype evaluates source-linked annotations. It does not extract meaning from arbitrary contracts or call a model.
 
@@ -56,6 +66,11 @@ python3 experimental_llm/evaluate_exploration.py
 python3 -m unittest discover -s experimental_llm -p test_exploration.py -v
 python3 rulebook_toolkit/run.py
 python3 rulebook_toolkit/run.py --regression
+python3 toolkit/test_decision_revision.py
+python3 toolkit/test_record_checks.py
+python3 -m unittest discover -s experimental_llm -p test_blank_evidence.py -v
+python3 rulebook_toolkit/test_annotation_freshness.py
+python3 rulebook_toolkit/test_policy_changes.py
 ```
 
 The toolkit and rulebook runners rebuild their own outputs. Regression commands run in fresh directories and compare generated artifacts. The exploratory scorer checks the saved model response; it does not generate a new response.

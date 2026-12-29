@@ -56,9 +56,9 @@ The Lab's landing page also runs the intake routing example, with no account or 
 
 | Article | Companion evidence |
 |---|---|
-| [Testing a legal AI review workflow](08_practitioner_notes/articles/Ingrid_Kao_Testing_Legal_AI.pdf) | 16 output-gate fixtures; one saved eight-document review; eight adjudicated document–rule pairs grouped into six actionable issues |
-| [When a legal escalation is ready to close](08_practitioner_notes/articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) | 12 workflow scenarios; Python/SQLite case and audit records; closure and preservation follow-up |
-| [From counsel guidance to executable review rules](08_practitioner_notes/articles/Ingrid_Kao_Executable_Review_Rules.pdf) | 18 scenarios under two policy versions; 36 evaluations; change-impact and review-freshness reports |
+| [Testing a legal AI review workflow](https://ingridkao.com/publications/testing-legal-ai/) | 16 output-gate fixtures; one saved eight-document review; eight adjudicated document–rule pairs grouped into six actionable issues |
+| [When a legal escalation is ready to close](https://ingridkao.com/publications/legal-escalation-closure/) | 12 workflow scenarios; Python/SQLite case and audit records; closure and preservation follow-up |
+| [From counsel guidance to executable review rules](https://ingridkao.com/publications/executable-review-rules/) | 18 scenarios under two policy versions; 36 evaluations; change-impact and review-freshness reports |
 
 These are separate datasets. The eight-document exploratory review does not replace the original 20-document NDA Lab, and the 12 workflow scenarios are separate from the 56 knowledge-gate tests. The [dataset map and run commands](08_practitioner_notes/README.md#dataset-map) identify each unit and result.
 
