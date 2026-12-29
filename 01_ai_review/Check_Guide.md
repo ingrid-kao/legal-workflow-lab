@@ -17,10 +17,10 @@ The first command validates the archived reviews and three new independent agent
 |---|---|---|
 | Source identity | Compares each of 20 agreement hashes with its reference record. | A score must belong to the document that was actually labeled. |
 | Frozen request | Checks the request hash, prompt, policy, output schema and the 15 supplied held-out documents against their recorded versions. | Prompt or input changes must not be disguised as repeats. The request file contains no answer-key field. |
-| Output structure | Applies every keyword used by the bundled JSON schema: required fields, types, permitted values, constants, patterns, nonempty strings and extra-field restrictions. An unsupported schema keyword fails explicitly. | Reject malformed or silently expanded outputs before scoring them. This is a validator for this schema's subset, not a general-purpose JSON Schema engine. |
+| Output structure | Applies every keyword used by the bundled JSON schema: required fields, types, permitted values, constants, patterns, nonempty strings and extra-field restrictions. An unsupported schema keyword fails explicitly. A finding, action or owner that holds only spaces or punctuation is refused, and the message names the batch, the document and the field. | Reject malformed or silently expanded outputs before scoring them. This is a validator for this schema's subset, not a general-purpose JSON Schema engine. |
 | Document coverage | Requires every expected document exactly once, with no unexpected document. | Dropping a difficult document must not improve the reported result. |
 | Rule identity and counting | Requires the correct policy, permitted rule IDs and one finding per document/rule pair. | Duplicate findings must not create extra true positives. The policy has 15 rule types; the held-out key has 16 positive issue instances. |
-| Exact quotation | Looks for each quoted span in the source agreement without fuzzy matching. | An invented quote cannot support a matched issue. This tests textual support, not whether the legal reasoning is sound. |
+| Exact quotation | Looks for each quoted span in the source agreement without fuzzy matching. The span needs a word or a number to check. A space, a period, a connecting word on its own or a word cut in two is not a quotation. | An invented quote cannot support a matched issue. This tests textual support, not whether the legal reasoning is sound. |
 | Section locator | Requires the same quote in the stated Section. | A real quote attributed to the wrong clause is still defective evidence. |
 | Severity and routing | Checks that the returned route equals the highest returned severity. Separately compares issue severity, route and locator with the reference key. | A correct rule flag can still produce the wrong escalation. These differences remain visible rather than being hidden in one accuracy number. |
 | Source status | Requires NEED_SOURCE when SOURCE_COMPLETENESS is returned; otherwise REVIEW_READY. Separately compares status with the reference. | A missing appendix must lead to a source request, not an invented conclusion. |
@@ -39,6 +39,18 @@ The first command validates the archived reviews and three new independent agent
 A true positive is a returned document/rule pair matching the key **and** supported by an exact quote in its stated Section. A returned but unsupported finding counts as FP; if the expected issue has no supported match, it also remains FN. A reference-negative flag is FP under this key even when its quote is real; the score alone does not decide whether an attorney might identify a different valid concern.
 
 Precision = TP / (TP + FP). Recall = TP / (TP + FN). No findings means precision is undefined. No reference positives means recall is undefined. Three identical misses count as stable **and** wrong. Presence agreement does not measure identical wording, confidence or legal correctness.
+
+## Same finding, different quotation
+
+All three batches flagged Section 6 of NDA-15 because it requires advance notice even when an order prohibits it. Batches A and C quoted the notice sentence. Batch B also included the preceding sentence on the scope of compelled disclosure and the duty to cooperate. A reviewer still needs to check what the applicable law and order permit.
+
+| Question | Recorded in the study | For the reviewer |
+|---|---|---|
+| Are the quoted words in the stated Section? | Yes in all three batches | Read the whole clause |
+| Do the quoted words support the finding? | Not scored | To complete, with name and date |
+| Does the applicable law or order permit notice? | Outside the agreement | To complete, with the source |
+
+The study answers the first question only. It measures repeated output on a fixed synthetic set and does not estimate accuracy on new contracts.
 
 ## What was actually repeated
 
