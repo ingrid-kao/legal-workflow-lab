@@ -17,6 +17,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def has_text(value):
+    """Text with something to read. Spaces, full-width spaces and invisible characters alone do not count."""
+    return isinstance(value, str) and any(c.isprintable() and not c.isspace() for c in value)
+
+
 def check_frozen_inputs(root, decision_record):
     for name, digest in decision_record['preserved_inputs_sha256'].items():
         require(hashlib.sha256((Path(root) / name).read_bytes()).hexdigest() == digest,
@@ -88,10 +93,10 @@ def validate_author_adjudication(documents, provisional, adjudicated, author_rec
         require(locator == adjudicated['expected_clause_ids'][doc_id][rule_id],
                 'Author-adjudication locator differs from revised key')
         quote = decision.get('quote')
-        require(isinstance(quote, str) and bool(quote)
+        require(has_text(quote)
                 and quote in source[doc_id]['clauses'][locator],
                 'Author-adjudication quote does not match its source clause')
-        require(bool(decision.get('reason')), 'Author-adjudication reason is missing')
+        require(has_text(decision.get('reason')), 'Author-adjudication reason is missing')
     require(recorded == expected_additions,
             'Author adjudication must cover every added reference pair')
 
@@ -131,7 +136,7 @@ def score_reviews(documents, provisional, adjudicated, response, author_record=N
             rule = finding['rule_id']
             require(rule in RULES, 'Unknown finding rule')
             require(finding['proposed_action'] == 'ESCALATE_TO_COUNSEL', 'Unknown proposed action')
-            require(bool(finding['quote']) and bool(finding['reason']), 'Empty finding evidence or reason')
+            require(has_text(finding['quote']) and has_text(finding['reason']), 'Empty finding evidence or reason')
             pair = (doc_id, rule)
             require(pair not in actual, 'Duplicate document-and-rule finding')
             actual.add(pair)
@@ -165,6 +170,7 @@ def score_reviews(documents, provisional, adjudicated, response, author_record=N
             'issue_group_id': group['issue_id'], 'document_id': doc_id,
             'clause_id': group['clause_id'], 'primary_rule_id': group['primary_rule_id'],
             'expected_rule_ids': group['rule_ids'], 'supported_rule_ids': retained,
+            'missing_rule_ids': [rule for rule in group['rule_ids'] if rule not in retained],
             'group_supported': bool(retained),
             'all_rule_labels_supported': set(retained) == set(group['rule_ids'])})
     metrics = {

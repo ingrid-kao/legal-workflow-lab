@@ -41,9 +41,10 @@ From the collection folder, using Python 3.10+:
 ```sh
 python3 experimental_llm/evaluate_exploration.py
 python3 -m unittest discover -s experimental_llm -p test_exploration.py -v
+python3 -m unittest discover -s experimental_llm -p test_blank_evidence.py -v
 ```
 
-The scorer performs no inference and makes no network requests. It verifies frozen-input hashes, document coverage, source metadata, exact quotations, reference locators, overlap grouping, and the author record’s two additions. It writes `finding_evidence.csv`, `actionable_issue_groups.json`, and `exploration_metrics.json`. The 21 tests include wrong quotes, correct quotes at wrong locators, stale versions, missing and duplicate reviews, unexpected labels, grouping, source preservation, and malformed adjudication evidence or provenance.
+The scorer performs no inference and makes no network requests. It verifies frozen-input hashes, document coverage, source metadata, exact quotations, reference locators, overlap grouping, and the author record’s two additions. It writes `finding_evidence.csv`, `actionable_issue_groups.json`, and `exploration_metrics.json`. The 21 tests include wrong quotes, correct quotes at wrong locators, stale versions, missing and duplicate reviews, unexpected labels, grouping, source preservation, and malformed adjudication evidence or provenance. Three more, added on December 29, 2026, check the scorer on its own: a quotation or reason made only of spaces is refused, and each issue group names any rule that is missing.
 
 ## Files
 
@@ -53,7 +54,7 @@ The scorer performs no inference and makes no network requests. It verifies froz
 - `adjudication_v1_1.json`: preserved initial counting-convention rationale and original-input hashes.
 - `adjudication_record.json`: supplied post-run author adjudication, explicitly non-independent.
 - `adjudicated_answer_key.json`: revised eight-pair key, source locators, and six issue groups.
-- `evaluate_exploration.py`, `test_exploration.py`: scorer and regression checks.
+- `evaluate_exploration.py`, `test_exploration.py`, `test_blank_evidence.py`: scorer and regression checks.
 - `finding_evidence.csv`, `actionable_issue_groups.json`, `exploration_metrics.json`: regenerated results.
 
 The fragments intentionally simplify complete agreements. The study does not measure production security, OCR, adoption, ROI, or realized savings. Simulated inputs and exact quotation matches remain separate from substantive legal correctness.

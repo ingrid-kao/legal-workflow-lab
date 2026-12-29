@@ -2,7 +2,7 @@
 """Reconstruct original fictional inputs and independently enumerated expectations."""
 from pathlib import Path
 from copy import deepcopy
-from run import annotation_digest
+from run import POLICY_BASIS, POLICY_TERMS, annotation_digest, policy_digest
 import hashlib
 import json
 
@@ -108,25 +108,31 @@ def main():
                       'facts': facts, 'expected': {'1.0': expected(one), '2.0': expected(two)}})
     write(ROOT / 'fixtures' / 'source_documents.json', docs)
     write(ROOT / 'fixtures' / 'annotated_scenarios.json', cases)
-    current = {'policy_version': '2.0', 'source_version': '1', 'source_sha256': docs[0]['source_sha256'],
+    policies = {}
+    for name in ('v1', 'v2'):
+        policy = json.loads((ROOT / 'policies' / (name + '.json')).read_text(encoding='utf-8'))
+        policies[name] = {'policy_version': policy['version'], 'policy_terms_sha256': policy_digest(policy, POLICY_TERMS),
+                          'policy_basis_sha256': policy_digest(policy, POLICY_BASIS)}
+    policy_changed = 'policy_version_changed;policy_terms_sha256_changed;policy_basis_sha256_changed'
+    current = {**policies['v2'], 'source_version': '1', 'source_sha256': docs[0]['source_sha256'],
                'annotation_sha256': annotation_digest(cases[0])}
     old_source = {'source_version': '0', 'source_sha256': '0' * 64}
     freshness = [
         {'scenario_id': 'F01', 'scenario': 'Same policy, source and annotations', 'prior': dict(current), 'current': dict(current),
          'expected': {'status': 'CURRENT', 'reason': 'same_policy_source_and_annotations'}},
-        {'scenario_id': 'F02', 'scenario': 'Policy version changed', 'prior': {**current, 'policy_version': '1.0'}, 'current': dict(current),
-         'expected': {'status': 'RECHECK_REQUIRED', 'reason': 'policy_version_changed'}},
+        {'scenario_id': 'F02', 'scenario': 'Policy version changed', 'prior': {**current, **policies['v1']}, 'current': dict(current),
+         'expected': {'status': 'RECHECK_REQUIRED', 'reason': policy_changed}},
         {'scenario_id': 'F03', 'scenario': 'Source version and digest changed', 'prior': {**current, **old_source}, 'current': dict(current),
          'expected': {'status': 'RECHECK_REQUIRED', 'reason': 'source_version_changed;source_sha256_changed'}},
-        {'scenario_id': 'F04', 'scenario': 'Both policy and source changed', 'prior': {**current, **old_source, 'policy_version': '1.0'}, 'current': dict(current),
-         'expected': {'status': 'RECHECK_REQUIRED', 'reason': 'policy_version_changed;source_version_changed;source_sha256_changed'}},
+        {'scenario_id': 'F04', 'scenario': 'Both policy and source changed', 'prior': {**current, **old_source, **policies['v1']}, 'current': dict(current),
+         'expected': {'status': 'RECHECK_REQUIRED', 'reason': policy_changed + ';source_version_changed;source_sha256_changed'}},
     ]
     for fixture in freshness:
         fixture['case_id'] = cases[0]['case_id']
     for fid, case_id, prior_v2 in [('F05', 'S02', 'POLICY_MATCH'), ('F06', 'S05', 'ESCALATE')]:
         case = next(row for row in cases if row['case_id'] == case_id)
         source = next(row for row in docs if row['document_id'] == case['document_id'])
-        prior = {'policy_version': '2.0', 'source_version': source['source_version'],
+        prior = {**policies['v2'], 'source_version': source['source_version'],
                  'source_sha256': source['source_sha256'], 'annotation_sha256': annotation_digest(case)}
         edited = deepcopy(case)
         edited['facts']['information_class']['conflicting'] = True

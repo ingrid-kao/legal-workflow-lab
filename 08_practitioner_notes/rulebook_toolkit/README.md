@@ -14,9 +14,10 @@ From this folder:
 python3 run.py
 python3 run.py --regression
 python3 test_annotation_freshness.py
+python3 test_policy_changes.py
 ```
 
-The first command evaluates the checked-in inputs and writes seven files into outputs/. It fails with an assertion if an actual rule or aggregate outcome differs from the separately enumerated expectation in a scenario. The second command runs twice in fresh temporary directories and compares all seven output artifacts byte for byte in that runtime. The last command checks the annotation comparisons, including incomplete records and concurrent changes. Both checks run locally and leave the saved results intact.
+The first command evaluates the checked-in inputs and writes seven files into outputs/. It fails with an assertion if an actual rule or aggregate outcome differs from the separately enumerated expectation in a scenario. The second command runs twice in fresh temporary directories and compares all seven output artifacts byte for byte in that runtime. The third command checks the annotation comparisons, including incomplete records and concurrent changes. The last one checks a policy that changes under the same version and quotations with nothing to read. They run locally and leave the saved results intact.
 
 To choose a different output directory:
 
@@ -66,11 +67,23 @@ The four original checks (F01 to F04) cover an unchanged record, a changed polic
 
 ## When only the annotation changes
 
-The current check compares the policy version, source version, source SHA-256 and annotation SHA-256 for the same case. The runner computes the last digest from the complete facts object using UTF-8 JSON with sorted keys and compact separators. Changes to a value, quotation, locator, evidence version or conflict flag can trigger a recheck. Key order, test labels and expected outcomes do not affect the digest. Missing or malformed digests require review, even on older records. A match cannot establish that the annotations are correct.
+The current check compares the policy version, two policy hashes, the source version, the source SHA-256 and the annotation SHA-256 for the same case. The runner computes the last digest from the complete facts object using UTF-8 JSON with sorted keys and compact separators. Changes to a value, quotation, locator, evidence version or conflict flag can trigger a recheck. Key order, test labels and expected outcomes do not affect the digest. Missing or malformed digests require review, even on older records. A match cannot establish that the annotations are correct.
 
 To reproduce the dispute, open outputs/review_freshness.csv and compare F05 (S02) with F06 (S05). The code marks information_class.conflicting as true on a copy of each record. Policy 1.0 still returns POLICY_MATCH because both terms last 36 months. Under policy 2.0, the reviewer has to resolve the classification before choosing the applicable minimum. S02 changes from POLICY_MATCH to NEEDS_REVIEW. S05 changes from ESCALATE to NEEDS_REVIEW. The original 36 evaluations remain separate.
 
 Keep each snapshot under the same case ID as its prior decision. Document the changed field, who settled the dispute and why, then rerun the affected rule. Preserve the old record. The fixture generator reconstructs fictional examples only. Running it against edited data can replace the comparison baseline.
+
+## When the policy changes under the same version (December 29, 2026)
+
+S06 sets 59 months for source code. Policy 2.0 asks for 60, so the case goes to counsel. If someone edits the policy file to 59 months and leaves the version at 2.0, the same case matches. The earlier check compared the version number and still returned CURRENT.
+
+Each snapshot now holds two policy hashes. One covers what a review is checked against: scope, minimum months, start event, information classes, purpose and residuals. The other covers the basis: status, owner role, approval reference and effective date. The reason names the hash that changed, and a policy without an approval reference is never CURRENT. The order of the fields and the note for readers change neither hash. A record made before these hashes existed needs one recheck. The earlier decision stays on file each time.
+
+A quotation made only of spaces no longer supports a fact. The affected rule returns NEEDS_REVIEW.
+
+    python3 test_policy_changes.py
+
+Seven checks cover these cases on copies of the policy. The saved policies, the 36 evaluations and the results of F01 to F06 are unchanged; F02 and F04 now also name the two policy hashes.
 
 ## Observed results
 
@@ -93,6 +106,7 @@ All six freshness checks matched their expected outcomes. One returned CURRENT a
 | --- | --- |
 | run.py | Evidence checks, decision rules, version comparison, reports and assertions |
 | test_annotation_freshness.py | Regression tests for changed, missing and malformed annotations or hashes |
+| test_policy_changes.py | Regression tests for policy changes under one version and for blank quotations |
 | make_fixtures.py | Source script for the fictional inputs and authored expectations |
 | policies/v1.json and v2.json | Versioned fictional sponsor instructions |
 | fixtures/source_documents.json | Eighteen original source fragments with versions and digests |

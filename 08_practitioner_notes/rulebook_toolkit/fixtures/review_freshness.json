@@ -4,12 +4,16 @@
     "scenario": "Same policy, source and annotations",
     "prior": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
@@ -25,19 +29,23 @@
     "scenario": "Policy version changed",
     "prior": {
       "policy_version": "1.0",
+      "policy_terms_sha256": "bcc841519f0f564c46e3fc7b200583a7cac6d1ca13202e13ce895af8aa78fc91",
+      "policy_basis_sha256": "57dda6f66598d49f435202db33bbcb5cc61b0b89357e531ce1357ac13938cd31",
       "source_version": "1",
       "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "expected": {
       "status": "RECHECK_REQUIRED",
-      "reason": "policy_version_changed"
+      "reason": "policy_version_changed;policy_terms_sha256_changed;policy_basis_sha256_changed"
     },
     "case_id": "S01"
   },
@@ -46,12 +54,16 @@
     "scenario": "Source version and digest changed",
     "prior": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "0",
       "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
@@ -67,19 +79,23 @@
     "scenario": "Both policy and source changed",
     "prior": {
       "policy_version": "1.0",
+      "policy_terms_sha256": "bcc841519f0f564c46e3fc7b200583a7cac6d1ca13202e13ce895af8aa78fc91",
+      "policy_basis_sha256": "57dda6f66598d49f435202db33bbcb5cc61b0b89357e531ce1357ac13938cd31",
       "source_version": "0",
       "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "current": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "b0bf7cdcd49ec7da9aa1fe193ebecd0c2d3f126b05174e999291b81470cc9904",
       "annotation_sha256": "674928fb7a7984d43c770035b419c4d5c730c2abbcc34f1338f56cc13b810783"
     },
     "expected": {
       "status": "RECHECK_REQUIRED",
-      "reason": "policy_version_changed;source_version_changed;source_sha256_changed"
+      "reason": "policy_version_changed;policy_terms_sha256_changed;policy_basis_sha256_changed;source_version_changed;source_sha256_changed"
     },
     "case_id": "S01"
   },
@@ -90,12 +106,16 @@
     "dispute": "information_class",
     "prior": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "5400dc7b4cdd5dbd2c283bcb5e6a59c205ebdb7a4e2690e70ab43f536a6515b4",
       "annotation_sha256": "03285e7165be0681b44d62eb1b36d6ad7da001ec64ab2b99b6e7d732680ff43e"
     },
     "current": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "5400dc7b4cdd5dbd2c283bcb5e6a59c205ebdb7a4e2690e70ab43f536a6515b4",
       "annotation_sha256": "641901762f27e60ec7a869607f0edee8434f8138cd45a392797854b7519c5bf7"
@@ -118,12 +138,16 @@
     "dispute": "information_class",
     "prior": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "7c721804f217dbfdb7b6f027ac5a2fb6c81cd4d7d9d7c2a63dc6f6f55b66faf8",
       "annotation_sha256": "02414537dd397fbcefe09ccea7568ed079b9b66cffe890a6b4542b2d14d0b164"
     },
     "current": {
       "policy_version": "2.0",
+      "policy_terms_sha256": "f02dccf92017b6cac895246de47c898f2016b084509b5eab0ce49183478d7564",
+      "policy_basis_sha256": "2b830338558df48989a9d29ed43efb9764dc9e9dca007eb1ecf45542743db4cf",
       "source_version": "1",
       "source_sha256": "7c721804f217dbfdb7b6f027ac5a2fb6c81cd4d7d9d7c2a63dc6f6f55b66faf8",
       "annotation_sha256": "4beafe158c3b6c879d577f12aa3d95e371b4a89c3775cb4547af069108c26539"

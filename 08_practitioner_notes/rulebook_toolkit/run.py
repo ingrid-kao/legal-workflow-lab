@@ -15,6 +15,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 RULES = ('TERM', 'PURPOSE', 'RESIDUALS')
 OUTCOMES = ('POLICY_MATCH', 'ESCALATE', 'NEEDS_REVIEW', 'OUT_OF_SCOPE')
+# What a review is checked against, and on whose authority from when. The note for readers is in neither group.
+POLICY_TERMS = ('scope', 'duration', 'permitted_purpose', 'allow_unrestricted_residuals')
+POLICY_BASIS = ('policy_status', 'effective_date', 'policy_owner_role', 'approval_reference')
+SNAPSHOT_FIELDS = ('policy_version', 'policy_terms_sha256', 'policy_basis_sha256',
+                   'source_version', 'source_sha256', 'annotation_sha256')
 OUTPUTS = ('case_evaluations.csv', 'rule_evaluations.csv', 'change_impact.csv',
            'review_freshness.csv', 'metrics.json', 'report.md', 'input_manifest.json')
 
@@ -26,6 +31,11 @@ def read_json(path):
 def digest(clauses):
     payload = json.dumps(clauses, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
     return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def has_text(value):
+    """Text with something to read. Spaces, full-width spaces and invisible characters alone do not count."""
+    return isinstance(value, str) and any(c.isprintable() and not c.isspace() for c in value)
 
 
 def fact(case, source, field, expected_type, allowed=None):
@@ -43,7 +53,7 @@ def fact(case, source, field, expected_type, allowed=None):
     locator, quote = item['clause_id'], item['quote']
     if not isinstance(locator, str) or locator not in source['clauses']:
         return None, field + ':unknown_clause_locator'
-    if not isinstance(quote, str) or not quote:
+    if not has_text(quote):
         return None, field + ':missing_quote'
     if quote not in source['clauses'][locator]:
         return None, field + ':quote_absent_from_cited_clause'
@@ -138,20 +148,29 @@ def annotation_digest(case):
     return digest(facts)
 
 
+def policy_digest(policy, fields):
+    """Hash the named parts of a policy. A part that is absent or blank gives no hash, which calls for a recheck."""
+    parts = {field: policy.get(field) for field in fields}
+    if any(value is None or (isinstance(value, str) and not has_text(value)) for value in parts.values()):
+        return ''
+    return digest(parts)
+
+
 def review_context(case, source, policy):
-    """Create a new snapshot from the actual source and annotations being evaluated."""
+    """Create a new snapshot from the actual policy, source and annotations being evaluated."""
     if (case['document_id'] != source['document_id']
             or case['source_version'] != source['source_version']
             or digest(source['clauses']) != source['source_sha256']):
         raise ValueError('Review inputs must match the pinned source')
-    return {'policy_version': policy['version'], 'source_version': source['source_version'],
+    return {'policy_version': policy['version'], 'policy_terms_sha256': policy_digest(policy, POLICY_TERMS),
+            'policy_basis_sha256': policy_digest(policy, POLICY_BASIS), 'source_version': source['source_version'],
             'source_sha256': source['source_sha256'], 'annotation_sha256': annotation_digest(case)}
 
 
 def review_freshness(prior, current):
     """Compare snapshots for the same case. Missing fingerprints require a recheck."""
     reasons = []
-    for field in ('policy_version', 'source_version', 'source_sha256', 'annotation_sha256'):
+    for field in SNAPSHOT_FIELDS:
         values = (prior.get(field), current.get(field))
         if any(not isinstance(v, str) or not v.strip() for v in values):
             reasons.append(field + '_missing')
