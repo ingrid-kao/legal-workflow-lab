@@ -25,7 +25,7 @@ Inspect the [sources](experimental_llm/documents.json), [policy](experimental_ll
 
 The [article](articles/Ingrid_Kao_Legal_Escalation_Closure.pdf) defines completion evidence and continuing ownership. Its [Python/SQLite implementation](toolkit/README.md) exercises 12 workflow scenarios and records 62 audit events. A separate [follow-up (W13)](toolkit/README.md#when-the-instruction-changes-w13) checks what happens when counsel changes the instruction without changing the source file. It leaves the original counts intact. The final register has two closed, seven blocked, and three assigned cases; one open case is overdue at the fixed snapshot. A closed case retains an accepted active preservation follow-up.
 
-The 12 scenarios are not the 29 gate tests in the separate `06_knowledge_operations` project. They exercise different code and records. Here, pending preservation review blocks closure; pre-execution preservation enforcement remains a deployment requirement.
+The 12 scenarios are not the 56 gate tests in the separate `06_knowledge_operations` project. They exercise different code and records. Here, pending preservation review blocks closure; pre-execution preservation enforcement remains a deployment requirement.
 
 ## From counsel guidance to executable review rules
 
@@ -40,7 +40,7 @@ This deterministic prototype evaluates source-linked annotations. It does not ex
 | Original `01_ai_review` Lab | 20 synthetic NDAs; 15 held-out; 15 rule types | 16 held-out reference issues; three recorded review batches |
 | This collection’s `experimental_llm` | Eight NDA fragments; four toy policy rules | Eight revised document–rule pairs; six actionable groups; one saved batch |
 | This collection’s `toolkit` | 16 authored output fixtures and 12 workflow scenarios | Gate behavior and workflow transitions |
-| Original `06_knowledge_operations` | Separate article/escalation/policy fixtures | 29 gate tests |
+| Original `06_knowledge_operations` | Separate article/escalation/policy fixtures | 56 gate tests |
 | This collection’s `rulebook_toolkit` | 18 annotated scenarios under two policies | 36 evaluations, 108 rule rows and six freshness checks (four original, two follow-ups) |
 
 Counts use different denominators. They should be interpreted within the named project rather than combined into a single accuracy or test-total claim.

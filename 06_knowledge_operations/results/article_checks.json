@@ -9,7 +9,8 @@
       "legal_intake",
       "counsel"
     ],
-    "reasons": []
+    "reasons": [],
+    "as_of": "2026-11-10"
   },
   {
     "id": "KA-02",
@@ -26,7 +27,8 @@
       "no approval record",
       "no review date",
       "missing or invalid review/approval date"
-    ]
+    ],
+    "as_of": "2026-11-10"
   },
   {
     "id": "KA-03",
@@ -41,6 +43,7 @@
     ],
     "reasons": [
       "review overdue since 2026-08-01"
-    ]
+    ],
+    "as_of": "2026-11-10"
   }
 ]

@@ -1,0 +1,28 @@
+{
+  "batch_id": "DEMO-ESC-2026-11",
+  "scope": "The three hypothetical cases received from November 3 to 6, 2026",
+  "note": "List of the cases this batch should hold, written apart from the case files and kept outside their folder. Do not generate it from the files received: a missing case would then be missing here too. For your own cases, write your own list.",
+  "cases": [
+    {
+      "file": "ESC-101.json",
+      "id": "ESC-101",
+      "source_path": "sources/ESC-101.txt",
+      "source_sha256": "a8ed60278a50808085ddbe9b2e65d05e664ea3b9717f7b6e48b2c62d2fa96c4c",
+      "preservation_record": true
+    },
+    {
+      "file": "ESC-102.json",
+      "id": "ESC-102",
+      "source_path": "sources/ESC-102.txt",
+      "source_sha256": "994cb803a4f820327bd177728245da4c75e43a6a9bfa1b3354602c91e42c5ee8",
+      "preservation_record": false
+    },
+    {
+      "file": "ESC-103.json",
+      "id": "ESC-103",
+      "source_path": "sources/ESC-103.txt",
+      "source_sha256": "d8715a2a8965f4bb2cf8d4c1f0904d263bddbc09ebadd14967924f5e3d1d4680",
+      "preservation_record": false
+    }
+  ]
+}

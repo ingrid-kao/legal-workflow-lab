@@ -17,13 +17,14 @@ import check_knowledge as ck  # noqa: E402
 
 
 class Workspace:
-    """A temporary copy of the knowledge and escalation folders that a test may change."""
+    """A temporary copy of the knowledge and escalation folders and the expected list that a test may change."""
 
     def __enter__(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         for name in ("knowledge", "escalations"):
             shutil.copytree(ROOT / name, self.root / name)
+        shutil.copy(ROOT / ck.EXPECTED_LIST, self.root / ck.EXPECTED_LIST)
         return self
 
     def __exit__(self, *exc):

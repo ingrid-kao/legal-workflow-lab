@@ -2,6 +2,8 @@
 Offline: python3 validate_taxonomy.py
 Verify pinned official source too: python3 validate_taxonomy.py --verify-upstream
 The default command checks included evidence; it does not contact a DMS or SALI.
+The DMS record is checked against its own document: source ID, path, text and hash belong together, the review lists every
+finding of that document once and no finding of another, and its rules, policy and SALI revision match. Order does not matter.
 """
 from pathlib import Path
 import argparse, hashlib, json, urllib.request, xml.etree.ElementTree as ET
@@ -11,7 +13,25 @@ SOURCE_SHA='51acefd5051aa8f52e60d6dd142b0925c7cec3a5d789bfbe4fcbe69021c9bba1'
 SOURCE_URL=f'https://raw.githubusercontent.com/sali-legal/LMSS/{PIN}/LMSS.owl'
 RDF='{http://www.w3.org/1999/02/22-rdf-syntax-ns#}'
 NS={'owl':'http://www.w3.org/2002/07/owl#','rdfs':'http://www.w3.org/2000/01/rdf-schema#','skos':'http://www.w3.org/2004/02/skos/core#'}
-def load(p):return json.loads(p.read_text())
+def once(pairs):
+ names=[k for k,_ in pairs]
+ if len(set(names))!=len(names):raise ValueError('A field is written twice: '+', '.join(dict.fromkeys(twice(names))))
+ return dict(pairs)
+def load(p):return json.loads(p.read_text(encoding='utf-8'),object_pairs_hook=once)
+def twice(entries):return [x for n,x in enumerate(entries) if x in entries[:n]]
+def finding_reasons(listed,source_id,findings):
+ """Why the findings in a review record do not fit its document. findings: every finding in the crosswalk by identifier."""
+ if not isinstance(listed,list) or not listed:return ['the review lists no findings']
+ if not all(isinstance(x,str) for x in listed):return ['a finding is not an identifier']
+ reasons=[x+' is listed twice' for x in dict.fromkeys(twice(listed))]
+ for x in dict.fromkeys(listed):
+  if x not in findings:reasons.append(x+' is not a finding in the crosswalk')
+  elif findings[x]['document_id']!=source_id:reasons.append(f"{x} belongs to {findings[x]['document_id']}, this record is for {source_id}")
+ return reasons+[x+' is missing' for x,i in findings.items() if i['document_id']==source_id and x not in listed]
+def rule_reasons(listed,rules):
+ """The local rules of a review record are the rules of its findings, each once."""
+ if not isinstance(listed,list) or not listed:return ['the review lists no local rules']
+ return [f'{x} is listed twice' for x in twice(listed)]+[f'{x} has no finding in this document' for x in listed if x not in rules]+[f'{x} is missing' for x in rules if x not in listed]
 def validate(root=ROOT,upstream_bytes=None):
  lab=root.parent;cross=load(root/'sali_issue_crosswalk.json');excerpt=load(root/'sources/selected_sali_concepts.json');dms=load(root/'dms_metadata_example.json');policy=load(lab/'policy/nda_demo_policy.json');key=load(lab/'evaluation/reference_labels.json')
  checks=[]
@@ -38,9 +58,10 @@ def validate(root=ROOT,upstream_bytes=None):
  check(cross['scope']['local_rule_types']==len(maps) and cross['scope']['heldout_reference_issue_instances']==len(expected),'Instance and type counts separated')
  for pair,i in actual.items():
   c,e=expected[pair];m=maps[pair[1]]
+  check(i['issue_instance_id']=='::'.join(pair),f"{i['issue_instance_id']}: identifier should read {'::'.join(pair)}")
   check(i['source_sha256']==c['sha256'] and i['source_locator']==e['source_locator'] and i['reference_severity']==e['severity'],i['issue_instance_id']+': reference linkage')
   source=(root/i['source_path']).resolve()
-  check(source.is_relative_to(lab.resolve()) and source.is_file() and hashlib.sha256(source.read_bytes()).hexdigest()==i['source_sha256'],i['issue_instance_id']+': actual source integrity')
+  check(source==(lab/c['input_path']).resolve() and source.is_file() and hashlib.sha256(source.read_bytes()).hexdigest()==i['source_sha256'],i['issue_instance_id']+': actual source integrity')
   check(i['sali_targets']==m['sali_targets'] and i['relationship']==m['relationship'],i['issue_instance_id']+': crosswalk consistency')
  doc=dms['document'];p=(root/doc['content_path']).resolve()
  check(p.is_relative_to(lab.resolve()) and p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==doc['content_sha256'],'DMS document version binds exact content')
@@ -49,7 +70,20 @@ def validate(root=ROOT,upstream_bytes=None):
  check(dms['retention']['deletion_authorized'] is False and dms['retention']['trigger_date'] is None and dms['retention']['disposition_due_date'] is None,'No invented disposition authority or date')
  check(dms['legal_hold']['suspend_disposition_if_active'] is True and dms['legal_hold']['disclosure_authorized_by_hold'] is False,'Hold and disclosure are separate')
  check(dms['review']['human_review_required'] is True and dms['review']['approval_status']=='not_granted','Classification grants no approval')
- check(set(dms['review']['rule_ids_are_local_not_sali'])<=set(policy['rules']),'Local rules remain separate from SALI IRIs')
+ unknown=[str(r) for r in dms['review'].get('rule_ids_are_local_not_sali') or [] if r not in policy['rules']]
+ check(not unknown,'Local rules remain separate from SALI IRIs'+''.join(f': {r} is not a rule of the policy' for r in unknown))
+ review=dms['review'];provenance=dms['provenance'];source_id=doc['source_document_id'];documents={c['document_id']:c for c in key['cases'] if c['split']=='heldout'}
+ check(source_id in documents,f'DMS source document {source_id} is not one of the held-out documents')
+ text=p.read_text(encoding='utf-8');ref=documents[source_id]
+ check(f'Document ID {source_id}' in text,f'DMS source document ID is {source_id}, the text at {doc["content_path"]} carries another document ID')
+ check(p==(lab/ref['input_path']).resolve() and doc['content_sha256']==ref['sha256'],f'DMS content path and hash belong to another document than {source_id}')
+ reasons=finding_reasons(review.get('issue_instances'),source_id,{i['issue_instance_id']:i for i in actual.values()})
+ check(not reasons,'DMS review findings: '+'; '.join(reasons))
+ reasons=rule_reasons(review.get('rule_ids_are_local_not_sali'),[r for d,r in actual if d==source_id])
+ check(not reasons,'DMS review rules: '+'; '.join(reasons))
+ check(review['policy_id']==policy['policy_id'],f"DMS review.policy_id is {review['policy_id']}, the policy is {policy['policy_id']}")
+ check(provenance['review_policy_id']==policy['policy_id'],f"DMS provenance.review_policy_id is {provenance['review_policy_id']}, the policy is {policy['policy_id']}")
+ check(provenance['sali_commit']==cross['source']['commit'],f"DMS provenance.sali_commit is {provenance['sali_commit']}, the crosswalk uses {cross['source']['commit']}")
  mode='offline_included_source_excerpt'
  if upstream_bytes is not None:
   check(hashlib.sha256(upstream_bytes).hexdigest()==cross['source']['source_sha256'],'Full official pinned OWL hash')

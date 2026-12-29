@@ -4,7 +4,7 @@
   "tests": {
     "as_of": "2026-11-10",
     "scope": "Executed behavioral checks on synthetic records",
-    "tests_run": 29,
+    "tests_run": 56,
     "failures": 0,
     "errors": 0,
     "passed": true,
@@ -17,6 +17,12 @@
     "eligible_ids": [
       "KA-01"
     ]
+  },
+  "batch": {
+    "batch_id": "DEMO-ESC-2026-11",
+    "expected": 3,
+    "received": 3,
+    "complete": true
   },
   "escalations": {
     "total": 3,
@@ -33,11 +39,13 @@
   },
   "primary_commands": [
     "python3 check_knowledge.py",
+    "python3 check_knowledge.py --as-of 2027-03-16 --out handoff_2027-03-16",
     "python3 -m unittest discover -s tests -v"
   ],
   "links": {
     "management_handoff": "Management_Handoff.md",
     "summary": "results/summary.json",
+    "expected_cases": "expected_cases.json",
     "records": "results/escalation_checks.json",
     "test_results": "results/test_results.json"
   }

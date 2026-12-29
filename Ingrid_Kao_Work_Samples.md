@@ -174,7 +174,7 @@ I wrote the 17-step execution plan for a Taiwan company’s corporate division a
 
 ### Guidance that can be checked before use
 
-Before an article is used, a local check confirms its exact source quotes, that the approval covers the current text, independent review, dates and permitted roles. In the fixed test, one article is eligible, one draft is blocked and one article past its review date is blocked. All three fictional escalations keep a named reviewer and grant no authority; **29 tests pass**. Article approvals are simulated workflow records.
+Before an article is used, a local check confirms its exact source quotes, that the approval covers the current text, independent review, dates and permitted roles. In the fixed test, one article is eligible, one draft is blocked and one article past its review date is blocked. All three fictional escalations keep a named reviewer and grant no authority; **56 tests pass**. Article approvals are simulated workflow records.
 
 **Adoption:** At a legal AI startup, I trained about 100 users, turned feedback into product issues and won back more than 20 subscribers with a ten-user group plan I proposed. The training sample measures progress by whether a learner checks a finding against its source and names the escalation owner.
 
