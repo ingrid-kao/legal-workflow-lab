@@ -9,8 +9,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from quote_check import check_quote, has_text
+
 ROOT = Path(__file__).resolve().parents[1]
 RUN_IDS = ("run_a", "run_b", "run_c")
+TEXT_FIELDS = ("finding", "proposed_action", "approval_owner")
 SCHEMA_KEYS = {"$schema", "title", "type", "additionalProperties", "required", "properties", "pattern", "const", "enum", "items", "minLength"}
 
 class LabError(ValueError):
@@ -67,33 +71,42 @@ def validate_schema(value, schema, path="$", errors=None):
 def sections(source):
     return {f"Section {m.group(1)}": m.group(2) for m in re.finditer(r"^Section (\d+)\. (.*?)(?=^Section \d+\.|\Z)", source, re.M | re.S)}
 
-def validate_batch_structure(reviews, cases, schema, policy_id, rules):
+def validate_batch_structure(reviews, cases, schema, policy_id, rules, batch=""):
+    """Refuse a batch that cannot be scored, naming the batch, the document and the field."""
+    of = f"{batch}: " if batch else ""
     if not isinstance(reviews, list):
-        raise LabError("Batch must be a JSON array")
+        raise LabError(f"{of}Batch must be a JSON array")
     seen = set()
     for index, review in enumerate(reviews):
         errors = validate_schema(review, schema)
+        named = review.get("document_id") if isinstance(review, dict) else None
+        label = " / ".join(x for x in (batch, named if has_text(named) else f"Review {index}") if x)
         if errors:
-            raise LabError(f"Review {index}: " + "; ".join(errors))
+            raise LabError(f"{label}: " + "; ".join(errors))
         doc_id = review["document_id"]
         if doc_id in seen:
-            raise LabError(f"Duplicate document: {doc_id}")
+            raise LabError(f"{of}Duplicate document: {doc_id}")
         seen.add(doc_id)
         if review["policy_id"] != policy_id:
-            raise LabError(f"Wrong policy: {doc_id}")
+            raise LabError(f"{of}Wrong policy: {doc_id}")
         ids = [issue["rule_id"] for issue in review["issues"]]
         if len(ids) != len(set(ids)):
-            raise LabError(f"Duplicate document-rule finding: {doc_id}")
+            raise LabError(f"{of}Duplicate document-rule finding: {doc_id}")
         if not set(ids) <= set(rules):
-            raise LabError(f"Unknown rule: {doc_id}")
+            raise LabError(f"{of}Unknown rule: {doc_id}")
+        blank = [f"{issue['rule_id']}.{field}" for issue in review["issues"] for field in TEXT_FIELDS if not has_text(issue[field])]
+        if blank:
+            raise LabError(f"{label}: blank {', '.join(blank)}")
     if seen != set(cases):
-        raise LabError(f"Batch document set differs; missing={sorted(set(cases)-seen)}, unexpected={sorted(seen-set(cases))}")
+        raise LabError(f"{of}Batch document set differs; missing={sorted(set(cases)-seen)}, unexpected={sorted(seen-set(cases))}")
 
 def route(issues):
     return "RED" if any(i["severity"] == "RED" for i in issues) else "YELLOW" if issues else "GREEN"
 
-def analyze_batch(reviews, cases, sources, schema, policy_id, rules):
-    validate_batch_structure(reviews, cases, schema, policy_id, rules)
+def analyze_batch(reviews, cases, sources, schema, policy_id, rules, batch=""):
+    """Totals, one row per document, the evidence for each finding, the findings, and notes to read by hand."""
+    validate_batch_structure(reviews, cases, schema, policy_id, rules, batch)
+    notes = []
     document_rows = []
     issue_evidence = {}
     findings_by_doc = {}
@@ -106,8 +119,12 @@ def analyze_batch(reviews, cases, sources, schema, policy_id, rules):
         supported = set()
         unsupported_quotes = wrong_locations = severity_differences = reference_locator_differences = 0
         for rule_id, issue in flags.items():
-            quote_ok = bool(issue["source_quote"]) and issue["source_quote"] in sources[doc]
-            locator_ok = issue["source_quote"] in section_map.get(issue["source_locator"], "") and issue["source_locator"] in section_map
+            quote_ok, locator_ok, problem = check_quote(issue, sources[doc], section_map)
+            label = " / ".join(x for x in (batch, doc, rule_id) if x)
+            if problem:
+                notes.append(f"{label}: {problem}. Scored as unsupported")
+            elif rule_id in expected and issue["source_locator"] != expected[rule_id]["source_locator"]:
+                notes.append(f"{label}: quotes {issue['source_locator']}, the reference quotes {expected[rule_id]['source_locator']}. Read both before relying on the match")
             if quote_ok and locator_ok:
                 supported.add(rule_id)
             unsupported_quotes += not quote_ok
@@ -133,7 +150,7 @@ def analyze_batch(reviews, cases, sources, schema, policy_id, rules):
     numeric = [key for key in document_rows[0] if key != "document_id"] if document_rows else []
     summary = {key: sum(row[key] for row in document_rows) for key in numeric}
     summary.update({"documents": len(document_rows), "precision": ratio(summary.get("tp", 0), summary.get("tp", 0) + summary.get("fp", 0)), "recall": ratio(summary.get("tp", 0), summary.get("tp", 0) + summary.get("fn", 0))})
-    return summary, document_rows, issue_evidence, findings_by_doc
+    return summary, document_rows, issue_evidence, findings_by_doc, notes
 
 def consistency_rows(analyses, cases, rules):
     rows = []
@@ -215,7 +232,7 @@ def score_repeats(root, labels, policy, schema, sources):
         path = rep / "runs" / f"{run}.json"
         if not path.is_file():
             raise LabError(f"Missing independent batch: {path.name}")
-        analyses.append(analyze_batch(read_json(path), cases, sources, schema, policy["policy_id"], policy["rules"]))
+        analyses.append(analyze_batch(read_json(path), cases, sources, schema, policy["policy_id"], policy["rules"], run))
     hashes = {"frozen_request": sha256(rep / "frozen_review_request.json"), "reference_labels": sha256(root / "evaluation/reference_labels.json"), "policy": sha256(root / "policy/nda_demo_policy.json"), "schema": sha256(root / "review_output.schema.json"), "prompt": sha256(root / "prompts/review_v2.md"), "runs": {run: sha256(rep / "runs" / f"{run}.json") for run in RUN_IDS}}
     provenance = {"scope": "Inputs and unmodified saved outputs used for this local scoring cohort.", "hashes": hashes, "execution_mode": manifest["execution_mode"], "model_id": manifest["model_id"], "model_snapshot": manifest["model_snapshot"], "temperature": manifest["temperature"], "configuration_note": manifest["configuration_note"]}
     provenance_path = rep / "scored_cohort_manifest.json"
@@ -235,18 +252,21 @@ def score_repeats(root, labels, policy, schema, sources):
 
 def check(root, require_repeats=False):
     labels, policy, schema, sources = load_inputs(root)
-    archived = []
+    archived, notes = [], []
+    if labels.get("policy_id") != policy["policy_id"]:
+        raise LabError(f"Reference labels name policy {labels.get('policy_id')}; the policy file is {policy['policy_id']}")
     for filename, split in [("v1_development", "development"), ("v2_development", "development"), ("v2_heldout", "heldout")]:
         cases = {c["document_id"]: c for c in labels["cases"] if c["split"] == split}
-        analysis = analyze_batch(read_json(root / f"evaluation/saved_reviews/{filename}.json"), cases, sources, schema, policy["policy_id"], policy["rules"])
+        analysis = analyze_batch(read_json(root / f"evaluation/saved_reviews/{filename}.json"), cases, sources, schema, policy["policy_id"], policy["rules"], filename)
         archived.append({"batch": filename, **analysis[0]})
+        notes += analysis[4]
     validate_frozen_request(root, labels, policy, schema, sources)
     found = [(root / "repeatability/runs" / f"{run}.json").exists() for run in RUN_IDS]
     repeated = score_repeats(root, labels, policy, schema, sources) if all(found) else None
     if require_repeats and repeated is None:
         raise LabError("Three independent batches are required; not all are saved yet")
-    checks = ["20 source hashes", "supplied output-schema subset", "complete unique document sets", "unique document-rule findings", "policy/rule identifiers", "exact source quotes", "quotes in cited Sections", "highest-severity internal routes", "source-request internal statuses", "human-review gate", "frozen prompt/policy/schema/request identity"]
-    report = {"status": "PASS", "checks": checks, "archived_batches": archived, "repeated_batches_available": sum(found), "repeatability_scored": repeated is not None, "repeatability": repeated}
+    checks = ["20 source hashes", "supplied output-schema subset", "complete unique document sets", "unique document-rule findings", "policy/rule identifiers", "exact source quotes with words or numbers to check", "quotes in cited Sections", "highest-severity internal routes", "source-request internal statuses", "human-review gate", "frozen prompt/policy/schema/request identity"]
+    report = {"status": "PASS", "checks": checks, "archived_batches": archived, "repeated_batches_available": sum(found), "repeatability_scored": repeated is not None, "repeatability": repeated, "notes": notes}
     for batch in archived + (repeated["runs"] if repeated else []):
         if any(batch[field] for field in ["unsupported_quotes", "wrong_locations", "internal_route_errors", "internal_status_errors"]):
             report["status"] = "FAIL"

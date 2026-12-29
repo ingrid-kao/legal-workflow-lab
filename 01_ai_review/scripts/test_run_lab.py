@@ -70,6 +70,32 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual((totals['tp'], totals['fp'], totals['fn'], totals['unsupported_quotes']), (0, 1, 1, 1))
         self.assertEqual(totals['presence_tp'], 1)
 
+    def test_quote_without_words_or_numbers_is_not_a_match(self):
+        for quote in (' ', '    ', '.', '\u3000', '\u00a0', 'the', 'T'):
+            with self.subTest(quote=quote):
+                reviews = self.fresh(); self.positive(reviews)['issues'][0]['source_quote'] = quote
+                totals, *_, notes = self.analyze(reviews)
+                self.assertEqual((totals['tp'], totals['fp'], totals['fn'], totals['unsupported_quotes']), (0, 1, 1, 1))
+                self.assertEqual(len(notes), 1)
+                self.assertRegex(notes[0], '^NDA-07 / [A-Z_]+: source_quote has no words or numbers to check')
+
+    def test_short_quote_with_content_is_a_match(self):
+        reviews = self.fresh(); issue = self.positive(reviews)['issues'][0]
+        issue['source_quote'] = ' '.join(issue['source_quote'].split()[:3])
+        totals, *_, notes = self.analyze(reviews)
+        self.assertEqual((totals['tp'], totals['unsupported_quotes'], notes), (1, 0, []))
+
+    def test_blank_text_names_the_document_and_the_field(self):
+        for field in ('finding', 'proposed_action', 'approval_owner'):
+            reviews = self.fresh(); issue = self.positive(reviews)['issues'][0]; issue[field] = '  '
+            with self.assertRaisesRegex(lab.LabError, f"NDA-07: blank {issue['rule_id']}.{field}"):
+                self.analyze(reviews)
+
+    def test_a_refused_review_is_named_with_its_batch(self):
+        reviews = self.fresh(); self.positive(reviews)['policy_id'] = 'NDA-DEMO-2.0'
+        with self.assertRaisesRegex(lab.LabError, r'^run_a / NDA-07: \$\.policy_id: const differs'):
+            lab.analyze_batch(reviews, self.cases, self.sources, self.schema, self.policy['policy_id'], self.policy['rules'], 'run_a')
+
     def test_real_quote_under_wrong_section_is_not_supported_match(self):
         reviews = self.fresh(); self.positive(reviews)['issues'][0]['source_locator'] = 'Section 1'
         totals = self.analyze(reviews)[0]

@@ -5,8 +5,12 @@ Python 3.10+, standard library only. Runs from any working directory.
     python3 check_knowledge.py
     python3 check_knowledge.py --as-of 2027-03-16
     python3 check_knowledge.py --as-of 2027-03-16 --out handoff_2027-03-16
-Default run rewrites results/. An alternate date only prints results. With --out the same three
-files go to a new folder, each with its evaluation date and batch, and results/ stays as it is.
+Without options the run rebuilds results/ for November 10, 2026 and writes over the files in it. With
+--as-of the screen shows the results for that date, November 10, 2026 included, and nothing is saved.
+With --out the files go to a new folder and results/ stays as it is.
+
+Every file carries the evaluation date, the batch, its status against the expected list and a run
+number. handoff.json holds the whole result in one file, for sending on its own.
 
 expected_cases.json lists the cases the batch should hold. The files received are compared with it
 first: a missing case, a second copy or a file that holds another case is reported by name, and
@@ -36,6 +40,9 @@ AUTHORITY_KEYS = {"disclosure", "export", "approval_to_sign"}
 EXPECTED_LIST = "expected_cases.json"
 # requested: the system owner has yet to answer. confirmed: the owner has acknowledged the pause.
 PRESERVATION_STATUS = ("requested", "confirmed")
+# Part of every run number. Change it when a check changes, so that earlier results stay apart.
+CHECKS = "2026-12-29"
+HANDOFF_FORMAT = "knowledge-checks-1"
 NOTE = ("Synthetic records and simulated approvals. Checks verify recorded evidence, not legal "
         "correctness or real identity. No disclosure, export, signing or preservation action is executed.")
 
@@ -282,6 +289,40 @@ def check_batch(received, expected=None):
             "missing": missing, "findings": findings}
 
 
+def coverage(batch):
+    """Batch status in words, for a reader who has one result file and nothing else."""
+    if not batch["received"]:
+        return "no case files received"
+    if batch["expected"] is None:
+        return "no expected list: these are the files received, and a missing case cannot be detected"
+    return "every expected case was received" if batch["complete"] else "the files received do not match the expected list"
+
+
+def run_number(root, as_of, expected, received):
+    """The same date, list, records and checks give the same number, and a change to any of them gives
+    another. Files with the same run number belong together."""
+    root, seen = Path(root), hashlib.sha256()
+
+    def add(name, value):
+        seen.update(json.dumps([name, value], ensure_ascii=False, sort_keys=True).encode("utf-8"))
+
+    def add_file(folder, relative):
+        path = safe_file(folder, relative)
+        add(str(relative), sha256(path) if path else None)
+
+    add("checks", CHECKS), add("as_of", as_of.isoformat()), add("expected", expected)
+    for name in ("registry.json", "approvals.json"):
+        add_file(root / "knowledge", name)
+    for entry in load_json(root / "knowledge" / "registry.json")["articles"]:
+        for relative in [entry.get("path")] + [s.get("path") for s in entry.get("sources") or []]:
+            add_file(root / "knowledge", relative)
+    for item in received:
+        add_file(root / "escalations", item["file"])
+        source = item["record"].get("source")
+        add_file(root / "escalations", source.get("path") if isinstance(source, dict) else None)
+    return seen.hexdigest()[:16]
+
+
 def check_preservation(record, required=False):
     """Only for a case on the preservation path. A status is taken as written; any other spelling goes back."""
     preservation = record.get("preservation")
@@ -399,26 +440,31 @@ def run(root=HERE, as_of=AS_OF, expected=None):
     expected = load_expected(root / EXPECTED_LIST) if expected is None else expected
     articles = check_articles(root / "knowledge", as_of)
     escalations = check_escalations(root / "escalations", articles, as_of, expected)
-    batch = check_batch(read_cases(root / "escalations"), expected)
+    received = read_cases(root / "escalations")
+    batch = check_batch(received, expected)
     stamp = {"as_of": as_of.isoformat(), "batch_id": batch["batch_id"]}
-    summary = {**stamp, "articles_checked": len(articles),
+    run_id = {"run_id": run_number(root, as_of, expected, received)}
+    status = {"batch": {**{k: batch[k] for k in ("expected", "received", "complete", "missing")}, "coverage": coverage(batch)}}
+    summary = {**stamp, **run_id, "articles_checked": len(articles),
                "eligible_articles": [a["id"] for a in articles if a["eligible"]],
                "blocked_articles": {a["id"]: a["reasons"] for a in articles if not a["eligible"]},
-               "batch": {k: v for k, v in batch.items() if k != "batch_id"},
+               "batch": {**status["batch"], "findings": batch["findings"]},
                "escalations_checked": len(escalations),
                "escalations_passing": sum(e["ok"] for e in escalations),
                "escalations_failing": [{k: e[k] for k in ("file", "id", "problems")}
                                        for e in escalations if not e["ok"]],
                "named_review_gates": sum(e["named_review_gate"] for e in escalations), "note": NOTE}
-    return {"summary": summary, "articles": [{**a, "as_of": stamp["as_of"]} for a in articles],
-            "escalations": [{**e, **stamp} for e in escalations]}
+    return {"summary": summary, "articles": [{**a, **stamp, **run_id, **status} for a in articles],
+            "escalations": [{**e, **stamp, **run_id, **status} for e in escalations],
+            "handoff": {"format": HANDOFF_FORMAT, **summary, "action_authorized": False,
+                        "articles": articles, "escalations": escalations}}
 
 
 def write_results(result, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, key in (("summary.json", "summary"), ("article_checks.json", "articles"),
-                      ("escalation_checks.json", "escalations")):
+                      ("escalation_checks.json", "escalations"), ("handoff.json", "handoff")):
         (out / name).write_text(json.dumps(result[key], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -431,6 +477,7 @@ def new_folder(name):
 
 
 def parse_command(argv):
+    """The date as asked for, or None when the command names no date, and the folder for --out."""
     as_of, out, rest = None, None, list(argv[1:])
     while rest:
         flag = rest.pop(0)
@@ -440,7 +487,7 @@ def parse_command(argv):
             out = new_folder(rest.pop(0))
         else:
             raise ValueError("expected --as-of YYYY-MM-DD, --out NEW_FOLDER or both")
-    return as_of or AS_OF, out
+    return as_of, out
 
 
 def report(result):
@@ -464,15 +511,20 @@ def report(result):
 def main(argv):
     try:
         as_of, out = parse_command(argv)
-        result = run(HERE, as_of)
+        result = run(HERE, as_of or AS_OF)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    # Naming a date never writes over saved results, not even the date they were made for.
     if out is not None:
         write_results(result, out)
-    elif as_of == AS_OF:
+        saved = f"saved in {out}; handoff.json holds the whole result in one file"
+    elif as_of is None:
         write_results(result, HERE / "results")
-    print("\n".join(report(result) + ([f"saved in {out}"] if out is not None else [])))
+        saved = "results/ rebuilt: the files there were written over"
+    else:
+        saved = "nothing saved; add --out NEW_FOLDER to keep these results"
+    print("\n".join(report(result) + [saved]))
     s = result["summary"]
     passed = s["escalations_checked"] and s["escalations_passing"] == s["escalations_checked"]
     return 0 if passed and s["batch"]["complete"] is not False else 1

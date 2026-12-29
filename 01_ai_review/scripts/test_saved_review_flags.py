@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCORER = Path(__file__).with_name('score_saved_results.py')
+RULE = Path(__file__).with_name('quote_check.py')
 SAVED = Path('evaluation/saved_reviews/v2_heldout.json')
 REPORTS = ('document_scores.csv', 'results_summary.json', 'evidence_checks.csv')
 
@@ -24,6 +25,7 @@ class SavedReviewFlags(unittest.TestCase):
         self.scorer = self.root / 'scripts' / SCORER.name
         self.scorer.parent.mkdir()
         shutil.copy2(SCORER, self.scorer)
+        shutil.copy2(RULE, self.scorer.parent)
         self.reviews = json.loads((self.root / SAVED).read_text(encoding='utf-8'))
         self.record = self.reviews[0]
 

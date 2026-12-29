@@ -1,6 +1,7 @@
 {
   "as_of": "2026-11-10",
   "batch_id": "DEMO-ESC-2026-11",
+  "run_id": "d5a165b2e7632dd5",
   "articles_checked": 3,
   "eligible_articles": [
     "KA-01"
@@ -21,6 +22,7 @@
     "received": 3,
     "complete": true,
     "missing": [],
+    "coverage": "every expected case was received",
     "findings": []
   },
   "escalations_checked": 3,

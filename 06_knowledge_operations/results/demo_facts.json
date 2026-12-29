@@ -47,6 +47,7 @@
     "summary": "results/summary.json",
     "expected_cases": "expected_cases.json",
     "records": "results/escalation_checks.json",
-    "test_results": "results/test_results.json"
+    "test_results": "results/test_results.json",
+    "handoff": "results/handoff.json"
   }
 }

@@ -10,7 +10,16 @@
       "counsel"
     ],
     "reasons": [],
-    "as_of": "2026-11-10"
+    "as_of": "2026-11-10",
+    "batch_id": "DEMO-ESC-2026-11",
+    "run_id": "d5a165b2e7632dd5",
+    "batch": {
+      "expected": 3,
+      "received": 3,
+      "complete": true,
+      "missing": [],
+      "coverage": "every expected case was received"
+    }
   },
   {
     "id": "KA-02",
@@ -28,7 +37,16 @@
       "no review date",
       "missing or invalid review/approval date"
     ],
-    "as_of": "2026-11-10"
+    "as_of": "2026-11-10",
+    "batch_id": "DEMO-ESC-2026-11",
+    "run_id": "d5a165b2e7632dd5",
+    "batch": {
+      "expected": 3,
+      "received": 3,
+      "complete": true,
+      "missing": [],
+      "coverage": "every expected case was received"
+    }
   },
   {
     "id": "KA-03",
@@ -44,6 +62,15 @@
     "reasons": [
       "review overdue since 2026-08-01"
     ],
-    "as_of": "2026-11-10"
+    "as_of": "2026-11-10",
+    "batch_id": "DEMO-ESC-2026-11",
+    "run_id": "d5a165b2e7632dd5",
+    "batch": {
+      "expected": 3,
+      "received": 3,
+      "complete": true,
+      "missing": [],
+      "coverage": "every expected case was received"
+    }
   }
 ]
