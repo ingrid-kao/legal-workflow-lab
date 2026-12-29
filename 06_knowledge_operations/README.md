@@ -43,11 +43,19 @@ The quote check establishes that the cited words exist; a person still decides w
 | A blank case number, or one with a space or an unusual character | The value as recorded |
 | An empty folder | No case files received |
 
-For your own cases, write your own list. Without one, the results cover the files received and the screen says that missing cases are not detected.
+For your own cases, write your own list. Without one, the results cover the files received. The screen and every result file say that a missing case cannot be detected.
 
 ## A request and its acknowledgment
 
 A preservation step has two status values. `requested` means that the system owner has yet to answer. `confirmed` also needs `system_owner_confirmation: true`. Any other spelling, an empty status or a missing confirmation field sends the record back. ESC-102 and ESC-103 carry no preservation request and need no such record. The program reads these two fields only. A person compares them with the wording of the decision and with the owner's actual reply.
+
+## What to send on
+
+Each run writes four files. `summary.json` holds the totals. `article_checks.json` and `escalation_checks.json` hold one row for each article and case. `handoff.json` holds all of it. Every row carries the evaluation date, the batch, the run number and the state of the batch: cases expected, received and missing. A case that passes on its own terms still shows that the batch is short.
+
+When only one file goes to the next person, send `handoff.json`. If no case arrives, the list of cases is empty and says nothing. `handoff.json` still names the batch, the number expected and the cases missing.
+
+Files with the same `run_id` come from the same date, list, records and checks. The two lists keep their earlier fields and order, with the new fields after them. `handoff.json` names its layout as `knowledge-checks-1`. Every case keeps `action_authorized: false`, and a preservation request is never shown as a completed pause.
 
 ## Reproduce
 
@@ -59,8 +67,8 @@ python3 check_knowledge.py --as-of 2027-03-16 --out handoff_2027-03-16
 python3 -m unittest discover -s tests -v
 ```
 
-The commands work from another working directory when their script and folder paths are supplied. The default run rewrites `results/` with the fixed date. `--as-of YYYY-MM-DD` alone prints a different-date evaluation and saves nothing. With `--out` the same three result files go to a new folder, each with its evaluation date and batch, so the saved results of November 10, 2026 are not sent along by mistake. The screen names every failing case with its reasons. The exit code is 0 only when every case passes and nothing is missing from the batch.
+The commands work from another working directory when their script and folder paths are supplied. Without options, the run rebuilds `results/` for November 10, 2026 and writes over the files there, even when a case is missing. Copy the folder first to keep the earlier results. A date given with `--as-of`, November 10, 2026 included, is shown on the screen and nothing is saved. With `--out` the result files go to a new or empty folder, and the saved results stay as they are. The screen names every failing case with its reasons. The exit code is 0 only when every case passes and nothing is missing from the batch.
 
-**Executed result:** 56 behavioral tests pass, with zero failures or errors. The fixed run selects one of three articles and validates all three escalation packets. Every packet retains named review; no result grants execution authority. Tests include changed evidence, unauthorized roles, stale and future review dates, an impossible or future received date, changed approval/source snapshots, path and symlink escape, unsupported facts, missing permission fields and a claimed preservation completion without acknowledgment. They also cover missing, copied, renamed and unreadable case files, blank fields, statuses in another spelling and results for another date.
+**Executed result:** 56 behavioral tests pass, with zero failures or errors. The fixed run selects one of three articles and validates all three escalation packets. Every packet retains named review; no result grants execution authority. Tests include changed evidence, unauthorized roles, stale and future review dates, an impossible or future received date, changed approval/source snapshots, path and symlink escape, unsupported facts, missing permission fields and a claimed preservation completion without acknowledgment. They also cover missing, copied, renamed and unreadable case files, blank fields, statuses in another spelling, results for another date, dates that must not write over saved results and the single file for the next person.
 
-Inspect [demo facts](results/demo_facts.json), [article checks](results/article_checks.json), [escalation checks](results/escalation_checks.json) and [test results](results/test_results.json).
+Inspect [demo facts](results/demo_facts.json), [article checks](results/article_checks.json), [escalation checks](results/escalation_checks.json), [the single handoff file](results/handoff.json) and [test results](results/test_results.json).

@@ -30,7 +30,8 @@ class Batch(unittest.TestCase):
         return self.w.run(as_of)["summary"]["batch"]
 
     def test_the_fixed_batch_is_complete(self):
-        self.assertEqual(self.batch(), {"expected": 3, "received": 3, "complete": True, "missing": [], "findings": []})
+        self.assertEqual(self.batch(), {"expected": 3, "received": 3, "complete": True, "missing": [],
+                                        "coverage": "every expected case was received", "findings": []})
 
     def test_missing_case_is_named(self):
         (self.cases / "ESC-101.json").unlink()
@@ -38,6 +39,12 @@ class Batch(unittest.TestCase):
         self.assertEqual((summary["escalations_passing"], summary["escalations_checked"]), (2, 2))
         self.assertIs(summary["batch"]["complete"], False)
         self.assertEqual(summary["batch"]["findings"], ["missing case ESC-101, expected in ESC-101.json"])
+        # Every line passes on its own terms and still says that the batch is short.
+        result = self.w.run()
+        status = {"expected": 3, "received": 2, "complete": False, "missing": ["ESC-101"],
+                  "coverage": "the files received do not match the expected list"}
+        self.assertEqual([(e["ok"], e["batch"]) for e in result["escalations"]], [(True, status)] * 2)
+        self.assertEqual([a["batch"] for a in result["articles"]], [status] * 3)
 
     def test_a_copy_cannot_stand_in_for_a_missing_case(self):
         self.assertEqual(self.w.run(AFTER_REVIEW_DATE)["summary"]["escalations_passing"], 2)
@@ -99,6 +106,11 @@ class Batch(unittest.TestCase):
         batch = self.batch()
         self.assertEqual((batch["received"], batch["complete"], batch["missing"]), (0, False, ["ESC-101", "ESC-102", "ESC-103"]))
         self.assertIn("no case files received", batch["findings"])
+        # An empty list of cases says nothing. The single file still names the batch and what is missing.
+        handoff = self.w.run()["handoff"]
+        self.assertEqual((handoff["escalations"], handoff["batch_id"], handoff["batch"]["expected"], handoff["batch"]["missing"],
+                          handoff["batch"]["coverage"], handoff["action_authorized"]),
+                         ([], "DEMO-ESC-2026-11", 3, ["ESC-101", "ESC-102", "ESC-103"], "no case files received", False))
 
     def test_a_file_that_cannot_be_read_is_reported(self):
         for text in ('{"id": "ESC-101",', "[]"):
@@ -124,6 +136,8 @@ class Batch(unittest.TestCase):
         (self.cases / "ESC-101.json").unlink()
         batch = self.batch()
         self.assertEqual((batch["expected"], batch["complete"], batch["findings"]), (None, None, []))
+        self.assertIn("a missing case cannot be detected", batch["coverage"])
+        self.assertEqual({e["batch"]["coverage"] for e in self.w.run()["escalations"]}, {batch["coverage"]})
         shutil.copyfile(self.cases / "ESC-102.json", self.cases / "ESC-102 (1).json")
         self.assertIs(self.batch()["complete"], False)
         for path in self.cases.glob("*.json"):
@@ -131,10 +145,14 @@ class Batch(unittest.TestCase):
         self.assertEqual((self.batch()["complete"], self.batch()["findings"]), (False, ["no case files received"]))
 
     def test_a_list_for_other_cases(self):
+        fixed = self.w.run()["summary"]["run_id"]
+        self.assertEqual(self.w.run()["summary"]["run_id"], fixed)
+        self.assertNotEqual(self.w.run(AFTER_REVIEW_DATE)["summary"]["run_id"], fixed)
         self.w.edit_json(ck.EXPECTED_LIST, lambda d: d.update(batch_id="OTHER-1", cases=d["cases"][1:]))
         (self.cases / "ESC-101.json").unlink()
         summary = self.w.run()["summary"]
         self.assertEqual((summary["batch_id"], summary["batch"]["complete"]), ("OTHER-1", True))
+        self.assertNotEqual(summary["run_id"], fixed)
 
     def test_an_unusable_list_is_an_error(self):
         first = lambda d: d["cases"][0]
@@ -217,6 +235,10 @@ class DatedResults(unittest.TestCase):
     def read(self, folder):
         return {p.name: p.read_bytes() for p in folder.iterdir()}
 
+    def written(self):
+        """When each saved result was last written. The same content written again also counts."""
+        return {p.name: p.stat().st_mtime_ns for p in (self.folder / "results").iterdir()}
+
     def command(self, *args):
         done = subprocess.run([sys.executable, "-B", str(self.folder / "check_knowledge.py"), *args], cwd=self._tmp.name,
                               capture_output=True, text=True, encoding="utf-8")
@@ -230,7 +252,13 @@ class DatedResults(unittest.TestCase):
         for text in ("as of 2027-03-16", "batch DEMO-ESC-2026-11: 3 expected, 3 received, complete", "2 of 3 pass",
                      "ESC-101.json (ESC-101): relies on KA-01, which is not eligible for legal_intake"):
             self.assertIn(text, screen)
-        self.assertEqual(self.read(self.folder / "results"), self.saved)
+        # A date in the command never writes over saved results, not even the date they were made for.
+        written = self.written()
+        (self.folder / "escalations" / "ESC-103.json").unlink()
+        for day in ("2026-11-10", "2026-11-11", "2027-03-16"):
+            code, screen, _ = self.command("--as-of", day)
+            self.assertEqual((code, "missing case ESC-103" in screen, "nothing saved" in screen), (1, True, True))
+        self.assertEqual((self.read(self.folder / "results"), self.written()), (self.saved, written))
 
     def test_results_for_another_date_go_to_their_own_folder(self):
         code, screen, _ = self.command("--as-of", "2027-03-16", "--out", "handoff")
@@ -242,7 +270,16 @@ class DatedResults(unittest.TestCase):
         self.assertEqual([(e["file"], e["id"]) for e in summary["escalations_failing"]], [("ESC-101.json", "ESC-101")])
         self.assertIn("KA-01", summary["escalations_failing"][0]["problems"][0])
         self.assertEqual({(r["as_of"], r["batch_id"]) for r in rows}, {("2027-03-16", "DEMO-ESC-2026-11")})
-        self.assertEqual({r["as_of"] for r in json.loads((out / "article_checks.json").read_text(encoding="utf-8"))}, {"2027-03-16"})
+        articles = json.loads((out / "article_checks.json").read_text(encoding="utf-8"))
+        self.assertEqual({(r["as_of"], r["batch_id"], r["run_id"]) for r in articles + rows},
+                         {("2027-03-16", "DEMO-ESC-2026-11", summary["run_id"])})
+        # One file for one recipient: the same run, the batch, every line and no authority to act.
+        handoff = json.loads((out / "handoff.json").read_text(encoding="utf-8"))
+        self.assertEqual((handoff["format"], handoff["run_id"], handoff["batch"]), (ck.HANDOFF_FORMAT, summary["run_id"], summary["batch"]))
+        self.assertEqual([[r["id"] for r in handoff[k]] for k in ("articles", "escalations")], [[r["id"] for r in x] for x in (articles, rows)])
+        self.assertEqual({handoff["action_authorized"]} | {r["action_authorized"] for r in handoff["escalations"] + rows}, {False})
+        self.assertEqual(sorted(p.name for p in out.iterdir()),
+                         ["article_checks.json", "escalation_checks.json", "handoff.json", "summary.json"])
         self.assertEqual(self.read(self.folder / "results"), self.saved)
 
     def test_saved_results_are_never_written_over(self):
@@ -254,6 +291,8 @@ class DatedResults(unittest.TestCase):
 
     def test_the_exit_code_follows_the_batch(self):
         self.assertEqual(self.command("--out", "a")[0], 0)
+        code, screen, _ = self.command()
+        self.assertEqual((code, "results/ rebuilt: the files there were written over" in screen), (0, True))
         (self.folder / "escalations" / "ESC-103.json").unlink()
         code, screen, _ = self.command("--out", "b")
         self.assertEqual(code, 1)

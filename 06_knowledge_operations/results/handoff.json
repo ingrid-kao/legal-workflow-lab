@@ -1,0 +1,118 @@
+{
+  "format": "knowledge-checks-1",
+  "as_of": "2026-11-10",
+  "batch_id": "DEMO-ESC-2026-11",
+  "run_id": "d5a165b2e7632dd5",
+  "articles_checked": 3,
+  "eligible_articles": [
+    "KA-01"
+  ],
+  "blocked_articles": {
+    "KA-02": [
+      "status is draft",
+      "no approval record",
+      "no review date",
+      "missing or invalid review/approval date"
+    ],
+    "KA-03": [
+      "review overdue since 2026-08-01"
+    ]
+  },
+  "batch": {
+    "expected": 3,
+    "received": 3,
+    "complete": true,
+    "missing": [],
+    "coverage": "every expected case was received",
+    "findings": []
+  },
+  "escalations_checked": 3,
+  "escalations_passing": 3,
+  "escalations_failing": [],
+  "named_review_gates": 3,
+  "note": "Synthetic records and simulated approvals. Checks verify recorded evidence, not legal correctness or real identity. No disclosure, export, signing or preservation action is executed.",
+  "action_authorized": false,
+  "articles": [
+    {
+      "id": "KA-01",
+      "title": "Records retention or export request from an outside sender",
+      "version": 2,
+      "status": "approved",
+      "eligible": true,
+      "access_roles": [
+        "legal_intake",
+        "counsel"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "KA-02",
+      "title": "Self-service NDA checklist",
+      "version": 1,
+      "status": "draft",
+      "eligible": false,
+      "access_roles": [
+        "legal_intake",
+        "sales"
+      ],
+      "reasons": [
+        "status is draft",
+        "no approval record",
+        "no review date",
+        "missing or invalid review/approval date"
+      ]
+    },
+    {
+      "id": "KA-03",
+      "title": "Calculating a renewal or termination notice date",
+      "version": 1,
+      "status": "approved",
+      "eligible": false,
+      "access_roles": [
+        "contract_manager",
+        "legal_intake",
+        "counsel"
+      ],
+      "reasons": [
+        "review overdue since 2026-08-01"
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "file": "ESC-101.json",
+      "id": "ESC-101",
+      "ok": true,
+      "named_review_gate": true,
+      "guidance_used": [
+        "KA-01"
+      ],
+      "problems": [],
+      "preservation_status": "requested",
+      "system_owner_confirmation": false,
+      "action_authorized": false
+    },
+    {
+      "file": "ESC-102.json",
+      "id": "ESC-102",
+      "ok": true,
+      "named_review_gate": true,
+      "guidance_used": [],
+      "problems": [],
+      "preservation_status": null,
+      "system_owner_confirmation": null,
+      "action_authorized": false
+    },
+    {
+      "file": "ESC-103.json",
+      "id": "ESC-103",
+      "ok": true,
+      "named_review_gate": true,
+      "guidance_used": [],
+      "problems": [],
+      "preservation_status": null,
+      "system_owner_confirmation": null,
+      "action_authorized": false
+    }
+  ]
+}
