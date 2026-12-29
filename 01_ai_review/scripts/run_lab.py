@@ -10,11 +10,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from quote_check import check_quote, has_text
+from quote_check import check_quote, has_text, reference_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_IDS = ("run_a", "run_b", "run_c")
 TEXT_FIELDS = ("finding", "proposed_action", "approval_owner")
+MANIFEST_FIELDS = ("request_sha256", "execution_mode", "model_id", "model_snapshot", "temperature", "configuration_note")
 SCHEMA_KEYS = {"$schema", "title", "type", "additionalProperties", "required", "properties", "pattern", "const", "enum", "items", "minLength"}
 
 class LabError(ValueError):
@@ -186,11 +187,18 @@ def load_inputs(root):
     labels = read_json(root / "evaluation/reference_labels.json")
     policy = read_json(root / "policy/nda_demo_policy.json")
     schema = read_json(root / "review_output.schema.json")
+    problems = reference_problems(policy, labels)
+    if not isinstance(schema, dict):
+        problems.append("review_output.schema.json: is not a JSON object")
+    if problems:
+        raise LabError("; ".join(problems))
     sources = {}
     for case in labels["cases"]:
         path = root / case["input_path"]
+        if not path.is_file():
+            raise LabError(f"{case['input_path']}: the agreement is missing")
         if sha256(path) != case["sha256"]:
-            raise LabError(f"Source hash differs: {case['document_id']}")
+            raise LabError(f"Source hash differs: {case['input_path']}")
         sources[case["document_id"]] = path.read_text(encoding="utf-8")
     return labels, policy, schema, sources
 
@@ -198,12 +206,19 @@ def validate_frozen_request(root, labels, policy, schema, sources):
     path = root / "repeatability/frozen_review_request.json"
     request = read_json(path)
     manifest = read_json(root / "repeatability/request_manifest.json")
+    absent = [field for field in MANIFEST_FIELDS if not isinstance(manifest, dict) or field not in manifest]
+    if absent:
+        raise LabError(f"repeatability/request_manifest.json: missing {', '.join(absent)}")
     if sha256(path) != manifest["request_sha256"]:
-        raise LabError("Frozen request hash differs")
-    if request["prompt"] != (root / "prompts/review_v2.md").read_text(encoding="utf-8"):
-        raise LabError("Prompt differs from frozen request")
-    if request["policy"] != policy or request["output_schema"] != schema:
-        raise LabError("Policy/schema differs from frozen request")
+        raise LabError("Frozen request hash differs: repeatability/frozen_review_request.json")
+    prompt = root / "prompts/review_v2.md"
+    if not prompt.is_file():
+        raise LabError("prompts/review_v2.md: the file is missing")
+    if request["prompt"] != prompt.read_text(encoding="utf-8"):
+        raise LabError("Prompt differs from frozen request: prompts/review_v2.md")
+    for name, frozen, current in (("policy/nda_demo_policy.json", request["policy"], policy), ("review_output.schema.json", request["output_schema"], schema)):
+        if frozen != current:
+            raise LabError(f"Policy/schema differs from frozen request: {name}")
     heldout = {c["document_id"]: c for c in labels["cases"] if c["split"] == "heldout"}
     documents = {d["document_id"]: d for d in request["documents"]}
     if len(documents) != len(request["documents"]) or set(documents) != set(heldout):
@@ -237,7 +252,9 @@ def score_repeats(root, labels, policy, schema, sources):
     provenance = {"scope": "Inputs and unmodified saved outputs used for this local scoring cohort.", "hashes": hashes, "execution_mode": manifest["execution_mode"], "model_id": manifest["model_id"], "model_snapshot": manifest["model_snapshot"], "temperature": manifest["temperature"], "configuration_note": manifest["configuration_note"]}
     provenance_path = rep / "scored_cohort_manifest.json"
     if provenance_path.exists() and read_json(provenance_path) != provenance:
-        raise LabError("Scored cohort bytes changed; preserve this cohort and create a separately named study")
+        recorded = read_json(provenance_path)
+        changed = sorted(k for k, v in hashes.items() if not isinstance(recorded, dict) or (recorded.get("hashes") or {}).get(k) != v)
+        raise LabError(f"Scored cohort bytes changed{': ' + ', '.join(changed) if changed else ''}; preserve this cohort and create a separately named study")
     consistency = consistency_rows(analyses, cases, policy["rules"])
     positives = [r for r in consistency if r["reference_positive"]]
     negatives = [r for r in consistency if not r["reference_positive"]]
@@ -253,8 +270,6 @@ def score_repeats(root, labels, policy, schema, sources):
 def check(root, require_repeats=False):
     labels, policy, schema, sources = load_inputs(root)
     archived, notes = [], []
-    if labels.get("policy_id") != policy["policy_id"]:
-        raise LabError(f"Reference labels name policy {labels.get('policy_id')}; the policy file is {policy['policy_id']}")
     for filename, split in [("v1_development", "development"), ("v2_development", "development"), ("v2_heldout", "heldout")]:
         cases = {c["document_id"]: c for c in labels["cases"] if c["split"] == split}
         analysis = analyze_batch(read_json(root / f"evaluation/saved_reviews/{filename}.json"), cases, sources, schema, policy["policy_id"], policy["rules"], filename)
@@ -264,7 +279,7 @@ def check(root, require_repeats=False):
     found = [(root / "repeatability/runs" / f"{run}.json").exists() for run in RUN_IDS]
     repeated = score_repeats(root, labels, policy, schema, sources) if all(found) else None
     if require_repeats and repeated is None:
-        raise LabError("Three independent batches are required; not all are saved yet")
+        raise LabError(f"Three independent batches are required; not saved yet: {', '.join(f'{run}.json' for run, there in zip(RUN_IDS, found) if not there)}")
     checks = ["20 source hashes", "supplied output-schema subset", "complete unique document sets", "unique document-rule findings", "policy/rule identifiers", "exact source quotes with words or numbers to check", "quotes in cited Sections", "highest-severity internal routes", "source-request internal statuses", "human-review gate", "frozen prompt/policy/schema/request identity"]
     report = {"status": "PASS", "checks": checks, "archived_batches": archived, "repeated_batches_available": sum(found), "repeatability_scored": repeated is not None, "repeatability": repeated, "notes": notes}
     for batch in archived + (repeated["runs"] if repeated else []):

@@ -1,7 +1,12 @@
 """Failure-oriented checks of the offline NDA evaluation harness."""
 import copy
+import hashlib
 import importlib.util
 import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -175,6 +180,58 @@ class EvaluationTests(unittest.TestCase):
         schema = copy.deepcopy(self.schema); schema['not'] = {}
         with self.assertRaisesRegex(lab.LabError, 'Unsupported schema'):
             lab.validate_schema(self.reviews[0], schema)
+
+class InputFileTests(unittest.TestCase):
+    """One thing wrong in one input file, in a temporary copy: the screen names the file and the field."""
+    POLICY, LABELS = 'policy/nda_demo_policy.json', 'evaluation/reference_labels.json'
+
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name) / 'lab'
+        cls.root.mkdir()
+        for folder in ('policy', 'evaluation', 'inputs', 'prompts', 'repeatability'):
+            shutil.copytree(lab.ROOT / folder, cls.root / folder)
+        shutil.copy2(lab.ROOT / 'review_output.schema.json', cls.root)
+
+    def check(self):
+        return subprocess.run([sys.executable, '-B', str(HERE / 'run_lab.py'), 'check', '--json', '--require-repeats', '--root', str(self.root)],
+                              capture_output=True, text=True, encoding='utf-8')
+
+    def saved(self):
+        return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for folder in ('evaluation', 'repeatability') for p in sorted((self.root / folder).rglob('*')) if p.is_file()}
+
+    def stopped(self, path, change, line):
+        file = self.root / path
+        original = file.read_bytes()
+        try:
+            data = json.loads(original)
+            change(data)
+            file.write_text(json.dumps(data), encoding='utf-8')
+            before = self.saved()
+            done = self.check()
+            self.assertEqual((done.returncode, done.stdout, done.stderr.strip()), (1, '', f'FAIL: {line}'))
+            self.assertEqual(self.saved(), before)
+        finally:
+            file.write_bytes(original)
+
+    def test_a_policy_code_that_is_absent_blank_or_different_is_named(self):
+        for path in (self.POLICY, self.LABELS):
+            for change, reason in ((lambda d: d.pop('policy_id'), 'missing policy_id'), (lambda d: d.update(policy_id=None), 'policy_id is null'),
+                                   (lambda d: d.update(policy_id=''), 'policy_id is blank'), (lambda d: d.update(policy_id='   '), 'policy_id is blank')):
+                with self.subTest(path=path, reason=reason):
+                    self.stopped(path, change, f'{path}: {reason}')
+        self.stopped(self.POLICY, lambda d: d.update(policy_id='NDA-DEMO-2.0'), f'{self.LABELS}: policy_id is "NDA-DEMO-1.0", {self.POLICY} has "NDA-DEMO-2.0"')
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_the_other_required_fields_are_named_too(self):
+        self.stopped(self.POLICY, lambda d: d.pop('rules'), f'{self.POLICY}: missing rules')
+        self.stopped(self.LABELS, lambda d: d.pop('cases'), f'{self.LABELS}: missing cases')
+        self.stopped(self.LABELS, lambda d: d['cases'][0].pop('sha256'), f'{self.LABELS} / NDA-01: missing sha256')
+        self.stopped('repeatability/request_manifest.json', lambda d: d.pop('model_id'), 'repeatability/request_manifest.json: missing model_id')
+        self.assertEqual(self.check().returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
