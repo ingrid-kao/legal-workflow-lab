@@ -1,5 +1,6 @@
 [
   {
+    "file": "ESC-101.json",
     "id": "ESC-101",
     "ok": true,
     "named_review_gate": true,
@@ -8,24 +9,35 @@
     ],
     "problems": [],
     "preservation_status": "requested",
-    "action_authorized": false
+    "system_owner_confirmation": false,
+    "action_authorized": false,
+    "as_of": "2026-11-10",
+    "batch_id": "DEMO-ESC-2026-11"
   },
   {
+    "file": "ESC-102.json",
     "id": "ESC-102",
     "ok": true,
     "named_review_gate": true,
     "guidance_used": [],
     "problems": [],
     "preservation_status": null,
-    "action_authorized": false
+    "system_owner_confirmation": null,
+    "action_authorized": false,
+    "as_of": "2026-11-10",
+    "batch_id": "DEMO-ESC-2026-11"
   },
   {
+    "file": "ESC-103.json",
     "id": "ESC-103",
     "ok": true,
     "named_review_gate": true,
     "guidance_used": [],
     "problems": [],
     "preservation_status": null,
-    "action_authorized": false
+    "system_owner_confirmation": null,
+    "action_authorized": false,
+    "as_of": "2026-11-10",
+    "batch_id": "DEMO-ESC-2026-11"
   }
 ]
