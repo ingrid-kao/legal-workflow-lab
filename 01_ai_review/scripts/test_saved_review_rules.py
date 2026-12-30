@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 HELD, DEVELOPMENT = 'v2_heldout', 'v1_development'
 REPORTS = ('document_scores.csv', 'results_summary.json', 'evidence_checks.csv')
 AT = 'v2_heldout / NDA-18 / SOURCE_COMPLETENESS'
+POLICY, LABELS = 'policy/nda_demo_policy.json', 'evaluation/reference_labels.json'
 
 
 class SavedReviewRules(unittest.TestCase):
@@ -102,8 +103,13 @@ class SavedReviewRules(unittest.TestCase):
         self.stopped('v2_heldout / NDA-18: missing policy_id', change=lambda r, f, _: r.pop('policy_id'))
         self.stopped(f'v2_heldout / NDA-06: {wrong}', f'v2_heldout / NDA-20: {wrong}', change=lambda r, f, every: [x.update(other) for x in every])
         self.stopped(f'v1_development / NDA-01: {wrong}', files={f'evaluation/saved_reviews/{DEVELOPMENT}.json': lambda d: d[0].update(other)})
-        self.stopped('policy/nda_demo_policy.json', files={'policy/nda_demo_policy.json': lambda d: d.update(other)})
-        self.stopped('null in evaluation/reference_labels.json', files={'evaluation/reference_labels.json': lambda d: d.pop('policy_id')})
+        for path, line in ((POLICY, f'{LABELS}: policy_id is "NDA-DEMO-1.0", {POLICY} has "NDA-DEMO-2.0"'),
+                           (LABELS, f'{LABELS}: policy_id is "NDA-DEMO-2.0", {POLICY} has "NDA-DEMO-1.0"')):
+            self.stopped(line, files={path: lambda d: d.update(other)})
+            self.stopped(f'{path}: missing policy_id', files={path: lambda d: d.pop('policy_id')})
+            for value, reason in ((None, 'null'), ('', 'blank'), ('   ', 'blank'), ('\n', 'blank'), (7, 'not text')):
+                with self.subTest(path=path, value=value):
+                    self.stopped(f'{path}: policy_id is {reason}', files={path: lambda d: d.update(policy_id=value)})
 
     def test_required_fields_are_filled_in(self):
         for field in ('finding', 'proposed_action', 'approval_owner'):
@@ -113,6 +119,11 @@ class SavedReviewRules(unittest.TestCase):
         self.stopped(f'{AT}: missing proposed_action', change=lambda r, f, _: f.pop('proposed_action'))
         self.stopped(f'{AT}: missing source_quote', change=lambda r, f, _: f.pop('source_quote'))
         self.stopped('v2_heldout / NDA-18: missing risk', change=lambda r, f, _: r.pop('risk'))
+        for path, field in ((POLICY, 'rules'), (LABELS, 'cases'), (LABELS, 'review_credit')):
+            with self.subTest(path=path, field=field):
+                self.stopped(f'{path}: missing {field}', files={path: lambda d: d.pop(field)})
+                self.stopped(f'{path}: {field} is empty or not', files={path: lambda d: d.update({field: None})})
+        self.stopped(f'{LABELS} / NDA-01: missing split', files={LABELS: lambda d: d['cases'][0].pop('split')})
 
     def test_the_set_is_complete_and_the_agreements_are_the_ones_labelled(self):
         self.stopped('v2_heldout: NDA-18 is missing', change=lambda r, f, every: every.remove(r))

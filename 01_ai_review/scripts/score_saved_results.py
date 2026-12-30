@@ -3,25 +3,27 @@ Run from any directory: python3 scripts/score_saved_results.py
 This script validates saved outputs; it does not call a model.
 
 The policy file, the reference labels and every saved review must name the same policy, and every
-required field must be filled in. Otherwise scoring stops, the screen names the review, the document
-and the field, and the three reports stay as they were. A quotation that cannot be checked is scored
-as unsupported. It is named on the screen with every other difference from the reference labels.
+required field must be filled in. Otherwise scoring stops, the screen names the file or the review, the
+document and the field, and the three reports stay as they were. A quotation that cannot be checked is
+scored as unsupported. It is named on the screen with every other difference from the reference labels.
 """
 from pathlib import Path
 import csv, hashlib, json, re, sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from quote_check import check_quote, has_text
+from quote_check import LABELS, POLICY, check_quote, has_text, reference_problems
 
 ROOT=Path(__file__).resolve().parents[1]
-POLICY='policy/nda_demo_policy.json'
-LABELS='evaluation/reference_labels.json'
 REVIEW_FIELDS=('document_id','policy_id','review_status','risk','issues','human_review_required')
 ISSUE_FIELDS=('rule_id','severity','finding','source_locator','source_quote','proposed_action','approval_owner')
 
 class Stop(ValueError):
     """The saved reviews cannot be scored. Holds one line for each thing to correct."""
 
-def load(path): return json.loads(path.read_text(encoding='utf-8'))
+def load(path):
+    name=path.relative_to(ROOT).as_posix()
+    if not path.is_file(): raise Stop(f'{name}: the file is missing')
+    try: return json.loads(path.read_text(encoding='utf-8'))
+    except ValueError as exc: raise Stop(f'{name}: is not valid JSON ({exc})') from exc
 def ratio(n,d): return None if d==0 else n/d
 def shown(value): return json.dumps(value,ensure_ascii=False)
 
@@ -58,8 +60,8 @@ def check_records(name, reviews, cases, policy):
 
 def main():
     key=load(ROOT/LABELS); policy=load(ROOT/POLICY)
-    if not has_text(policy.get('policy_id')) or key.get('policy_id')!=policy['policy_id']:
-        raise Stop(f"policy_id is {shown(policy.get('policy_id'))} in {POLICY} and {shown(key.get('policy_id'))} in {LABELS}")
+    problems=reference_problems(policy,key)
+    if problems: raise Stop('\n'.join(problems))
     batches=[]; to_correct=[]
     for name,split in [('v1_development','development'),('v2_development','development'),('v2_heldout','heldout')]:
         cases={c['document_id']:c for c in key['cases'] if c['split']==split}
