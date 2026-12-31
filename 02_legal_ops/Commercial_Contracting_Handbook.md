@@ -31,6 +31,8 @@ Five years is the sample standard for ordinary confidentiality after expiry or t
 | Fees and renewal | Order states term, quantities, billing, overage mechanism, notice basis and renewal uplift; discounts follow approval authority. | Approved uplift limit and notice; priced usage true-ups and documented scope reductions. | Hidden auto-renewal, conflicting Order/master terms or unapproved discounts/free work. Sales + Finance + Legal. |
 | Suspension and exit | Suspension for material harm or overdue undisputed amounts, with notice/cure where feasible; workable export and deletion at exit. | Immediate action limited to imminent security harm, followed by notice/restoration; defined backup exceptions. | Suspension of unrelated services or an unusable data-export path. Security + Support + Legal; Privacy for personal data. |
 
+Record the source version, business consequence, negotiated wording, owner, authority and decision. An accepted fallback is still a decision that needs a record.
+
 ## Hardware supplier issues for the buyer
 
 | Issue | Buyer position | Evidence and action | Escalate and owner |
@@ -81,11 +83,13 @@ In the web and PDF versions, red strikethrough marks deletions and blue underlin
 | Topic | English position | 中文要點 | Decision record |
 | --- | --- | --- | --- |
 | Change control | Specifications may be changed only through a written change order signed by the designated Engineering and Procurement approvers. Record how the change affects price, delivery and existing inventory. | 如需變更規格，應由工程與採購部門指定的核准人在書面變更單上簽署，並記錄變更對價格、交期及既有庫存的影響。 | Change ID; drawing/BOM revision; cost; delivery; approver; affected inventory (item and quantity) and any agreed disposition. |
-| Price notice | Illustrative buyer position: 60 days’ advance written notice for future prices. Prices under accepted purchase orders remain unchanged unless both parties agree in writing to revise them. | 依本例的買方立場，供應商如擬調整日後供貨價格，應提前六十日書面通知。已接受的採購單仍適用原價，除非雙方另以書面修改。 | Effective date; affected SKUs; open POs; Finance decision. |
+| Price notice | Illustrative buyer position: 60 days’ advance written notice for future prices. Prices under accepted purchase orders remain unchanged unless both parties agree in writing to revise them. | 依本例的買方立場，供應商如擬調整日後供貨價格，應提前六十日書面通知。已接受的採購單仍適用原價，除非雙方另以書面修改。 | Notice and effective dates; affected SKUs; open POs with acceptance dates; signed amendment and quantity covered; Finance decision. |
 | Purchase orders | POs bind only on written acceptance under the agreed procedure. Identify quantities, revision, delivery date and precedence; a conflicting PO footer does not silently amend the master. | 採購單須依約定程序經書面接受，始對雙方發生拘束力。採購單應列明數量、規格版本、交期及各文件的適用順序。採購單頁尾如有與主契約牴觸的條款，僅憑該記載尚不足以變更主契約。 | PO/version; acceptance evidence; MOQ; master precedence. |
 | Incoterms | Illustration: FCA Northbank Gate 2, 18 Example Road, Taoyuan, Taiwan, Incoterms 2020; suitable for any transport mode. Allocate title and acceptance separately. | 本例約定的交貨條件為 FCA 臺灣桃園市範例路十八號 Northbank 二號門（Incoterms 2020）。FCA 可適用於各種運輸方式。雙方應另行約定所有權移轉時點及驗收條件。 | Exact named point; version; mode; freight/insurance owner. |
 | Acceptance | Acceptance follows the attached objective tests and written sign-off. Specify the deadlines for initial testing and any retest. Mere silence, delivery or payment does not establish acceptance under this sample clause. | 依本例，驗收須完成附件所定的客觀測試並取得書面確認。條款應載明測試及複驗期限。僅憑買方未表示意見、貨物已交付或買方已付款，均不足以認定驗收完成。 | Test protocol/results; defect list; signed acceptance date. |
 | Liability cap | Record the agreed general cap and each defined exception or higher cap. Read indemnities and exclusions with it; obtain approval for the full exposure, not just the headline number. | 先列明一般責任上限、排除適用該上限的事項，以及另設較高上限的情形。審閱時一併核對補償義務及排除特定損害賠償的約定，再將公司可能承擔的全部責任送請核准。 | Claim category; aggregate period; exception; approval. |
+
+This table summarizes the buyer’s proposed terms. The parties should agree on which language controls and how the contract documents rank.
 
 The Incoterms example uses a fictional exact named point. Incoterms do not determine title, payment or acceptance remedies; specify them separately. Source S2.
 
@@ -115,10 +119,14 @@ The Incoterms example uses a fictional exact named point. Incoterms do not deter
 - Check indemnities and caps against project value and insurable exposure.
 - Set handover, defects, warranty, close-out and record-retention duties.
 
+## Final execution quality gate
+
+Exact party names; complete exhibits; consistent defined terms; correct signature blocks; no unresolved brackets or hidden redlines; verified signer authority and notice details.
+
 ## Sources and boundaries
 
 - S1 [18 USC 1839 definitions](https://uscode.house.gov/us/usc/t18/s1839/): U.S. federal trade-secret definition. The sample five-year period is a contract-policy choice, not a duration stated by this section. Checked November 10, 2026.
-- S2 [ICC Incoterms 2020 and commercial contracts](https://library.iccwbo.org/clp/clp-incoterms-qa-2020.htm?AGENT=ICC_HQ): Trade-term scope and how to name a point and version. Incoterms allocate delivery/risk/cost responsibilities; they do not determine title or acceptance remedies. Checked November 10, 2026.
+- S2 [ICC Incoterms 2020 and commercial contracts](https://library.iccwbo.org/clp/clp-incoterms-qa-2020.htm?AGENT=ICC_HQ): Trade-term scope and how to name a point and version. Incoterms allocate delivery/risk/cost responsibilities; they do not determine title or acceptance remedies. Checked November 10, 2026. See also [ICC Incoterms rules overview and FAQ](https://iccwbo.org/business-solutions/incoterms-rules/), checked December 30, 2026.
 - S3 [Texas Department of Insurance COI FAQ](https://www.tdi.texas.gov/certificates/faq.html): Texas-specific example: certificate information cannot expand underlying policy terms. Verify the applicable jurisdiction and actual policy/endorsements. Checked November 10, 2026.
 
 Contract positions depend on the transaction, applicable law and allocation of risk. The Texas COI source addresses Texas requirements; confirm the rules and coverage evidence applicable to the transaction.

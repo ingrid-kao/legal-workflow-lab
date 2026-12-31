@@ -4,6 +4,8 @@ Ingrid Kao | November 10, 2026
 
 NDA-DEMO-1.0 | Mutual evaluation NDA | Disclosing-party perspective. Sample clauses use fictional parties.
 
+Use this matrix to review the NDA terms. Apply the value and risk criteria on [page 2 of Legal Operations Workflow](Legal_Operations_Workflow.md#page-2-collect-the-facts-route-the-decision). Before signature, verify the approved version and signing authority on [page 3](Legal_Operations_Workflow.md#page-3-release-the-exact-version).
+
 | Issue | Standard | Fallback | Escalate and owner |
 | --- | --- | --- | --- |
 | Term and trade secrets | Five years for ordinary information after expiry or termination; trade secrets protected while qualifying under applicable law. | Three years after expiry or termination for ordinary information, with Legal approval; preserve the trade-secret distinction. | No survival, rolling short expiry or a finite trade-secret cutoff. Legal + IP owner. Five years is a policy assumption, not a statutory term. |

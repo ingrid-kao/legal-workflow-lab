@@ -20,6 +20,8 @@ Use this template with approved tools and synthetic or authorized public evidenc
 - User confirmation and remaining open items:
 - Closure owner and date:
 
+For a citation issue, save the displayed quote, clause number, actual destination and source version.
+
 ## Sample severity guide
 
 | Severity | Working definition |
@@ -35,4 +37,4 @@ The update cadence in README.md sets how soon each severity's next update is due
 
 ## Before closing
 
-Repeat the original useful task, retain the evidence and record the user's confirmation or remaining limitation.
+Repeat the original useful task, retain the evidence and record the user's confirmation or remaining limitation. Reopen the source and check that the passage answers the original request.

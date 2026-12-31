@@ -29,5 +29,7 @@ These intervals are for the demonstration only; a real team would set its own. T
 
 - **next_update_due** is **last_update** plus the interval for the entry's severity. Business days run Monday to Friday; the sample keeps no holiday calendar.
 - Only an entry marked **Closed** has no next update, so its date is blank, as is an S4 entry's. An entry still awaiting confirmation keeps its date. If a status or an S1 to S3 interval cannot be read, the script stops and leaves the CSV unchanged.
+- Both commands check the whole CSV before anything is changed. They stop if a record has more or fewer fields than the header; if a quotation mark is not closed; if a column has no name, or two share one; or if a **feedback_id** is blank or used twice. The message names the record or the columns, and the CSV is left unchanged.
+- New dates go into a working copy first. It is read back and compared with the original, and replaces the CSV only if nothing but the dates has changed. Columns you add yourself are kept.
 - When an entry's severity changes, its **last_update** becomes the day of the change, and the next date counts from there.
-- After editing the table or the CSV, run `python3 queue_dates.py`. `python3 queue_dates.py --check` lists any date that does not follow the table. It checks dates only, not whether an entry may be closed.
+- After editing the table or the CSV, run `python3 queue_dates.py`. `python3 queue_dates.py --check` lists any date that does not follow the table. It checks the file and its dates, not whether an entry may be closed.
