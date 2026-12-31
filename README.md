@@ -88,7 +88,7 @@ The legal analysis and review decisions are my own, and I use an AI coding assis
 - **Contracting and operations.** [Commercial contracting handbook](02_legal_ops/Commercial_Contracting_Handbook.pdf) · [Workflow guide](02_legal_ops/Legal_Operations_Workflow.pdf) · [Contract tracker (Excel)](02_legal_ops/Contract_Operations_Tracker.xlsx) · [Transit Terms work sample](02_legal_ops/Ingrid_Kao_Transit_Terms.pdf)
 - **Tools and adoption.** [Legal intake evaluation case](02_legal_ops/Ingrid_Kao_Legal_Intake_Implementation_Case.pdf) · [Training and customer success](03_training/Training_and_Customer_Success.pdf)
 - **Practice and evaluation.** [Selected professional matters (bilingual PDF)](04_case_studies/Selected_Case_Studies.pdf) · [NDA evaluation method](01_ai_review/AI_Contract_Review_Method.pdf)
-- **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 30 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 56 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 62 tests
+- **Working demonstrations.** [Migration and data quality](05_solution_delivery/README.md), with 48 behavioral tests · [Escalation and knowledge operations](06_knowledge_operations/README.md), with 56 gate tests · [Subcontract workflow](07_construction_workflow/README.md), with 62 tests
 - **Releases.** The [changelog](CHANGELOG.md) says what each release adds.
 
 ## Run the reproducible examples

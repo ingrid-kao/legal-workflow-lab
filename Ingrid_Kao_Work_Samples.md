@@ -109,7 +109,7 @@ At a legal AI startup, I validated a migration of more than 10,000 contract reco
 
 ### Executed test / eight fictional records
 
-The flawed export contains four seeded exception groups: a missing owner, a destination-key collision, an impossible date and a stale source revision. The validator finds all four, holds the five affected records and passes the other three; record counts reconcile. The corrected export has eight clean records and no exceptions, and **30 tests pass**.
+The flawed export contains four seeded exception groups: a missing owner, a destination-key collision, an impossible date and a stale source revision. The validator finds all four, holds the five affected records and passes the other three; record counts reconcile. The corrected export has eight clean records and no exceptions, and **48 tests pass**.
 
 Each exception records its source, field, expected and actual values, owner and next action. A clean batch is ready for owner signoff; the check does not grant release authority. The parser rejects DTD and entity declarations before reading any XML.
 

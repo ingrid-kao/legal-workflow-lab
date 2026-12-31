@@ -11,7 +11,7 @@ At a legal AI startup, I validated a migration of more than 10,000 contract reco
 | Flawed | 8 / 8 | 3 | 5 | 4 | Correct and retest |
 | Corrected | 8 / 8 | 8 | 0 | 0 | Obtain record-owner signoff |
 
-The four planted defects are a missing owner, a shared destination ID affecting two source records, an impossible date and a stale revision. Every exception identifies the source record, field, expected and actual values, owner and next action. The corrected batch clears these metadata checks; it does not authorize release.
+The four planted defects are a missing owner, a shared destination ID affecting two source records, an impossible date and a stale revision. Every exception identifies the source record, destination row, field, expected and actual values, owner and next action. The corrected batch clears these metadata checks; it does not authorize release.
 
 **Inspect:** [flawed report](results/flawed_summary.md) · [corrected report](results/corrected_summary.md) · [pilot decision](Pilot_Decision_Brief.md) · [machine-readable results](results/demo_facts.json)
 
@@ -21,7 +21,7 @@ The four planted defects are a missing owner, a shared destination ID affecting 
 
 Keep the ZIP intact and extract a working copy. Open a terminal in `05_solution_delivery` and run one command at a time with Python 3.10 or later. The standard library is sufficient.
 
-Compare the seven archived files in `results/` and check that all 30 tests pass. If a file differs or is missing, stop and investigate. Keep the original and the working copy for comparison.
+Compare the seven archived files in `results/` and check that all 48 tests pass. If a file differs or is missing, stop and investigate. Keep the original and the working copy for comparison.
 
 ```sh
 python3 verify_demo.py
@@ -38,11 +38,17 @@ The checks cover record identity, field values, calendar dates, revisions, exact
 | Source | Destination | Decision rule |
 |---|---|---|
 | `@id` / `@revision` | `source_record_id` / `source_revision` | Every source appears once; revision matches |
-| Source-to-destination crosswalk | `repository_record_id` | Unique after trimming and case folding |
+| Source-to-destination crosswalk | `repository_record_id` | Valid ID format; unique after trimming and case folding |
 | `owner` | `business_owner` | Required, named and unchanged |
 | `signed_on` / `expires_on` | `signed_date` / `expiry_date` | Real ISO dates, correct order and exact source match |
 | `amount_usd` | `value_usd` | Exact decimal string; unknown stays null; zero stays known |
 | `visibility_group` | `access_group` | Approved group and exact source match |
+
+Record IDs and contract numbers need at least one letter or digit and only printable ASCII characters. When an ID falls outside this format, its row is held and the value is kept as received. The report names the row, the field and the code point, for example U+200B for a zero-width space. Company names and free text are not restricted.
+
+Rows are counted from 1 in the order of the import. A row counts once as held, however many exceptions it has. A source record missing from the import is listed by its source ID and adds no held row.
+
+Report schema 1.2 adds `destination_rows` and `source_record_ids` to each exception, and `held_destination_rows` and `missing_source_ids` to each report. The fields of schema 1.1 keep their names and meaning.
 
 The source parser accepts UTF-8 XML only and rejects DTD/entity declarations, repeated mapped fields and unexpected records. Metadata access checks do not test the destination platform's actual permissions.
 

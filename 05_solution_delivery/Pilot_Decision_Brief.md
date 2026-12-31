@@ -15,7 +15,7 @@ Ingrid Kao | Fictional demonstration
 
 The four seeded defects are a missing owner, a destination ID collision, an impossible date and a stale revision. Counts and source identities reconcile in both fixtures. A count match alone would not detect a missing record replaced by a duplicate; the checker tests identity separately.
 
-Thirty behavioral tests pass, including independent target edits, null versus zero and rejection of DTD/entity XML. The results support a demonstration of these controls on the supplied fixtures. They do not measure production error rates or financial savings.
+Forty-eight behavioral tests pass, including independent target edits, hidden characters in IDs, null versus zero and rejection of DTD/entity XML. The results support a demonstration of these controls on the supplied fixtures. They do not measure production error rates or financial savings.
 
 ## Decision rights
 
