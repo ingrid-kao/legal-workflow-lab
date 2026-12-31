@@ -1,8 +1,8 @@
 {
   "schema": "MIGRATION-DEMO-FACTS-1.0",
   "data_classification": "eight fictional contracts; seeded defects",
-  "test_count": 30,
-  "tests_passed": 30,
+  "test_count": 48,
+  "tests_passed": 48,
   "failures": 0,
   "errors": 0,
   "archived_reports_match_fresh_run": true,

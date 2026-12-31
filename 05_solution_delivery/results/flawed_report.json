@@ -1,5 +1,5 @@
 {
-  "schema": "CONTRACT-MIGRATION-DEMO-1.1",
+  "schema": "CONTRACT-MIGRATION-DEMO-1.2",
   "scenario": "flawed",
   "as_of_date": "2026-11-10",
   "data_classification": "synthetic demonstration",
@@ -15,6 +15,14 @@
   ],
   "clean_records": 3,
   "held_records": 5,
+  "held_destination_rows": [
+    1,
+    2,
+    3,
+    6,
+    8
+  ],
+  "missing_source_ids": [],
   "source_identity_reconciled": true,
   "counts_reconcile": true,
   "source_known_value_usd": "622000.50",
@@ -31,7 +39,15 @@
       "expected": "unique destination identifier",
       "actual": "rep-001",
       "owner": "Legal operations / data steward",
-      "action": "Resolve the collision against the source-to-destination crosswalk; retain both source records."
+      "action": "Resolve the collision against the source-to-destination crosswalk; retain both source records.",
+      "destination_rows": [
+        1,
+        3
+      ],
+      "source_record_ids": [
+        "LEG-001",
+        "LEG-003"
+      ]
     },
     {
       "issue_id": "EX-002",
@@ -41,7 +57,13 @@
       "expected": "nonempty text",
       "actual": "",
       "owner": "Legal operations / data steward",
-      "action": "Obtain the value from the source and record owner; do not fill it by guesswork."
+      "action": "Obtain the value from the source and record owner; do not fill it by guesswork.",
+      "destination_rows": [
+        2
+      ],
+      "source_record_ids": [
+        "LEG-002"
+      ]
     },
     {
       "issue_id": "EX-003",
@@ -51,7 +73,13 @@
       "expected": "valid YYYY-MM-DD date",
       "actual": "2027-02-30",
       "owner": "Legal operations / data steward",
-      "action": "Verify the source date; reject impossible or ambiguous date values."
+      "action": "Verify the source date; reject impossible or ambiguous date values.",
+      "destination_rows": [
+        6
+      ],
+      "source_record_ids": [
+        "LEG-006"
+      ]
     },
     {
       "issue_id": "EX-004",
@@ -61,7 +89,13 @@
       "expected": 3,
       "actual": 1,
       "owner": "Legal operations / data steward",
-      "action": "Replace the stale destination revision after verifying the source version."
+      "action": "Replace the stale destination revision after verifying the source version.",
+      "destination_rows": [
+        8
+      ],
+      "source_record_ids": [
+        "LEG-008"
+      ]
     }
   ]
 }

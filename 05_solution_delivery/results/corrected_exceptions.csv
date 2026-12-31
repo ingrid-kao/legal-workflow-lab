@@ -1,1 +1,1 @@
-issue_id,code,source_record_id,field,expected,actual,owner,action
+issue_id,code,source_record_id,field,expected,actual,owner,action,destination_rows,source_record_ids

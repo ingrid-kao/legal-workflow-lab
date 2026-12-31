@@ -1,5 +1,5 @@
 {
-  "schema": "CONTRACT-MIGRATION-DEMO-1.1",
+  "schema": "CONTRACT-MIGRATION-DEMO-1.2",
   "scenario": "corrected",
   "as_of_date": "2026-11-10",
   "data_classification": "synthetic demonstration",
@@ -10,6 +10,8 @@
   "exception_types": [],
   "clean_records": 8,
   "held_records": 0,
+  "held_destination_rows": [],
+  "missing_source_ids": [],
   "source_identity_reconciled": true,
   "counts_reconcile": true,
   "source_known_value_usd": "622000.50",

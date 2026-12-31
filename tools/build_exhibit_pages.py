@@ -19,6 +19,7 @@ CSS = r"""
 @media(max-width:900px){.escalation-layout{grid-template-columns:210px minmax(0,1fr)}.stat{padding:0 20px}.record-strip{gap:5px}.record{font-size:12px}.evidence-grid{grid-template-columns:1fr}.wide{grid-column:auto}}
 @media(max-width:700px){nav{padding:18px 20px;gap:12px}.identity{font-size:14px}.back{font-size:12px}main{padding:32px 20px 40px}h1{font-size:36px;letter-spacing:-1.1px}.intro{font-size:16px}.tagline{margin-bottom:28px}.section-heading{align-items:start;flex-direction:column;gap:9px;margin-top:31px}h2{font-size:24px}.preview-head{padding:22px;align-items:start;flex-direction:column}.stats{grid-template-columns:1fr 1fr;row-gap:22px}.stat:nth-child(3){border-left:0}.stat b{font-size:28px}.decision{margin:21px;padding:17px}.card-pad,.case-body{padding:22px}.record-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.record{font-size:13px;padding:12px 3px}.split{grid-template-columns:1fr;gap:19px}.bar-head{align-items:start;flex-direction:column;gap:9px}.escalation-layout{grid-template-columns:1fr}.case-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.case-menu button{padding:12px 10px;min-height:118px}.case-menu b{font-size:14px}.case-menu small{font-size:12px}.case-title{display:block}.case-title .chip{margin-top:14px}.articles{grid-template-columns:1fr}.article-card h3{min-height:0}.article-meta{grid-template-columns:1fr 1fr}.footer{flex-direction:column;gap:8px}.footer p{margin:0}.exception-table thead{display:none}.exception-table,.exception-table tbody,.exception-table tr,.exception-table td{display:block;width:100%}.exception-table tr{padding:18px 22px;border-bottom:1px solid var(--line)}.exception-table td{border:0;padding:6px 0}.exception-table td::before{content:attr(data-label);display:block;font-size:12px;letter-spacing:.2px;text-transform:none;color:var(--muted);margin-bottom:3px}.exception-table tr:last-child{border:0}.mapping-table{min-width:580px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{#release-decision{break-inside:avoid;page-break-inside:avoid}}
 """
 
 
@@ -52,7 +53,7 @@ MIGRATION_BODY = '''
 <section aria-labelledby="exceptions-heading"><div class="section-heading"><h2 id="exceptions-heading">Exceptions and corrective action</h2><p>Each exception lists the expected and imported values, the responsible team and the required correction.</p></div><div class="card"><div id="exceptions"></div></div><div class="actions"><a class="button" id="report-download" href="results/flawed_report.json" download>Download the report (JSON)</a><a href="README.md">Code, sample data and verification guide</a></div></section>
 <section aria-labelledby="controls-heading"><div class="section-heading"><h2 id="controls-heading">Scope of validation</h2><p>The controls address field values, document versions and access metadata.</p></div><div class="split"><article class="card card-pad"><h3>Independent source comparison</h3><p class="details-copy">The validator matches the original XML export to a separately saved JSON file from the destination system, using a source-to-destination crosswalk.</p><p class="details-copy">Two contracts can swap destination IDs and still pass a uniqueness check. Before signoff, compare each source and destination pair against the approved mapping and open the signed document under each record.</p><p class="details-copy">For records on hold the file retains source IDs, revisions, required owner fields, dates and access metadata.</p></article><article class="card card-pad"><h3>Treatment of missing values and duplicate IDs</h3><p class="details-copy">Amounts use exact decimal values. An absent amount remains null and a recorded zero remains zero. The validator rejects XML with DTD or entity declarations and checks for duplicate destination IDs without regard to case.</p><p class="details-copy">A match in access fields still requires a separate test of platform permissions.</p></article></div>
 <details><summary>Field mapping</summary><div><div class="table-wrap"><table class="mapping-table"><thead><tr><th>XML source</th><th>JSON field</th><th>Transformation</th></tr></thead><tbody id="mapping"></tbody></table></div><p class="caption" id="access-groups"></p></div></details>
-<details><summary>Data and verification instructions</summary><div><p class="details-copy" id="test-summary"></p><pre id="commands"></pre><div class="actions"><a href="fixtures/source_contracts.xml">Source XML</a><a href="fixtures/target_flawed.json">Initial import</a><a href="fixtures/target_corrected.json">Corrected import</a><a href="results/demo_facts.json">Verification data</a></div></div></details></section>
+<details><summary>Data and verification instructions</summary><div><p class="details-copy" id="test-summary"></p><div class="actions"><a href="migration-review.zip" download>Download migration ZIP</a><a href="README.md#run-it">Verification guide (English)</a></div><p class="details-copy" style="margin-top:.8em">Keep the ZIP intact. Extract a working copy and run the commands one at a time from the folder containing 05_solution_delivery. Stop if a file differs or a check fails. Use an empty folder for each new comparison.</p><pre id="commands"></pre><div class="actions"><a href="fixtures/source_contracts.xml">Source XML</a><a href="fixtures/target_flawed.json">Initial import</a><a href="fixtures/target_corrected.json">Corrected import</a><a href="results/demo_facts.json">Verification data</a></div></div></details></section>
 <p class="scope">Both views display archived results for hypothetical records. The Python code and tests reproduce the checks. Release still requires record-owner signoff and verification of platform permissions.</p>
 <noscript>Switching batches requires JavaScript. Reports, the field map and instructions remain available in this folder.</noscript>
 '''
@@ -65,13 +66,13 @@ const value=v=>v===''?'[blank]':v===null?'null':String(v);
 // the address names the batch: #after-correction, or nothing for the batch before correction; #exception-N is a row of it
 let active=location.hash==='#after-correction'?'corrected':'flawed';
 function render(){
- const r=DATA.reports[active],held=new Set(r.exceptions.flatMap(e=>e.source_record_id.split(',').map(x=>x.trim())));
+ const r=DATA.reports[active],held=new Set(r.exceptions.flatMap(e=>e.source_record_ids));
  document.querySelectorAll('[data-batch]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.batch===active)));
  $('batch-title').textContent=active==='flawed'?'Flawed import':'Corrected import';
  $('batch-subtitle').textContent=`Source: ${r.source_records} records / Destination: ${r.destination_records} records / As of ${r.as_of_date}`;
  $('record-count').textContent=r.destination_records;$('held-count').textContent=r.held_records;$('clean-count').textContent=r.clean_records;$('issue-count').textContent=r.exception_types.length;
  $('reconcile-status').textContent=r.counts_reconcile?'Counts reconcile':'Reconciliation needed';$('reconcile-status').className='chip '+(r.counts_reconcile?'ready':'hold');
- const rowOf=id=>r.exceptions.findIndex(e=>e.source_record_id.split(',').map(x=>x.trim()).includes(id));
+ const rowOf=id=>r.exceptions.findIndex(e=>e.source_record_ids.includes(id));
  $('record-strip').innerHTML=DATA.ids.map(id=>held.has(id)?`<a class="record held" href="#exception-${rowOf(id)}" aria-label="${esc(id)} held for correction: see its exception">${esc(id)}<br>Held </a>`:`<span class="record" aria-label="${esc(id)} clean">${esc(id)}<br>Clean</span>`).join('');
  const clean=r.validation_gate_passed;
  $('release-decision').className='decision'+(clean?'':' hold');
@@ -101,7 +102,12 @@ document.querySelectorAll('[data-batch]').forEach(b=>b.addEventListener('click',
 }));
 $('mapping').innerHTML=DATA.mapping.fields.map(f=>`<tr><td class="value">${esc(f.xml_source)}</td><td class="value">${esc(f.target_field)}</td><td>${esc(f.transform)}${f.nullable?' / nullable':''}</td></tr>`).join('');
 $('access-groups').textContent='Allowed metadata groups: '+DATA.mapping.approved_access_groups.join(', ')+'.';
-$('commands').textContent='cd 05_solution_delivery\n'+DATA.facts.reproduce_command+'\n'+DATA.facts.test_command+'\n'+DATA.facts.verification_command;
+$('commands').textContent='cd 05_solution_delivery\n'+DATA.facts.verification_command+'\n'+DATA.facts.test_command+'\n'+DATA.facts.reproduce_command+' ';
+const outputFlag=document.createElement('span');
+outputFlag.style.setProperty('white-space','nowrap','important');
+outputFlag.style.display='inline-block';
+outputFlag.textContent='--output';
+$('commands').append(outputFlag,' scratch-output');
 $('test-summary').textContent=`${DATA.facts.tests_passed} of ${DATA.facts.test_count} behavioral tests passed. ${DATA.facts.verified_report_files.length} archived reports match a fresh run. This page reports that saved verification; the commands below reproduce it.`;
 render();
 {const row=markTarget();if(row){row.scrollIntoView({block:'start'});row.focus({preventScroll:true});}}

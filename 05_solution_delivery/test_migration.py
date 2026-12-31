@@ -1,12 +1,14 @@
 """Behavior tests for the local synthetic metadata reconciliation example."""
 import copy
+import csv
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from migration_demo import normalize_source, normalized_money, read_json, valid_date, validate_migration, write_reports
+from migration_demo import (IDENTIFIER_FORMAT, IDENTIFIERS, SCHEMA, normalize_source, normalized_money, read_json, valid_date,
+                            validate_migration, write_reports)
 
 HERE = Path(__file__).resolve().parent
 
@@ -23,6 +25,23 @@ class MigrationTests(unittest.TestCase):
 
     def codes(self, rows):
         return [issue['code'] for issue in self.report(rows)['exceptions']]
+
+    def edited(self, *edits):
+        """The corrected import with some values changed: (destination row, field, value)."""
+        rows = copy.deepcopy(self.corrected)
+        for number, field, value in edits:
+            rows[number - 1][field] = value
+        return rows
+
+    def assert_held(self, report, rows, missing=()):
+        """The held rows by number, the counts that follow from them and the missing source IDs."""
+        self.assertEqual(report['held_destination_rows'], list(rows))
+        self.assertEqual(report['held_records'], len(rows))
+        self.assertEqual(report['clean_records'], report['destination_records'] - len(rows))
+        self.assertEqual(report['missing_source_ids'], list(missing))
+        self.assertFalse(report['validation_gate_passed'])
+        self.assertEqual(report['release_status'], 'HOLD_FOR_CORRECTION')
+        self.assertFalse(report['release_approved'])
 
     def test_source_and_destination_counts(self):
         self.assertEqual((len(self.source), len(self.corrected), len(self.flawed)), (8, 8, 8))
@@ -189,6 +208,128 @@ class MigrationTests(unittest.TestCase):
             self.assertEqual(csv_text.count('\n'), 5)
             self.assertIn('Exception groups: **4**', markdown)
             self.assertIn('HOLD_FOR_CORRECTION', markdown)
+
+    # Identifiers: a value that cannot be read is held as received, never cleaned and matched.
+
+    def test_destination_id_without_visible_text_is_held(self):
+        for value, point in [('\u200b', 'U+200B'), ('\ufeff', 'U+FEFF'), ('\u2060', 'U+2060'), (' \u200b ', 'U+200B')]:
+            with self.subTest(point=point, value=ascii(value)):
+                report = self.report(self.edited((1, 'repository_record_id', value)))
+                self.assert_held(report, [1])
+                [found] = report['exceptions']
+                self.assertEqual((found['code'], found['field'], found['actual']),
+                                 ('INVALID_IDENTIFIER', 'repository_record_id', value))
+                self.assertEqual(found['action'], f'The destination ID in row 1 contains an invisible character ({point}). '
+                                 'Check the original export and the ID crosswalk before requesting signoff.')
+
+    def test_hidden_character_is_not_removed_to_find_a_match(self):
+        for value in ['REP-002\u200b', 'RE\u200bP-002', 'REP-001\u00a0', 'REP-001\t', 'REP\u00ad-001']:
+            with self.subTest(value=ascii(value)):
+                report = self.report(self.edited((1, 'repository_record_id', value)))
+                self.assert_held(report, [1])
+                self.assertEqual([(x['code'], x['actual']) for x in report['exceptions']], [('INVALID_IDENTIFIER', value)])
+
+    def test_look_alike_letters_and_symbols_alone_are_held(self):
+        for value, reason in [('R\u0415P-001', 'contains a character outside the ID format (U+0415)'),
+                              ('REP-\uff10\uff11', 'contains characters outside the ID format (U+FF10, U+FF11)'),
+                              ('\u3164', 'contains a character outside the ID format (U+3164)'),
+                              ('\u200b\u2060', 'contains invisible characters (U+200B, U+2060)'),
+                              ('---', 'has no letter or digit')]:
+            with self.subTest(value=ascii(value)):
+                report = self.report(self.edited((4, 'repository_record_id', value)))
+                self.assert_held(report, [4])
+                self.assertIn(f'The destination ID in row 4 {reason}.', report['exceptions'][0]['action'])
+
+    def test_blank_destination_id_is_reported_as_missing(self):
+        for value in ['', ' \t', '\u00a0', None]:
+            with self.subTest(value=ascii(value)):
+                report = self.report(self.edited((1, 'repository_record_id', value)))
+                self.assert_held(report, [1])
+                self.assertEqual([x['code'] for x in report['exceptions']], ['REQUIRED_METADATA'])
+
+    def test_id_format_covers_source_ids_and_contract_numbers(self):
+        report = self.report(self.edited((2, 'source_record_id', 'LEG-002\u200b'), (5, 'contract_number', 'SYN-005\u200b')))
+        self.assert_held(report, [2, 5], missing=['LEG-002'])
+        found = [x for x in report['exceptions'] if x['code'] == 'INVALID_IDENTIFIER']
+        self.assertEqual([(x['source_record_id'], x['field'], x['destination_rows'], x['source_record_ids']) for x in found],
+                         [('destination row 2', 'source_record_id', [2], ['LEG-002\u200b']), ('LEG-005', 'contract_number', [5], ['LEG-005'])])
+        self.assertEqual(len(report['exceptions']), 3)
+
+    def test_names_are_not_subject_to_the_id_format(self):
+        source, rows = copy.deepcopy(self.source), copy.deepcopy(self.corrected)
+        for record in (source[0], rows[0]):
+            record.update(counterparty='Caf\u00e9 \u677e\u9f61 Ltd.', business_owner='Zo\u00eb \u9673')
+        self.assertTrue(validate_migration(source, rows, 'test')['validation_gate_passed'])
+
+    def test_source_export_with_a_hidden_character_in_an_id_is_rejected(self):
+        raw = (HERE / 'fixtures/source_contracts.xml').read_text(encoding='utf-8')
+        for old, new in [('id="LEG-001"', 'id="LEG-001\u200b"'), ('>SYN-001<', '>SYN\u2060-001<')]:
+            self.assertEqual(raw.count(old), 1)
+            self.assert_source_rejected(raw.replace(old, new))
+
+    def test_mapping_states_the_id_format_in_use(self):
+        mapping = read_json(HERE / 'field_mapping.json')
+        self.assertEqual((mapping['schema'], mapping['identifier_fields'], mapping['identifier_format']),
+                         (SCHEMA, list(IDENTIFIERS), IDENTIFIER_FORMAT))
+
+    def test_amounts_accept_only_the_digits_0_to_9(self):
+        report = self.report(self.edited((1, 'value_usd', '\uff11\uff12\uff10\uff10\uff10\uff10')))
+        self.assert_held(report, [1])
+        self.assertEqual([x['code'] for x in report['exceptions']], ['INVALID_VALUE'])
+
+    # Held records: destination rows by number, each counted once.
+
+    def test_two_source_ids_in_one_cell_hold_that_row_only(self):
+        for value in ['LEG-091, LEG-092', 'LEG-002, LEG-003', 'LEG-002, LEG-003, LEG-005', 'LEG-002, LEG-002', 'LEG-091,LEG-092']:
+            with self.subTest(value=value):
+                report = self.report(self.edited((1, 'source_record_id', value)))
+                self.assert_held(report, [1], missing=['LEG-001'])
+                self.assertEqual([(x['code'], x['destination_rows'], x['source_record_ids']) for x in report['exceptions']],
+                                 [('SOURCE_RECONCILIATION', [], ['LEG-001']), ('UNKNOWN_SOURCE_ID', [1], [value])])
+
+    def test_added_row_with_two_source_ids_is_held(self):
+        extra = {**self.corrected[0], 'source_record_id': 'LEG-091, LEG-092', 'repository_record_id': 'REP-009'}
+        self.assert_held(self.report(self.corrected + [extra]), [9])
+
+    def test_faults_in_two_rows_hold_two_rows(self):
+        report = self.report(self.edited((1, 'source_record_id', 'LEG-002, LEG-003'), (4, 'business_owner', '')))
+        self.assert_held(report, [1, 4], missing=['LEG-001'])
+
+    def test_missing_source_is_listed_without_a_destination_row(self):
+        report = self.report(self.corrected[:-1])
+        self.assert_held(report, [], missing=['LEG-008'])
+        self.assertEqual((report['clean_records'], report['exceptions'][0]['destination_rows']), (7, []))
+
+    def test_repeated_source_holds_every_row_that_has_it(self):
+        report = self.report([{**self.corrected[1], 'repository_record_id': 'REP-001'}] + self.corrected[1:])
+        self.assert_held(report, [1, 2], missing=['LEG-001'])
+
+    def test_several_exceptions_in_one_row_count_once(self):
+        report = self.report(self.edited((3, 'repository_record_id', 'REP-001'), (3, 'business_owner', ''), (3, 'expiry_date', '2027-02-30')))
+        self.assert_held(report, [1, 3])
+        self.assertEqual(report['exception_count'], 3)
+
+    def test_flawed_import_lists_the_rows_of_every_exception(self):
+        report = self.report(self.flawed)
+        self.assert_held(report, [1, 2, 3, 6, 8])
+        self.assertEqual({x['code']: x['destination_rows'] for x in report['exceptions']}, {
+            'DUPLICATE_REPOSITORY_ID': [1, 3], 'REQUIRED_METADATA': [2], 'INVALID_DATE': [6], 'SOURCE_REVISION_MISMATCH': [8]})
+
+    def test_order_of_the_import_does_not_matter(self):
+        self.assertTrue(self.report(self.corrected[::-1])['validation_gate_passed'])
+        self.assert_held(self.report(self.flawed[::-1]), [1, 3, 6, 7, 8])
+
+    def test_csv_and_summary_name_the_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            write_reports(self.report(self.flawed + [{**self.corrected[0], 'source_record_id': 'LEG-091|LEG-092', 'repository_record_id': 'REP-009'}]), Path(temp))
+            with (Path(temp) / 'test_exceptions.csv').open(encoding='utf-8', newline='') as stream:
+                rows = list(csv.DictReader(stream))
+            summary = (Path(temp) / 'test_summary.md').read_text(encoding='utf-8')
+        self.assertEqual(list(rows[0]), ['issue_id', 'code', 'source_record_id', 'field', 'expected', 'actual', 'owner', 'action',
+                                         'destination_rows', 'source_record_ids'])
+        self.assertEqual((json.loads(rows[0]['destination_rows']), json.loads(rows[0]['source_record_ids'])), ([1, 3], ['LEG-001', 'LEG-003']))
+        self.assertIn('Held destination rows: **1, 2, 3, 6, 8, 9**. Missing source records: **none**.', summary)
+        self.assertIn('| UNKNOWN_SOURCE_ID | LEG-091\\|LEG-092 | 9 | source_record_id |', summary)
 
 
 if __name__ == '__main__':

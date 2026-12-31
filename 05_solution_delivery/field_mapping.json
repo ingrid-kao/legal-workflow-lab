@@ -1,8 +1,14 @@
 {
-  "schema": "CONTRACT-MIGRATION-DEMO-1.1",
+  "schema": "CONTRACT-MIGRATION-DEMO-1.2",
   "source_format": "fictional XML export",
   "destination_format": "local JSON repository export",
   "destination_identifier": "Sequential REP identifier in this fixture; uniqueness is case-insensitive in the destination",
+  "identifier_fields": [
+    "repository_record_id",
+    "source_record_id",
+    "contract_number"
+  ],
+  "identifier_format": "at least one letter or digit; printable ASCII characters only",
   "fields": [
     {
       "xml_source": "@id",
